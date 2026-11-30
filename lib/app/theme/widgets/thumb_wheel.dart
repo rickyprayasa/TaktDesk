@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -5,9 +7,10 @@ import 'package:flutter/gestures.dart';
 import '../../../core/haptics/haptic_service.dart';
 import '../takt_colors.dart';
 
-/// A horizontal thumbwheel for a 0..1 value: a ridged scale that slides under a fixed amber pointer, like the speed
-/// wheel on the side of a turntable. Drag it sideways (or tap either side for one step); it moves in [step] detents
-/// with a haptic click on each, so it can be set by feel.
+/// A horizontal thumbwheel for a 0..1 value: a knurled metal drum, like the speed wheel on the side of a turntable.
+/// No numbers on it: the owner reads the value where the instrument shows it (the label beside it, the deck's
+/// status line). Drag it sideways (or tap either side for one step); it moves in [step] detents with a haptic click
+/// on each, so it can be set by feel.
 ///
 /// [Axis.vertical] stands it on its side, as on the vinyl deck: push up for more, tap the upper half for one step up;
 /// [height] is then its width.
@@ -24,11 +27,8 @@ class ThumbWheel extends StatefulWidget {
   final Axis axis;
 
   /// The wheel's own material, e.g. the tonearm's plate gradient on the vinyl deck so it matches every edition.
-  /// Null keeps the neutral settings-panel look. Numbers and ridges take a dark or light ink to suit it.
+  /// Null keeps the neutral settings-panel look.
   final List<Color>? surface;
-
-  /// The pointer; defaults to the filament amber.
-  final Color? pointerColor;
   final Color? borderColor;
 
   const ThumbWheel({
@@ -42,7 +42,6 @@ class ThumbWheel extends StatefulWidget {
     this.height = 44,
     this.axis = Axis.horizontal,
     this.surface,
-    this.pointerColor,
     this.borderColor,
   });
 
@@ -114,7 +113,6 @@ class _ThumbWheelState extends State<ThumbWheel> {
               pixelsPerStep: widget.pixelsPerStep,
               isDark: widget.isDark,
               surface: widget.surface,
-              pointerColor: widget.pointerColor,
               borderColor: widget.borderColor,
             ),
           ),
@@ -142,7 +140,6 @@ class _ThumbWheelPainter extends CustomPainter {
   final double pixelsPerStep;
   final bool isDark;
   final List<Color>? surface;
-  final Color? pointerColor;
   final Color? borderColor;
 
   _ThumbWheelPainter({
@@ -151,7 +148,6 @@ class _ThumbWheelPainter extends CustomPainter {
     required this.pixelsPerStep,
     required this.isDark,
     this.surface,
-    this.pointerColor,
     this.borderColor,
   });
 
@@ -161,12 +157,8 @@ class _ThumbWheelPainter extends CustomPainter {
     final body = RRect.fromRectAndRadius(rect, const Radius.circular(4));
     final material = surface;
     final base = material == null
-        ? (isDark ? const Color(0xFF15171A) : const Color(0xFFE4E0D6))
+        ? (isDark ? const Color(0xFF2A2D32) : const Color(0xFFD9D5CB))
         : Color.lerp(material.first, material.last, 0.5)!;
-    // Ink that reads on the surface: light on dark metals and woods, dark on chrome, cream and paper.
-    final darkSurface = material == null ? isDark : base.computeLuminance() < 0.4;
-    final ridge = darkSurface ? const Color(0xFF8A877F) : const Color(0xFF6E6A61);
-    final label = darkSurface ? TaktColors.warmBone : const Color(0xFF2A2C30);
 
     canvas.save();
     canvas.clipRRect(body);
@@ -185,47 +177,41 @@ class _ThumbWheelPainter extends CustomPainter {
       );
     }
 
+    // A knurled cylinder seen side-on: ridges sit at fixed angles on the drum and are projected with sin(), so they
+    // crowd together towards both ends as the surface turns away. One detent turns the drum by [pixelsPerStep] at
+    // its centre, so the ridges move exactly with the thumb.
+    final radius = size.width / 2;
     final cx = size.width / 2;
-    final minorPx = pixelsPerStep / 5; // ticks every 1%
-    final firstTick = ((position * 5) - cx / minorPx).floor() - 1;
-    final lastTick = ((position * 5) + cx / minorPx).ceil() + 1;
-    final tickPaint = Paint()
-      ..color = ridge
-      ..strokeWidth = 1;
-    for (var t = firstTick; t <= lastTick; t++) {
-      if (t < 0 || t > steps * 5) continue;
-      final x = cx + (t / 5 - position) * pixelsPerStep;
-      final isLabel = t % 10 == 0;
-      final isStep = t % 5 == 0;
-      // Ridge lengths scale with the wheel's thickness, so a slim upright wheel keeps room for its numbers.
-      final len = size.height * (isLabel ? 0.2 : (isStep ? 0.136 : 0.08));
-      tickPaint.strokeWidth = isLabel ? 1.4 : 1;
-      canvas.drawLine(Offset(x, 0), Offset(x, len), tickPaint);
-      canvas.drawLine(Offset(x, size.height), Offset(x, size.height - len), tickPaint);
-      if (isLabel) {
-        final tp = TextPainter(
-          text: TextSpan(
-            text: '$t',
-            style: TextStyle(
-              fontFamily: 'monospace',
-              fontSize: (size.height * 0.36).clamp(7.0, 9.5),
-              fontWeight: FontWeight.w700,
-              color: label,
-            ),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        tp.paint(canvas, Offset(x - tp.width / 2, size.height / 2 - tp.height / 2));
-      }
+    final angle = position * pixelsPerStep / radius;
+    final ridgeStep = 4.5 / radius; // a ridge every 4.5 px at the centre, whatever the wheel's size
+    final groove = Paint()..strokeWidth = 1.2;
+    final shine = Paint()..strokeWidth = 0.8;
+    final firstRidge = ((angle - math.pi / 2) / ridgeStep).floor();
+    final lastRidge = ((angle + math.pi / 2) / ridgeStep).ceil();
+    for (var i = firstRidge; i <= lastRidge; i++) {
+      final theta = i * ridgeStep - angle;
+      if (theta.abs() >= math.pi / 2) continue;
+      final x = cx + radius * math.sin(theta);
+      final facing = math.cos(theta); // 1 facing the eye, 0 at the edges
+      groove.color = Colors.black.withValues(alpha: 0.16 + 0.22 * facing);
+      shine.color = Colors.white.withValues(alpha: (isDark ? 0.16 : 0.35) * facing);
+      canvas.drawLine(Offset(x, 2), Offset(x, size.height - 2), groove);
+      canvas.drawLine(Offset(x + 1.1, 2), Offset(x + 1.1, size.height - 2), shine);
     }
 
-    // The cylinder: the scale darkens as it turns away towards both ends.
+    // Light from the front: bright down the middle, dark where the drum turns away, and a soft shadow at the rims.
     canvas.drawRect(
       rect,
       Paint()
         ..shader = LinearGradient(
-          colors: [base, base.withValues(alpha: 0), base.withValues(alpha: 0), base],
-          stops: const [0, 0.3, 0.7, 1],
+          colors: [
+            Colors.black.withValues(alpha: 0.55),
+            Colors.black.withValues(alpha: 0.12),
+            Colors.white.withValues(alpha: isDark ? 0.06 : 0.18),
+            Colors.black.withValues(alpha: 0.12),
+            Colors.black.withValues(alpha: 0.55),
+          ],
+          stops: const [0, 0.22, 0.5, 0.78, 1],
         ).createShader(rect),
     );
     canvas.drawRect(
@@ -235,31 +221,17 @@ class _ThumbWheelPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
+            Colors.black.withValues(alpha: isDark ? 0.35 : 0.18),
             Colors.transparent,
             Colors.transparent,
-            Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
+            Colors.black.withValues(alpha: isDark ? 0.35 : 0.18),
           ],
-          stops: const [0, 0.25, 0.75, 1],
+          stops: const [0, 0.18, 0.82, 1],
         ).createShader(rect),
     );
     canvas.restore();
 
-    // Fixed pointer: a notch at the top and a hairline through the window.
-    final amber = pointerColor ?? TaktColors.filamentAmber;
-    canvas.drawLine(
-      Offset(cx, 0),
-      Offset(cx, size.height),
-      Paint()
-        ..color = amber.withValues(alpha: 0.55)
-        ..strokeWidth = 1,
-    );
-    final notch = Path()
-      ..moveTo(cx - 5, 0)
-      ..lineTo(cx + 5, 0)
-      ..lineTo(cx, 6)
-      ..close();
-    canvas.drawPath(notch, Paint()..color = amber);
+    // The slot it sits in.
     canvas.drawRRect(
       body,
       Paint()
@@ -276,6 +248,5 @@ class _ThumbWheelPainter extends CustomPainter {
       old.pixelsPerStep != pixelsPerStep ||
       old.steps != steps ||
       !listEquals(old.surface, surface) ||
-      old.pointerColor != pointerColor ||
       old.borderColor != borderColor;
 }

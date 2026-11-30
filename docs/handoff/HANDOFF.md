@@ -28,6 +28,16 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-11-30 (c) — Thumbwheels without numbers (knurled drum) + VOL readout on the deck; 1.0.11 AAB rebuilt
+
+Owner asked (before uploading 1.0.11): numbers on the wheel or a popup? Chosen: neither on the wheel. `ThumbWheel`
+now paints a knurled metal drum (ridges every 4.5 px at the centre, projected with sin() so they crowd towards the
+ends, front lighting + rim shadow), no numbers, no pointer (`pointerColor` removed). The value is read where the
+instrument shows it: Settings' "MASTER VOLUME 80%" label; on the vinyl deck the status line swaps "33 RPM // ON"
+for "VOL 70%" while the wheel turns and 1.2 s after (`_showLevel`, key `vinyl_status_readout`). No popup (would cover
+the deck, not hardware-like). TalkBack still reads the percentage. Tests 580 green. The 1.0.11 AAB was not uploaded
+yet, so it was rebuilt at the same version and `v1.0.11` moved to the new commit (see (b) for the build checks).
+
 ## 2026-11-30 (b) — v1.0.11 (versionCode 12) AAB built  (status: built + tagged `v1.0.11`; owner uploads to Play)
 
 Built 10:40 from `8f4bfb3`: `build_outputs/zykl-playstore-release.aab` (63.3 MB), `com.zykl.app`, 1.0.11 / vc 12,

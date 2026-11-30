@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -25,6 +26,21 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
   late final Animation<double> _armAnimation;
   final ValueNotifier<double> _rotationNotifier = ValueNotifier<double>(0.0);
   Duration _lastElapsed = Duration.zero;
+
+  /// While the record-level wheel turns (and a moment after), the status line reads "VOL 70%" instead of the RPM.
+  bool _showLevel = false;
+  Timer? _levelTimer;
+
+  void _onLevel(double v, {bool end = false}) {
+    ref.read(deskPreferencesControllerProvider.notifier).setRecordLevel(v, persist: end);
+    _levelTimer?.cancel();
+    if (!_showLevel) setState(() => _showLevel = true);
+    if (end) {
+      _levelTimer = Timer(const Duration(milliseconds: 1200), () {
+        if (mounted) setState(() => _showLevel = false);
+      });
+    }
+  }
 
   @override
   void initState() {
@@ -79,6 +95,7 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
 
   @override
   void dispose() {
+    _levelTimer?.cancel();
     _ticker.dispose();
     _armController.dispose();
     _rotationNotifier.dispose();
@@ -252,13 +269,11 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
                     pixelsPerStep: 14,
                     value: ref.watch(deskPreferencesControllerProvider.select((p) => p.recordLevel)),
                     isDark: themeState.isDarkMode,
-                    // Same material, pointer and edge as the tonearm beside it, in every edition.
+                    // Same material and edge as the tonearm beside it, in every edition.
                     surface: themeState.plateGradient,
-                    pointerColor: themeState.filamentColor,
                     borderColor: themeState.borderColor,
-                    onChanged: (v) =>
-                        ref.read(deskPreferencesControllerProvider.notifier).setRecordLevel(v, persist: false),
-                    onChangeEnd: (v) => ref.read(deskPreferencesControllerProvider.notifier).setRecordLevel(v),
+                    onChanged: _onLevel,
+                    onChangeEnd: (v) => _onLevel(v, end: true),
                   ),
                 ),
               ),
@@ -283,7 +298,10 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
               ),
               const SizedBox(width: 8),
               Text(
-                state.needleOnRecord ? '33 RPM // ON' : '33 RPM // STANDBY',
+                _showLevel
+                    ? 'VOL ${(ref.watch(deskPreferencesControllerProvider.select((p) => p.recordLevel)) * 100).round()}%'
+                    : (state.needleOnRecord ? '33 RPM // ON' : '33 RPM // STANDBY'),
+                key: const ValueKey('vinyl_status_readout'),
                 style: TaktTypography.controlLabel.copyWith(
                   fontSize: 9,
                   color: state.needleOnRecord

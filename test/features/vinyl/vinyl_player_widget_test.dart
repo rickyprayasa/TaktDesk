@@ -76,6 +76,10 @@ void main() {
     expect(mockAudio.recordLevels.last, closeTo(0.75, 1e-9));
     expect(prefs.state.soundVolume, 0.8, reason: 'the master volume is untouched');
     expect(mockAudio.ambientStarted, isEmpty, reason: 'a turn of the wheel is not a tap on the platter');
+    expect(find.text('VOL 75%'), findsOneWidget, reason: 'the status line reads the level while it is set');
+    await tester.pump(const Duration(milliseconds: 1300));
+    expect(find.text('VOL 75%'), findsNothing);
+    expect(find.text('33 RPM // STANDBY'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });
