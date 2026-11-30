@@ -5,7 +5,7 @@ import 'package:takt_desk/app/theme/theme_controller.dart';
 import 'package:takt_desk/app/theme/takt_colors.dart';
 import 'package:takt_desk/core/focus/focus_lock_controller.dart';
 import 'package:takt_desk/core/focus/focus_lock_service.dart';
-import '../../../../app/motion.dart';
+import '../../../../app/theme/widgets/hardware_key.dart';
 
 enum _SilenceChoice { grantAccess, lockWithoutSilence }
 
@@ -75,84 +75,50 @@ class _MonasticSwitchWidgetState extends ConsumerState<MonasticSwitchWidget> {
     final themeState = ref.watch(chassisThemeProvider);
     final isLocked = focusState.isLocked;
 
+    final dark = themeState.hasDarkChassis;
+
+    // A latching key with a pilot lamp: pressed, it stays down and the lamp glows for as long as the desk is locked.
     return Semantics(
       button: true,
       toggled: isLocked,
       enabled: !isLocked,
       label: isLocked ? 'Monastic Focus Engaged' : 'Monastic Focus Inactive',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: _onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          decoration: BoxDecoration(
-            color: themeState.moduleChassisColor,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isLocked
-                  ? themeState.filamentColor.withValues(alpha: 0.8)
-                  : themeState.borderColor,
-              width: 1.0,
+      onTap: isLocked ? null : _onTap,
+      excludeSemantics: true,
+      child: HardwareKey(
+        onPressed: isLocked ? null : _onTap,
+        selected: isLocked,
+        isDark: dark,
+        style: HardwareCapStyle.fromChassis(themeState),
+        accent: themeState.filamentColor,
+        padding: const EdgeInsets.fromLTRB(12, 5, 14, 5),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            HardwarePilotLamp(on: isLocked, isDark: dark, color: themeState.filamentColor, size: 10),
+            const SizedBox(width: 8),
+            Text(
+              'MONASTIC',
+              style: TaktTypography.labelSmall.copyWith(
+                color: isLocked ? themeState.chassisTextColor : themeState.chassisTextColor.withValues(alpha: 0.6),
+                fontSize: 9,
+                letterSpacing: 1.2,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-            boxShadow: isLocked
-                ? [
-                    BoxShadow(
-                      color: themeState.filamentColor.withValues(alpha: 0.3),
-                      blurRadius: 6,
-                      spreadRadius: 0.5,
-                    ),
-                  ]
-                : const [],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Sleek LED status indicator
-              AnimatedContainer(
-                duration: motion(context, const Duration(milliseconds: 250)),
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isLocked
-                      ? themeState.filamentColor
-                      : (themeState.isDarkMode ? const Color(0xFF4A4E55) : themeState.borderColor),
-                  boxShadow: isLocked
-                      ? [
-                          BoxShadow(
-                            color: themeState.filamentColor.withValues(alpha: 0.8),
-                            blurRadius: 4,
-                          ),
-                        ]
-                      : null,
-                ),
+            const SizedBox(width: 5),
+            Text(
+              isLocked ? 'ENGAGED' : 'LOCKDOWN',
+              style: TaktTypography.labelSmall.copyWith(
+                color: isLocked
+                    ? TaktColors.readableAccent(themeState.filamentColor, onDark: themeState.hasDarkChassis)
+                    : themeState.chassisTextColor.withValues(alpha: 0.72),
+                fontSize: 9,
+                letterSpacing: 1.0,
+                fontWeight: FontWeight.w600,
               ),
-              const SizedBox(width: 8),
-              Text(
-                'MONASTIC',
-                style: TaktTypography.labelSmall.copyWith(
-                  color: isLocked
-                      ? themeState.chassisTextColor
-                      : themeState.chassisTextColor.withValues(alpha: 0.6),
-                  fontSize: 9,
-                  letterSpacing: 1.2,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(width: 5),
-              Text(
-                isLocked ? 'ENGAGED' : 'LOCKDOWN',
-                style: TaktTypography.labelSmall.copyWith(
-                  color: isLocked
-                      ? TaktColors.readableAccent(themeState.filamentColor, onDark: themeState.hasDarkChassis)
-                      : themeState.chassisTextColor.withValues(alpha: 0.72),
-                  fontSize: 9,
-                  letterSpacing: 1.0,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

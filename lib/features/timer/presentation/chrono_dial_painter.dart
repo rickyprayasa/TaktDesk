@@ -128,6 +128,21 @@ class ChronoDialPainter extends CustomPainter {
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0);
     canvas.drawCircle(center + const Offset(0, 1.5), outerRadius, ambientShadowPaint);
 
+    // 1b. The case: a soft shadow cast on the desk, and the bezel's turned side wall showing below its rim, so the
+    // dial reads as a thick metal case sitting on the console rather than a disc printed on it.
+    canvas.drawCircle(
+      center + const Offset(0, 5),
+      outerRadius,
+      Paint()
+        ..color = Colors.black.withValues(alpha: isDark ? 0.38 : 0.12)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6.0),
+    );
+    canvas.drawCircle(
+      center + const Offset(0, 3.0),
+      outerRadius,
+      Paint()..color = Color.lerp(outerBezelGradient.last, Colors.black, isDark ? 0.55 : 0.3)!,
+    );
+
     // 2. Multi-Tiered Metallic Bezel (Braun Style)
     // 2a. Outer Chamfer Ring
     final outerBezelPaint = Paint()
@@ -541,8 +556,21 @@ class ChronoDialHandPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 7
           ..strokeCap = StrokeCap.round
-          ..color = Colors.white.withValues(alpha: 0.05)
+          ..color = Colors.white.withValues(alpha: 0.09)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      );
+      // The crystal's curve also catches a thin line of light along its far, lower-right edge.
+      canvas.drawArc(
+        glass.deflate(2.5),
+        math.pi * 0.08,
+        math.pi * 0.34,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6
+          ..strokeCap = StrokeCap.round
+          ..color = Colors.white.withValues(alpha: 0.07)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1),
       );
     }
   }

@@ -28,6 +28,33 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-11-30 (g) — Desk hardware goes 3D: controls + chassis + dial  (status: committed; tests 590 green; analyze 0; no APK/AAB; 1.0.12+13 — store screenshots need a re-render at release)
+- Owner approved "kontrol di desk + bodi hardware". Layout, sizes (bar +4 px on the cassette row, +~6 px on the
+  selector) and behaviour unchanged; only materials.
+- `HardwareCapStyle` (hardware_key.dart): `neutral(isDark)` for Settings, `fromChassis(ChassisThemeState)` for the
+  desk — cap cut from the edition's plate gradient, skirt from the canvas, edge = borderColor — so keys belong to
+  all 12 editions. `HardwareKey` gained `style`, `onLongPress` (+ mechanicalPress haptic), `haptic` (false when the
+  callback clicks itself); a latched key stays at full opacity even when locked. `HardwareRoundButton` gained
+  `style`/`iconColor`; its engraving is one Icon with a Shadow (finders see one icon).
+- Desk controls:
+  - New `features/desk/presentation/widgets/instrument_selector_keys.dart` (`InstrumentSelectorKeys`): lamp keys in a
+    milled bed. Used for DIAL/TASKS/VINYL (portrait, keys `instrument_key_dial|tasks|vinyl`) and DISPENSER/VINYL
+    (landscape console).
+  - `SettingsRivetButton` → `HardwareRoundButton` (32, edition cap, tune icon, Tooltip kept).
+  - `ChassisThemeSwitch` → push key with a `HardwarePilotLamp` (lit in DARK).
+  - `MonasticSwitchWidget` → latching key + pilot lamp in the edition filament; outer Semantics (excludeSemantics,
+    onTap) keeps the old labels/toggled. `monastic_switch_test` now checks HardwareKey/HardwarePilotLamp, not
+    Container decorations.
+  - Cassette row under the dial (`ChronoProfileSelectorWidget`): lamp keys, CUSTOM long-press kept, height 35→39,
+    dividers removed; locked while running (dim 50% via the key, label alpha 0.70).
+- Bodies: `slabEdge(face, dark:, thickness:)` in material_chassis_box.dart = hard side-wall shadow under a panel.
+  Added to `MaterialChassisBox` (3 px, appended after the two soft shadows so tests on [0]/[1] still hold), the
+  profile console (2.5) and the spec plate (2.5). `ChassisChamferPainter.shadowColor` shades the bottom/right chamfer.
+- Dial (`ChronoDialPainter`): soft case shadow + 3 px bezel side wall under the rim; crystal glare 0.05→0.09 plus a
+  thin refraction line lower-right (hand painter).
+- Left as is: the HOLD 5s TO UNLATCH lever, drawers' bars, receipts, vinyl internals.
+- Previews: `build_outputs/preview_3d_desk.png` (stills via `bash film_capture/run_stills.sh`, FILM_PR=2).
+
 ## 2026-11-30 (f) — Toggle/keys feel: spring throw, finger tracking, instant press  (status: committed; tests 590 green; analyze 0)
 - Owner: the toggle animation felt "very stiff". Causes: 170 ms tween only after release, knob never followed the
   finger, haptic at tap not at landing; keys inside the scrolling sheet only showed the press after 100 ms (tap

@@ -3,19 +3,36 @@ import 'package:flutter/material.dart';
 
 import '../../../core/haptics/haptic_service.dart';
 import '../takt_colors.dart';
+import '../theme_controller.dart';
 
-/// The keycap colours for a panel, shared by [HardwareKey] and [HardwareRoundButton].
-class _Cap {
+/// The keycap material for [HardwareKey] and [HardwareRoundButton]: the cap's face from [top] to [bottom], the
+/// [skirt] (the key's body seen below the cap) and the [edge] round the cap.
+class HardwareCapStyle {
   final Color top;
   final Color bottom;
   final Color skirt;
   final Color edge;
 
-  const _Cap(this.top, this.bottom, this.skirt, this.edge);
+  const HardwareCapStyle({required this.top, required this.bottom, required this.skirt, required this.edge});
 
-  factory _Cap.of(bool isDark) => isDark
-      ? const _Cap(Color(0xFF353940), Color(0xFF26292E), Color(0xFF0E0F12), Color(0xFF45494F))
-      : const _Cap(Color(0xFFF7F5EF), Color(0xFFE2DED4), Color(0xFFA8A398), Color(0xFFC9C4B8));
+  /// The settings panel's neutral keys.
+  factory HardwareCapStyle.neutral(bool isDark) => isDark
+      ? const HardwareCapStyle(
+          top: Color(0xFF353940), bottom: Color(0xFF26292E), skirt: Color(0xFF0E0F12), edge: Color(0xFF45494F))
+      : const HardwareCapStyle(
+          top: Color(0xFFF7F5EF), bottom: Color(0xFFE2DED4), skirt: Color(0xFFA8A398), edge: Color(0xFFC9C4B8));
+
+  /// Keys on the desk, cut from the edition's own plate so they belong to every finish.
+  factory HardwareCapStyle.fromChassis(ChassisThemeState theme) {
+    final plate = theme.plateGradient;
+    final dark = theme.hasDarkChassis;
+    return HardwareCapStyle(
+      top: Color.lerp(plate.first, Colors.white, dark ? 0.07 : 0.3)!,
+      bottom: plate.last,
+      skirt: Color.lerp(theme.canvasColor, Colors.black, dark ? 0.55 : 0.35)!,
+      edge: theme.borderColor,
+    );
+  }
 }
 
 /// A raised push key, like the keys on a tape deck: a cap standing on its skirt that sinks when pressed.
@@ -23,8 +40,15 @@ class _Cap {
 class HardwareKey extends StatefulWidget {
   final Widget child;
   final VoidCallback? onPressed;
+  final VoidCallback? onLongPress;
   final bool selected;
   final bool isDark;
+
+  /// The cap's material; the neutral settings-panel caps by default.
+  final HardwareCapStyle? style;
+
+  /// False when [onPressed] gives its own haptic, so a press is felt once.
+  final bool haptic;
 
   /// A small lamp above the label, lit when [selected]; for selector rows.
   final bool lamp;
@@ -38,8 +62,11 @@ class HardwareKey extends StatefulWidget {
     super.key,
     required this.child,
     required this.onPressed,
+    this.onLongPress,
     this.selected = false,
     this.isDark = true,
+    this.style,
+    this.haptic = true,
     this.lamp = false,
     this.accent = TaktColors.filamentAmber,
     this.padding = const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
@@ -73,7 +100,7 @@ class _HardwareKeyState extends State<HardwareKey> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
-    final cap = _Cap.of(widget.isDark);
+    final cap = widget.style ?? HardwareCapStyle.neutral(widget.isDark);
     final sink = _down ? _travel - 0.4 : (widget.selected ? _latched : 0.0);
     final lit = widget.selected;
     final radius = BorderRadius.circular(5);
@@ -140,8 +167,11 @@ class _HardwareKeyState extends State<HardwareKey> {
       child: _PressSensor(
         onPress: _press,
         onTap: widget.onPressed,
+        onLongPress: widget.onLongPress,
+        haptic: widget.haptic,
         child: Opacity(
-          opacity: enabled ? 1 : 0.5,
+          // A latched key stays lit while the row is locked (e.g. the running profile).
+          opacity: enabled || widget.selected ? 1 : 0.5,
           child: Container(
             height: widget.height == null ? null : widget.height! + _travel,
             padding: const EdgeInsets.only(bottom: _travel),
@@ -172,12 +202,20 @@ class HardwareRoundButton extends StatefulWidget {
   final bool isDark;
   final double size;
 
+  /// The cap's material; the neutral settings-panel caps by default.
+  final HardwareCapStyle? style;
+
+  /// The engraved symbol's colour; a warm bone on dark caps, graphite on light ones by default.
+  final Color? iconColor;
+
   const HardwareRoundButton({
     super.key,
     required this.icon,
     required this.onPressed,
     this.isDark = true,
     this.size = 26,
+    this.style,
+    this.iconColor,
   });
 
   @override
@@ -195,9 +233,9 @@ class _HardwareRoundButtonState extends State<HardwareRoundButton> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
-    final cap = _Cap.of(widget.isDark);
+    final cap = widget.style ?? HardwareCapStyle.neutral(widget.isDark);
     final s = widget.size;
-    final engraved = widget.isDark ? const Color(0xFFD9D5CB) : const Color(0xFF2D3139);
+    final engraved = widget.iconColor ?? (widget.isDark ? const Color(0xFFD9D5CB) : const Color(0xFF2D3139));
     return Semantics(
       button: true,
       enabled: enabled,
@@ -249,19 +287,16 @@ class _HardwareRoundButtonState extends State<HardwareRoundButton> {
                           ],
                   ),
                   alignment: Alignment.center,
-                  // Engraved: a light edge under the dark cut.
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Transform.translate(
+                  // Engraved: a light edge under the dark cut (one Icon, so finders see one).
+                  child: Icon(
+                    widget.icon,
+                    size: s * 0.5,
+                    color: engraved,
+                    shadows: [
+                      Shadow(
+                        color: Colors.white.withValues(alpha: widget.isDark ? 0.08 : 0.7),
                         offset: const Offset(0, 0.7),
-                        child: Icon(
-                          widget.icon,
-                          size: s * 0.5,
-                          color: Colors.white.withValues(alpha: widget.isDark ? 0.08 : 0.7),
-                        ),
                       ),
-                      Icon(widget.icon, size: s * 0.5, color: engraved),
                     ],
                   ),
                 ),
@@ -343,9 +378,17 @@ class HardwarePilotLamp extends StatelessWidget {
 class _PressSensor extends StatefulWidget {
   final ValueChanged<bool> onPress;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final bool haptic;
   final Widget child;
 
-  const _PressSensor({required this.onPress, required this.onTap, required this.child});
+  const _PressSensor({
+    required this.onPress,
+    required this.onTap,
+    this.onLongPress,
+    this.haptic = true,
+    required this.child,
+  });
 
   @override
   State<_PressSensor> createState() => _PressSensorState();
@@ -378,8 +421,14 @@ class _PressSensorState extends State<_PressSensor> {
         onTap: onTap == null
             ? null
             : () {
-                HapticService.selectionClick();
+                if (widget.haptic) HapticService.selectionClick();
                 onTap();
+              },
+        onLongPress: widget.onLongPress == null
+            ? null
+            : () {
+                HapticService.mechanicalPress();
+                widget.onLongPress!();
               },
         child: widget.child,
       ),

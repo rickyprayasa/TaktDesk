@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/takt_colors.dart';
 import '../../../../app/theme/theme_controller.dart';
+import '../../../../app/theme/widgets/material_chassis_box.dart' show slabEdge;
 import '../../../../core/audio/audio_service.dart';
 import '../../../../core/audio/sound_effect.dart';
 import '../../../../core/haptics/haptic_service.dart';
@@ -61,6 +62,11 @@ class DeskSpecPlateWidget extends ConsumerWidget {
             color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
             offset: const Offset(0, 2),
             blurRadius: 4.0,
+          ),
+          ...slabEdge(
+            (isDark ? themeState.edition.plateGradientDark : themeState.edition.plateGradientLight).last,
+            dark: isDarkPlate,
+            thickness: 2.5,
           ),
         ],
       ),

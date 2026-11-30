@@ -30,6 +30,7 @@ import 'isometric_desk_layout.dart';
 import 'widgets/chassis_theme_switch.dart';
 import 'widgets/desk_spec_plate_widget.dart';
 import 'widgets/emergency_unlatch_widget.dart';
+import 'widgets/instrument_selector_keys.dart';
 import 'widgets/master_console_landscape_layout.dart';
 import 'widgets/settings_rivet_button.dart';
 import 'widgets/timer_status_led.dart';
@@ -287,63 +288,13 @@ class _DeskCanvasScreenState extends ConsumerState<DeskCanvasScreen> {
     }
   }
 
-  Widget _buildInstrumentSelector(ChassisThemeState theme) {
-    const labels = ['DIAL', 'TASKS', 'VINYL'];
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: theme.isDarkMode ? TaktColors.basaltSlate : const Color(0xFFD8D5CC),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: theme.isDarkMode ? TaktColors.slateBorder : const Color(0xFFB5B0A4),
-          width: 0.8,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: List.generate(labels.length, (index) {
-          final isSelected = _selectedInstrumentIndex == index;
-          // Exposed as a selected tab to screen readers (the look alone said which one was active).
-          return Semantics(
-            selected: isSelected,
-            button: true,
-            child: InkWell(
-              onTap: () => _selectInstrument(index),
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                decoration: BoxDecoration(
-                  color:
-                      isSelected ? (theme.isDarkMode ? TaktColors.chassisObsidian : Colors.white) : Colors.transparent,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: isSelected
-                      ? const [
-                          BoxShadow(
-                            color: Color(0x33000000),
-                            offset: Offset(0, 1),
-                            blurRadius: 2,
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Text(
-                  labels[index],
-                  style: TaktTypography.controlLabel.copyWith(
-                    fontSize: 10.5,
-                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                    color: isSelected
-                        ? (theme.isDarkMode ? TaktColors.filamentAmber : const Color(0xFF141517))
-                        : (theme.isDarkMode ? Colors.white54 : const Color(0xFF374151)),
-                    letterSpacing: 1.0,
-                  ),
-                ),
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
+  Widget _buildInstrumentSelector(ChassisThemeState theme) => InstrumentSelectorKeys(
+        labels: const ['DIAL', 'TASKS', 'VINYL'],
+        selectedIndex: _selectedInstrumentIndex,
+        onSelect: _selectInstrument,
+        theme: theme,
+        haptic: false, // _selectInstrument clicks
+      );
 
   /// Wraps non-hardware empty areas (header & dock) with horizontal swipe gesture
   /// to switch between instruments without intercepting rotary dials or receipt gestures.

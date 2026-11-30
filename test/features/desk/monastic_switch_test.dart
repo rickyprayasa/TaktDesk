@@ -6,6 +6,7 @@ import 'package:takt_desk/app/theme/hardware_edition.dart';
 import 'package:takt_desk/app/theme/theme_controller.dart';
 import 'package:takt_desk/core/focus/focus_lock_controller.dart';
 import 'package:takt_desk/core/focus/focus_lock_service.dart';
+import 'package:takt_desk/app/theme/widgets/hardware_key.dart';
 import 'package:takt_desk/features/desk/presentation/widgets/monastic_switch_widget.dart';
 
 class MockFocusLockService extends FocusLockService {
@@ -208,26 +209,15 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Verify outer container border and shadow use titaniumStealth.filamentColor
-    final gestureFinder = find.byType(GestureDetector);
-    final outerContainer = tester.widget<Container>(
-      find.descendant(of: gestureFinder, matching: find.byType(Container)).first,
+    // The key latches down with titaniumStealth's filament as its accent, and its pilot lamp glows in it
+    final key = tester.widget<HardwareKey>(
+      find.descendant(of: find.byType(MonasticSwitchWidget), matching: find.byType(HardwareKey)),
     );
-    final outerDecoration = outerContainer.decoration as BoxDecoration;
-    final border = outerDecoration.border as Border;
-    expect(border.top.color, equals(const Color(0xFFFF9E00).withValues(alpha: 0.8)));
-    expect(outerDecoration.boxShadow?.first.color, equals(const Color(0xFFFF9E00).withValues(alpha: 0.3)));
-
-    // Verify LED indicator uses titaniumStealth.filamentColor
-    final ledFinder = find.descendant(
-      of: find.byType(MonasticSwitchWidget),
-      matching: find.byType(AnimatedContainer),
-    );
-    expect(ledFinder, findsOneWidget);
-    final animatedContainer = tester.widget<AnimatedContainer>(ledFinder);
-    final ledBox = animatedContainer.decoration as BoxDecoration;
-    expect(ledBox.color, equals(const Color(0xFFFF9E00)));
-    expect(ledBox.boxShadow?.first.color, equals(const Color(0xFFFF9E00).withValues(alpha: 0.8)));
+    expect(key.selected, isTrue);
+    expect(key.accent, equals(const Color(0xFFFF9E00)));
+    final lamp = tester.widget<HardwarePilotLamp>(find.byType(HardwarePilotLamp));
+    expect(lamp.on, isTrue);
+    expect(lamp.color, equals(const Color(0xFFFF9E00)));
 
     // Verify ENGAGED text uses titaniumStealth.filamentColor
     final engagedText = tester.widget<Text>(find.text('ENGAGED'));
@@ -259,15 +249,12 @@ void main() {
     final themeState = container.read(chassisThemeProvider);
     expect(themeState.isDarkMode, isFalse);
 
-    // Verify outer container matches moduleChassisColor and borderColor in light mode
-    final gestureFinder = find.byType(GestureDetector);
-    final outerContainer = tester.widget<Container>(
-      find.descendant(of: gestureFinder, matching: find.byType(Container)).first,
-    );
-    final outerDecoration = outerContainer.decoration as BoxDecoration;
-    expect(outerDecoration.color, equals(themeState.moduleChassisColor));
-    final border = outerDecoration.border as Border;
-    expect(border.top.color, equals(themeState.borderColor));
+    // The key is cut from the light edition's plate, edged with its border colour, and is not latched
+    final key = tester.widget<HardwareKey>(find.byType(HardwareKey));
+    expect(key.selected, isFalse);
+    expect(key.style?.edge, equals(themeState.borderColor));
+    expect(key.style?.top, equals(Color.lerp(themeState.plateGradient.first, Colors.white, 0.3)));
+    expect(tester.widget<HardwarePilotLamp>(find.byType(HardwarePilotLamp)).on, isFalse);
 
     // Verify MONASTIC text uses chassisTextColor
     final monasticText = tester.widget<Text>(find.text('MONASTIC'));
@@ -287,11 +274,8 @@ void main() {
     final lockedEngagedText = tester.widget<Text>(find.text('ENGAGED'));
     expect(lockedEngagedText.style?.color, equals(TaktColors.readableAccent(themeState.filamentColor, onDark: themeState.hasDarkChassis)));
 
-    final lockedContainer = tester.widget<Container>(
-      find.descendant(of: gestureFinder, matching: find.byType(Container)).first,
-    );
-    final lockedDecoration = lockedContainer.decoration as BoxDecoration;
-    final lockedBorder = lockedDecoration.border as Border;
-    expect(lockedBorder.top.color, equals(themeState.filamentColor.withValues(alpha: 0.8)));
+    final lockedKey = tester.widget<HardwareKey>(find.byType(HardwareKey));
+    expect(lockedKey.selected, isTrue);
+    expect(lockedKey.accent, equals(themeState.filamentColor));
   });
 }

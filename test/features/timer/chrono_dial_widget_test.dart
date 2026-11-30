@@ -21,6 +21,7 @@ import 'package:takt_desk/features/timer/presentation/chrono_dial_widget.dart';
 import 'package:takt_desk/features/timer/presentation/widgets/chrono_profile_selector_widget.dart';
 import 'package:takt_desk/features/timer/presentation/widgets/crown_push_button.dart';
 import 'package:takt_desk/features/timer/presentation/widgets/mechanical_flip_digit.dart';
+import 'package:takt_desk/app/theme/widgets/hardware_key.dart';
 
 void main() {
   setUpAll(() {
@@ -479,12 +480,16 @@ void main() {
     var painter = customPaint.painter as ChronoDialPainter;
     expect(painter.textureType, equals(HardwareTextureType.matteAbsGrain));
 
-    // When running: Inactive cassette segment text dims to alpha 0.35
+    // When running: the inactive cassette keys lock (HardwareKey dims a locked key to half), the label keeps 0.70
     await tester.tap(dialFinder);
     await tester.pump();
 
     final runningInactiveText = tester.widget<Text>(find.text('50/10 DEEP'));
-    expect(runningInactiveText.style?.color, equals(themeState.chassisTextColor.withValues(alpha: 0.35)));
+    expect(runningInactiveText.style?.color, equals(themeState.chassisTextColor.withValues(alpha: 0.70)));
+    final runningInactiveKey =
+        tester.widget<HardwareKey>(find.ancestor(of: find.text('50/10 DEEP'), matching: find.byType(HardwareKey)));
+    expect(runningInactiveKey.onPressed, isNull);
+    expect(runningInactiveKey.selected, isFalse);
 
     // Pause timer
     await tester.tap(dialFinder);

@@ -6,15 +6,27 @@ import '../theme_controller.dart';
 import 'glass_rim_painter.dart';
 import 'material_texture_painter.dart';
 
+/// The side wall of a slab: a hard band of the face's own colour, darkened, showing below it, so a panel reads as a
+/// plate of [thickness] standing on the desk rather than a sticker on it. Add after the soft drop shadows.
+List<BoxShadow> slabEdge(Color face, {required bool dark, double thickness = 3.0}) => [
+      BoxShadow(
+        color: Color.lerp(face, Colors.black, dark ? 0.55 : 0.28)!,
+        offset: Offset(0, thickness),
+      ),
+    ];
+
 /// Paints a top-lit specular chamfer highlight rim along the top and left edges
-/// of the chassis to simulate a machined 5mm metal slab edge.
+/// of the chassis to simulate a machined 5mm metal slab edge, and (with [shadowColor])
+/// the shaded chamfer along the bottom and right edges that face away from the light.
 class ChassisChamferPainter extends CustomPainter {
   final Color highlightColor;
+  final Color? shadowColor;
   final BorderRadius borderRadius;
   final double strokeWidth;
 
   const ChassisChamferPainter({
     required this.highlightColor,
+    this.shadowColor,
     this.borderRadius = const BorderRadius.all(Radius.circular(8)),
     this.strokeWidth = 1.0,
   });
@@ -48,11 +60,25 @@ class ChassisChamferPainter extends CustomPainter {
     path.lineTo(size.width - borderRadius.topRight.x, strokeWidth / 2);
 
     canvas.drawPath(path, paint);
+
+    final shade = shadowColor;
+    if (shade == null) return;
+    final h = strokeWidth / 2;
+    final br = borderRadius.bottomRight;
+    final shadow = Path()
+      ..moveTo(size.width - h, borderRadius.topRight.y)
+      ..lineTo(size.width - h, size.height - br.y);
+    if (br.x > 0 && br.y > 0) {
+      shadow.arcToPoint(Offset(size.width - br.x, size.height - h), radius: Radius.elliptical(br.x, br.y));
+    }
+    shadow.lineTo(borderRadius.bottomLeft.x, size.height - h);
+    canvas.drawPath(shadow, paint..color = shade);
   }
 
   @override
   bool shouldRepaint(covariant ChassisChamferPainter oldDelegate) {
     return oldDelegate.highlightColor != highlightColor ||
+        oldDelegate.shadowColor != shadowColor ||
         oldDelegate.borderRadius != borderRadius ||
         oldDelegate.strokeWidth != strokeWidth;
   }
@@ -138,6 +164,7 @@ class MaterialChassisBox extends ConsumerWidget {
                   )
                 : const Offset(0, 1),
           ),
+          ...slabEdge(themeState.moduleChassisColor, dark: themeState.isDarkMode),
         ],
       ),
       child: Stack(
@@ -162,6 +189,9 @@ class MaterialChassisBox extends ConsumerWidget {
                         ? ChassisChamferPainter(
                             highlightColor: Colors.white.withValues(
                               alpha: themeState.isDarkMode ? 0.12 : 0.28,
+                            ),
+                            shadowColor: Colors.black.withValues(
+                              alpha: themeState.isDarkMode ? 0.35 : 0.10,
                             ),
                             borderRadius: borderRadius,
                           )

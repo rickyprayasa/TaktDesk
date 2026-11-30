@@ -4,6 +4,8 @@ import '../../domain/pomodoro_phase.dart';
 import '../../domain/pomodoro_profile.dart';
 import '../chrono_dial_controller.dart';
 import '../../../../app/theme/takt_colors.dart';
+import '../../../../app/theme/widgets/hardware_key.dart';
+import '../../../../app/theme/widgets/material_chassis_box.dart' show slabEdge;
 import '../../../settings/presentation/takt_settings_sheet.dart';
 import '../../../../app/theme/theme_controller.dart';
 
@@ -126,12 +128,13 @@ class ChronoProfileSelectorWidget extends ConsumerWidget {
         color: themeState.moduleChassisColor,
         borderRadius: BorderRadius.circular(6.0),
         border: Border.all(color: themeState.borderColor, width: 1.0),
-        boxShadow: const [
-          BoxShadow(
+        boxShadow: [
+          const BoxShadow(
             color: Color(0x55000000),
             offset: Offset(0, 2),
             blurRadius: 4,
           ),
+          ...slabEdge(themeState.moduleChassisColor, dark: themeState.hasDarkChassis, thickness: 2.5),
         ],
       ),
       child: Column(
@@ -310,16 +313,10 @@ class ChronoProfileSelectorWidget extends ConsumerWidget {
           ),
           // 2. Lower Preset Cassette Keys Bar
           SizedBox(
-            height: 35,
+            height: 39,
             child: Row(
               children: [
                 for (int i = 0; i < _segments.length; i++) ...[
-                  if (i > 0)
-                    Container(
-                      width: 1.0,
-                      height: 20,
-                      color: themeState.borderColor.withValues(alpha: 0.45),
-                    ),
                   Expanded(
                     child: _buildSegmentButton(
                       context: context,
@@ -332,6 +329,7 @@ class ChronoProfileSelectorWidget extends ConsumerWidget {
                       activeColor: activeColor,
                       inactiveLedColor: inactiveLedColor,
                       themeTextColor: themeState.chassisTextColor,
+                      theme: themeState,
                     ),
                   ),
                 ],
@@ -365,110 +363,52 @@ class ChronoProfileSelectorWidget extends ConsumerWidget {
     required Color activeColor,
     required Color inactiveLedColor,
     required Color themeTextColor,
+    required ChassisThemeState theme,
   }) {
     final textColor = isActive
         ? TaktColors.readableAccent(activeColor, onDark: isDark)
-        : (isRunning
-            ? themeTextColor.withValues(alpha: 0.35)
-            : themeTextColor.withValues(alpha: 0.70));
+        // While running the locked key is already dimmed to half by HardwareKey: 0.7 here reads as the old 0.35.
+        : themeTextColor.withValues(alpha: 0.70);
 
+    // Cassette keys: the active profile is latched down with its lamp lit; while running the row is locked.
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 2.5),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: isRunning
-              ? null
-              : () {
-                  if (isActive) {
-                    if (segment.type == PomodoroProfileType.custom) {
-                      ref.read(chronoDialProvider.notifier).enterCustomCalibration();
-                    }
-                    return;
+      padding: const EdgeInsets.fromLTRB(3, 3, 3, 3),
+      child: HardwareKey(
+        onPressed: isRunning
+            ? null
+            : () {
+                if (isActive) {
+                  if (segment.type == PomodoroProfileType.custom) {
+                    ref.read(chronoDialProvider.notifier).enterCustomCalibration();
                   }
-                  final currentState = ref.read(chronoDialProvider);
-                  final targetProfile = (segment.type == PomodoroProfileType.custom)
-                      ? currentState.customProfile
-                      : segment.profile;
-                  ref.read(chronoDialProvider.notifier).setProfile(targetProfile);
-                },
-          // Long-press CUSTOM opens the Interval Engine sheet (same widgets as
-          // Settings). Crown calibration stays on tap-when-active / crown pull.
-          // Allowed while running: the steppers lock themselves.
-          onLongPress: segment.type != PomodoroProfileType.custom
-              ? null
-              : () => showIntervalEngineSheet(context),
-          borderRadius: BorderRadius.circular(4.0),
-          child: Container(
-            decoration: isActive
-                ? BoxDecoration(
-                    color: isDark ? const Color(0xFF131518) : const Color(0xFFE2DDD1),
-                    borderRadius: BorderRadius.circular(4.0),
-                    border: Border.all(
-                      color: isDark
-                          ? activeColor.withValues(alpha: 0.35)
-                          : (isBreak
-                              ? const Color(0xFF2D5A27).withValues(alpha: 0.55)
-                              : const Color(0xFFB45309).withValues(alpha: 0.55)),
-                      width: 1.0,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: isDark ? const Color(0x66000000) : const Color(0x1A000000),
-                        offset: const Offset(0, 1),
-                        blurRadius: 2.0,
-                        spreadRadius: -0.5,
-                      ),
-                    ],
-                  )
-                : BoxDecoration(
-                    borderRadius: BorderRadius.circular(4.0),
-                    border: Border.all(
-                      color: isDark ? Colors.transparent : const Color(0x18000000),
-                      width: 0.8,
-                    ),
-                  ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Micro-LED indicator dot
-                Container(
-                  width: 4.5,
-                  height: 4.5,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isActive
-                        ? (isDark
-                            ? activeColor
-                            : (isBreak ? const Color(0xFF2D5A27) : const Color(0xFFB45309)))
-                        : inactiveLedColor,
-                    boxShadow: isActive
-                        ? [
-                            BoxShadow(
-                              color: activeColor.withValues(alpha: 0.65),
-                              blurRadius: 3.5,
-                              spreadRadius: 0.5,
-                            ),
-                          ]
-                        : null,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                // Segment Monospace Label
-                Text(
-                  segment.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 9.0,
-                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                    letterSpacing: 0.2,
-                    color: textColor,
-                  ),
-                ),
-              ],
-            ),
+                  return;
+                }
+                final currentState = ref.read(chronoDialProvider);
+                final targetProfile = (segment.type == PomodoroProfileType.custom)
+                    ? currentState.customProfile
+                    : segment.profile;
+                ref.read(chronoDialProvider.notifier).setProfile(targetProfile);
+              },
+        // Long-press CUSTOM opens the Interval Engine sheet (same widgets as
+        // Settings). Crown calibration stays on tap-when-active / crown pull.
+        // Allowed while running: the steppers lock themselves.
+        onLongPress: segment.type != PomodoroProfileType.custom ? null : () => showIntervalEngineSheet(context),
+        selected: isActive,
+        isDark: theme.hasDarkChassis,
+        style: HardwareCapStyle.fromChassis(theme),
+        accent: isDark ? activeColor : (isBreak ? const Color(0xFF2D5A27) : const Color(0xFFB45309)),
+        lamp: true,
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
+        child: Text(
+          segment.label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontFamily: 'monospace',
+            fontSize: 9.0,
+            fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+            letterSpacing: 0.2,
+            color: textColor,
           ),
         ),
       ),

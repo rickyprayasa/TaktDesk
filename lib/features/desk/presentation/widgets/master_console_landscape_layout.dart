@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/takt_colors.dart';
 import '../../../../app/theme/takt_typography.dart';
 import '../../../../app/theme/theme_controller.dart';
-import '../../../../core/haptics/haptic_service.dart';
 import '../../../tasks/presentation/receipt_runner_widget.dart';
 import '../../../timer/presentation/chrono_dial_widget.dart';
 import '../../../vinyl/presentation/vinyl_player_widget.dart';
@@ -14,6 +13,7 @@ import 'settings_rivet_button.dart';
 import 'timer_status_led.dart';
 import '../../../../app/motion.dart';
 import '../../../../app/scaled_layout.dart';
+import 'instrument_selector_keys.dart';
 
 /// MasterConsoleLandscapeLayout renders an expansive dual-pane Braun Studio console
 /// on tablets and landscape displays.
@@ -83,64 +83,15 @@ class _MasterConsoleLandscapeLayoutState extends ConsumerState<MasterConsoleLand
     );
   }
 
-  Widget _buildRightModuleSelector(ChassisThemeState theme) {
-    const labels = ['DISPENSER', 'VINYL'];
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: theme.isDarkMode ? TaktColors.basaltSlate : const Color(0xFFD2D6DC),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: theme.isDarkMode ? TaktColors.slateBorder : const Color(0xFFB0B5BC),
-          width: 0.8,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: List.generate(labels.length, (index) {
-          final isSelected = _selectedModuleIndex == index;
-          return InkWell(
-            onTap: () {
-              if (_selectedModuleIndex != index) {
-                HapticService.selectionClick();
-                setState(() {
-                  _selectedModuleIndex = index;
-                });
-              }
-            },
-            borderRadius: BorderRadius.circular(16),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-              decoration: BoxDecoration(
-                color: isSelected ? (theme.isDarkMode ? TaktColors.chassisObsidian : Colors.white) : Colors.transparent,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: isSelected
-                    ? const [
-                        BoxShadow(
-                          color: Color(0x33000000),
-                          offset: Offset(0, 1),
-                          blurRadius: 2,
-                        ),
-                      ]
-                    : null,
-              ),
-              child: Text(
-                labels[index],
-                style: TaktTypography.controlLabel.copyWith(
-                  fontSize: 10.5,
-                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                  color: isSelected
-                      ? (theme.isDarkMode ? TaktColors.filamentAmber : const Color(0xFF141517))
-                      : (theme.isDarkMode ? Colors.white60 : const Color(0xFF374151)),
-                  letterSpacing: 1.0,
-                ),
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
+  Widget _buildRightModuleSelector(ChassisThemeState theme) => InstrumentSelectorKeys(
+        labels: const ['DISPENSER', 'VINYL'],
+        selectedIndex: _selectedModuleIndex,
+        onSelect: (index) {
+          if (_selectedModuleIndex != index) setState(() => _selectedModuleIndex = index);
+        },
+        theme: theme,
+        keyPadding: 16,
+      );
 
   @override
   Widget build(BuildContext context) {
