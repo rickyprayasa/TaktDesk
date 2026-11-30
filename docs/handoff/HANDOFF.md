@@ -28,6 +28,18 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-11-30 (i) — Feature video: the 3D hardware controls  (status: committed scripts; video in untracked `promo/Konten/Konten baru/feature_videos/`)
+- New capture `content feat_hardware` in `film_capture/content_clips_test.dart` (3 slips seeded; selector keys,
+  cassette keys, settings: haptics toggle dragged off + tapped on, thumbwheel rolled down/up, minute tick 5 → every,
+  chimes desk bell → twin-hammer, light Bauhaus via the finish key, dark Walnut, crown start, Monastic key latched).
+  Captured with `bash film_capture/run_content.sh feat_hardware` (1284 frames, 42.8 s).
+- `FilmAudioService.previewAlarmChime` logs `chime:<id>`; compose.py maps it to `assets/audio/alarm_*.wav` (gain
+  0.7), so chime previews are heard on their frame. New regions CONSOLE / ACOUSTICS / CHIMES and the
+  `feat_hardware` clip config (kicker "[ NEW // HARDWARE CONTROLS ]", "Press it. / It presses back.").
+- Output `promo/Konten/Konten baru/feature_videos/ZYKL_Feature_Hardware_4x5.mp4` (1080x1350, 60 fps, 46.8 s, 5.9 MB,
+  app sounds only, no music). Rendered before the slimmer master wheel? No: capture ran after `586968a`, so the
+  30 px wheel is in it. The vinyl VOL readout change (pending owner OK) is not.
+
 ## 2026-11-30 (h) — dev-pro APK of the 3D UI; master wheel slimmed  (status: committed; APK built 17:51 from `d6f927b` WITHOUT the slimmer wheel)
 - `build_outputs/zykl-developer-pro-universal.apk` 17:51, com.zykl.app.devpro 1.0.11 (vc 12), from `d6f927b`
   (3D toggle/keys/desk). Too big (61 MB) for SendUserFile to phone (30 MB limit): desktop app only.

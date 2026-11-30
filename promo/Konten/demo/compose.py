@@ -3,7 +3,7 @@
 that zooms only on the key moments, step captions and the app's own sounds.
 
 usage: compose.py <clip> [--still SECONDS ...] [--cues] [--src DIR] [--out FILE]
-  clip: overview | reading | coding | studying | writing | creative | languages | admin
+  clip: overview | reading | coding | studying | writing | creative | languages | admin | feat_*
   Frames + touches.json come from film_capture/run_content.sh.
   --still renders PNG stills instead of the video (fast framing check).
   --cues prints the capture's chapter / tap timeline (to retime SHOTS).
@@ -46,6 +46,9 @@ STATS = (0.12, 0.62)    # focus analytics dialog: tabs, totals, goal + streak, c
 TOUR = (0.16, 0.82)     # one steady frame for the dial / dispenser / turntable while the tabs change
 EDITIONS = (0.04, 0.38)  # settings sheet: the hardware-editions carousel at the top
 PLATTER = (0.22, 0.50)  # vinyl: the turntable card only (needle, spinning record, track line)
+CONSOLE = (0.42, 0.79)  # lower dial + the cassette key row
+ACOUSTICS = (0.26, 0.60)  # settings: master thumbwheel, minute-tick keys, toggle switches
+CHIMES = (0.24, 0.50)   # settings: the alarm chime list with its pilot lamps
 
 # Key moments only: (start s, end s or None = to the end, region), in capture
 # seconds (see --cues). Everything else is the whole phone, still.
@@ -92,6 +95,18 @@ CLIPS = {
     # HD capture 2026-10-09: drawer browse 1.5-4.1 (Kyoto loaded), needle 5.5, Harmonics 7.2-10.2 (Debussy), spin 11.0+.
     'feat_vinyl': dict(kicker='[ FEATURE // VINYL SOUNDSCAPES ]', l1='Pick a record.', l2='Drop the needle.',
                        shots=[(1.4, 4.4, DRAWER), (4.9, 6.9, PLATTER), (11.0, None, PLATTER)]),
+    # HD capture 2026-11-30: selector keys 0.8-3.9 (whole phone: the instruments swap), cassette keys 5.3-7.8,
+    # settings 9.2, switches 12.1, thumbwheel 14.8, minute tick 18.4, chimes 22.2/24.4, light Bauhaus 27.3,
+    # Walnut 33.8, crown 37.4, lockdown key 38.3 (--cues).
+    'feat_hardware': dict(kicker='[ NEW // HARDWARE CONTROLS ]', l1='Press it.', l2='It presses back.',
+                          shots=[(5.0, 8.9, CONSOLE), (11.9, 20.7, ACOUSTICS), (21.9, 26.2, CHIMES),
+                                 (37.9, None, DIAL_LOCK)]),
+}
+
+# Chime previews (Settings > Alarm acoustics) play the chime's own recording, as on the device.
+CHIMES_AUDIO = {
+    'braunBell': 'alarm_braun_bell.wav', 'deskBell': 'alarm_desk_bell.wav', 'tibetanBowl': 'alarm_tibetan_bowl.wav',
+    'zenGong': 'alarm_zen_gong.wav', 'tubularChime': 'alarm_tubular_chime.wav',
 }
 
 # Real app mapping (MainActivity.FOLEY_ASSETS). springButton / stepperPrint have
@@ -472,6 +487,8 @@ def mix_audio(touches, dur, wav, shift=0.0, sting=None):
                 amb.append((at, e.split(':')[1]))
             elif e in FOLEY:
                 cues.append((at, *FOLEY[e]))
+            elif e.startswith('chime:') and e[6:] in CHIMES_AUDIO:
+                cues.append((at, CHIMES_AUDIO[e[6:]], 0.7))
     if sting is not None:
         cues.append((sting, 'alarm_braun_bell.wav', 0.42))
     inputs, parts, n = [], [], 0

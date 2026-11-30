@@ -61,6 +61,13 @@ class FilmAudioService extends AudioService {
     super.stopAmbient();
     onEvent?.call('ambient:stop');
   }
+
+  /// Tapping a chime in Settings previews it on the device; the mix plays the same recording.
+  @override
+  void previewAlarmChime(String chimeId) {
+    super.previewAlarmChime(chimeId);
+    if (isInitialized) onEvent?.call('chime:$chimeId');
+  }
 }
 
 class FilmScene {
