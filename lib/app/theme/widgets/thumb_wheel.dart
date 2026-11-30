@@ -1,0 +1,219 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
+
+import '../../../core/haptics/haptic_service.dart';
+import '../takt_colors.dart';
+
+/// A horizontal thumbwheel for a 0..1 value: a ridged scale that slides under a fixed amber pointer, like the speed
+/// wheel on the side of a turntable. Drag it sideways (or tap either side for one step); it moves in [step] detents
+/// with a haptic click on each, so it can be set by feel.
+class ThumbWheel extends StatefulWidget {
+  final double value;
+  final ValueChanged<double> onChanged;
+  final ValueChanged<double>? onChangeEnd;
+  final bool isDark;
+  final double step;
+
+  /// Drag distance per detent.
+  final double pixelsPerStep;
+  final double height;
+
+  const ThumbWheel({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.onChangeEnd,
+    this.isDark = true,
+    this.step = 0.05,
+    this.pixelsPerStep = 22,
+    this.height = 44,
+  });
+
+  @override
+  State<ThumbWheel> createState() => _ThumbWheelState();
+}
+
+class _ThumbWheelState extends State<ThumbWheel> {
+  /// The scale position while dragging, in steps, unsnapped so the wheel follows the thumb.
+  double? _dragSteps;
+
+  int get _steps => (1 / widget.step).round();
+  int _snap(double steps) => steps.round().clamp(0, _steps);
+  double _valueOf(int steps) => steps / _steps;
+  int get _currentSteps => _snap(widget.value / widget.step);
+
+  void _emit(int steps, {bool end = false}) {
+    final value = _valueOf(steps);
+    if (steps != _currentSteps) {
+      HapticService.selectionClick();
+      widget.onChanged(value);
+    }
+    if (end) widget.onChangeEnd?.call(value);
+  }
+
+  void _nudge(int delta) {
+    final next = (_currentSteps + delta).clamp(0, _steps);
+    if (next == _currentSteps) return;
+    _emit(next, end: true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = (widget.value * 100).round();
+    final position = _dragSteps ?? widget.value / widget.step;
+    return Semantics(
+      slider: true,
+      value: '$percent%',
+      increasedValue: '${(_valueOf((_currentSteps + 1).clamp(0, _steps)) * 100).round()}%',
+      decreasedValue: '${(_valueOf((_currentSteps - 1).clamp(0, _steps)) * 100).round()}%',
+      onIncrease: () => _nudge(1),
+      onDecrease: () => _nudge(-1),
+      textDirection: TextDirection.ltr,
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          // The wheel moves from the first touch, not after the drag slop, so it stays under the thumb.
+          dragStartBehavior: DragStartBehavior.down,
+          onHorizontalDragStart: (_) => setState(() => _dragSteps = widget.value / widget.step),
+          onHorizontalDragUpdate: (d) {
+            // Dragging left pulls higher numbers under the pointer, as on a real wheel.
+            final next = ((_dragSteps ?? 0) - d.delta.dx / widget.pixelsPerStep).clamp(0.0, _steps.toDouble());
+            setState(() => _dragSteps = next);
+            _emit(_snap(next));
+          },
+          onHorizontalDragEnd: (_) {
+            final steps = _snap(_dragSteps ?? widget.value / widget.step);
+            setState(() => _dragSteps = null);
+            _emit(steps, end: true);
+          },
+          onHorizontalDragCancel: () => setState(() => _dragSteps = null),
+          onTapUp: (d) {
+            final box = context.findRenderObject() as RenderBox?;
+            if (box == null) return;
+            _nudge(d.localPosition.dx < box.size.width / 2 ? -1 : 1);
+          },
+          child: SizedBox(
+            height: widget.height,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: _ThumbWheelPainter(
+                position: position,
+                steps: _steps,
+                pixelsPerStep: widget.pixelsPerStep,
+                isDark: widget.isDark,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ThumbWheelPainter extends CustomPainter {
+  final double position;
+  final int steps;
+  final double pixelsPerStep;
+  final bool isDark;
+
+  _ThumbWheelPainter({
+    required this.position,
+    required this.steps,
+    required this.pixelsPerStep,
+    required this.isDark,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final body = RRect.fromRectAndRadius(rect, const Radius.circular(4));
+    final base = isDark ? const Color(0xFF15171A) : const Color(0xFFE4E0D6);
+    final ridge = isDark ? const Color(0xFF8A877F) : const Color(0xFF6E6A61);
+    final label = isDark ? TaktColors.warmBone : const Color(0xFF2A2C30);
+
+    canvas.save();
+    canvas.clipRRect(body);
+    canvas.drawRect(rect, Paint()..color = base);
+
+    final cx = size.width / 2;
+    final minorPx = pixelsPerStep / 5; // ticks every 1%
+    final firstTick = ((position * 5) - cx / minorPx).floor() - 1;
+    final lastTick = ((position * 5) + cx / minorPx).ceil() + 1;
+    final tickPaint = Paint()
+      ..color = ridge
+      ..strokeWidth = 1;
+    for (var t = firstTick; t <= lastTick; t++) {
+      if (t < 0 || t > steps * 5) continue;
+      final x = cx + (t / 5 - position) * pixelsPerStep;
+      final isLabel = t % 10 == 0;
+      final isStep = t % 5 == 0;
+      final len = isLabel ? 9.0 : (isStep ? 6.0 : 3.5);
+      tickPaint.strokeWidth = isLabel ? 1.4 : 1;
+      canvas.drawLine(Offset(x, 0), Offset(x, len), tickPaint);
+      canvas.drawLine(Offset(x, size.height), Offset(x, size.height - len), tickPaint);
+      if (isLabel) {
+        final tp = TextPainter(
+          text: TextSpan(
+            text: '$t',
+            style: TextStyle(fontFamily: 'monospace', fontSize: 9.5, fontWeight: FontWeight.w700, color: label),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tp.paint(canvas, Offset(x - tp.width / 2, size.height / 2 - tp.height / 2));
+      }
+    }
+
+    // The cylinder: the scale darkens as it turns away towards both ends.
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          colors: [base, base.withValues(alpha: 0), base.withValues(alpha: 0), base],
+          stops: const [0, 0.3, 0.7, 1],
+        ).createShader(rect),
+    );
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
+            Colors.transparent,
+            Colors.transparent,
+            Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
+          ],
+          stops: const [0, 0.25, 0.75, 1],
+        ).createShader(rect),
+    );
+    canvas.restore();
+
+    // Fixed pointer: a notch at the top and a hairline through the window.
+    const amber = TaktColors.filamentAmber;
+    canvas.drawLine(
+      Offset(cx, 0),
+      Offset(cx, size.height),
+      Paint()
+        ..color = amber.withValues(alpha: 0.55)
+        ..strokeWidth = 1,
+    );
+    final notch = Path()
+      ..moveTo(cx - 5, 0)
+      ..lineTo(cx + 5, 0)
+      ..lineTo(cx, 6)
+      ..close();
+    canvas.drawPath(notch, Paint()..color = amber);
+    canvas.drawRRect(
+      body,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8
+        ..color = isDark ? TaktColors.slateBorder : TaktColors.paperBorder,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ThumbWheelPainter old) =>
+      old.position != position || old.isDark != isDark || old.pixelsPerStep != pixelsPerStep || old.steps != steps;
+}

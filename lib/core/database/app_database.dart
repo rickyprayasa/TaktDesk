@@ -36,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -93,6 +93,9 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(deskPreferences, deskPreferences.proSeenAt);
             await m.addColumn(deskPreferences, deskPreferences.proSurveyAskedAt);
             await m.addColumn(deskPreferences, deskPreferences.freeSurveyAskedAt);
+          }
+          if (from < 16) {
+            await m.addColumn(deskPreferences, deskPreferences.minuteTickInterval);
           }
         },
       );
@@ -268,6 +271,7 @@ class AppDatabase extends _$AppDatabase {
     bool? autoStartNextPhase,
     int? dayStartHour,
     bool? weekStartsOnSunday,
+    int? minuteTickInterval,
   }) {
     return transaction(() async {
       final existing = await (select(deskPreferences)..limit(1)).getSingleOrNull();
@@ -288,6 +292,7 @@ class AppDatabase extends _$AppDatabase {
         autoStartNextPhase: autoStartNextPhase != null ? Value(autoStartNextPhase) : const Value.absent(),
         dayStartHour: dayStartHour != null ? Value(dayStartHour) : const Value.absent(),
         weekStartsOnSunday: weekStartsOnSunday != null ? Value(weekStartsOnSunday) : const Value.absent(),
+        minuteTickInterval: minuteTickInterval != null ? Value(minuteTickInterval) : const Value.absent(),
       );
 
       if (existing == null) {
@@ -393,6 +398,7 @@ class AppDatabase extends _$AppDatabase {
     bool? autoStartNextPhase,
     int? dayStartHour,
     bool? weekStartsOnSunday,
+    int? minuteTickInterval,
   }) =>
       updateDeskPreferences(
         soundVolume: soundVolume,
@@ -410,6 +416,7 @@ class AppDatabase extends _$AppDatabase {
         autoStartNextPhase: autoStartNextPhase,
         dayStartHour: dayStartHour,
         weekStartsOnSunday: weekStartsOnSunday,
+        minuteTickInterval: minuteTickInterval,
       );
 }
 

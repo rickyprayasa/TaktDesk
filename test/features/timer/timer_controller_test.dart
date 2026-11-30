@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:takt_desk/core/audio/audio_service.dart';
 import 'package:takt_desk/core/audio/sound_effect.dart';
 import 'package:takt_desk/core/database/app_database.dart';
+import 'package:takt_desk/features/settings/presentation/settings_controller.dart';
 import 'package:takt_desk/features/timer/domain/pomodoro_phase.dart';
 import 'package:takt_desk/features/timer/domain/timer_state.dart';
 import 'package:takt_desk/features/timer/presentation/chrono_dial_controller.dart';
@@ -167,6 +168,31 @@ void main() {
 
       controller.reset();
       expect(controller.state.lastTickMinute, 40);
+    });
+
+    test('the minute tick follows the owner\'s interval: every 5 min clicks at 20, 15, ...; off never clicks',
+        () async {
+      final mockAudio = MockAudioService();
+      final prefs = DeskPreferencesController(null, AudioService(isMock: true));
+      await prefs.ready;
+      await prefs.setMinuteTickInterval(5);
+      final controller = ChronoDialController(mockAudio, null, null, prefs);
+      addTearDown(controller.dispose);
+
+      controller.start();
+      mockAudio.playedEffects.clear();
+      final clicksAt = <int>[];
+      for (var left = 24; left >= 14; left--) {
+        controller.tick(60.0);
+        if (mockAudio.playedEffects.remove(SoundEffect.dialClick)) clicksAt.add(left);
+      }
+      expect(clicksAt, [20, 15]);
+
+      await prefs.setMinuteTickInterval(0);
+      for (var i = 0; i < 6; i++) {
+        controller.tick(60.0);
+      }
+      expect(mockAudio.playedEffects, isNot(contains(SoundEffect.dialClick)));
     });
 
     test('triggers AudioService springButton on start and pause, and dialClick on minute tick', () {

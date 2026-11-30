@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/hardware_edition.dart';
+import '../../../app/theme/widgets/thumb_wheel.dart';
 import '../../../app/theme/takt_colors.dart';
 import '../../../app/theme/theme_controller.dart';
 import '../../../app/theme/widgets/zykl_hardware_plaque.dart';
@@ -562,34 +563,68 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
               ),
             ],
           ),
-          SliderTheme(
-            data: SliderThemeData(
-              activeTrackColor: TaktColors.filamentAmber,
-              inactiveTrackColor:
-                  isDark ? TaktColors.slateLight : TaktColors.paperBorder,
-              thumbColor: TaktColors.filamentAmber,
-              overlayColor: TaktColors.filamentAmber.withValues(alpha: 0.2),
-              trackHeight: 3.0,
-              thumbShape: const RoundSliderThumbShape(
-                enabledThumbRadius: 6.0,
-              ),
+          const SizedBox(height: 8),
+          ThumbWheel(
+            key: const ValueKey('master_volume_slider'),
+            value: prefs.soundVolume.clamp(0.0, 1.0),
+            isDark: isDark,
+            onChanged: (val) {
+              ref
+                  .read(deskPreferencesControllerProvider.notifier)
+                  .setVolume(val, persist: false);
+            },
+            onChangeEnd: (val) {
+              ref
+                  .read(deskPreferencesControllerProvider.notifier)
+                  .setVolume(val);
+            },
+          ),
+          const SizedBox(height: 14),
+
+          // Minute tick: how often the running timer clicks
+          Text(
+            'MINUTE TICK',
+            style: TextStyle(
+              fontFamily: 'monospace',
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.0,
+              color: primaryTextColor,
             ),
-            child: Slider(
-              key: const ValueKey('master_volume_slider'),
-              value: prefs.soundVolume.clamp(0.0, 1.0),
-              min: 0.0,
-              max: 1.0,
-              onChanged: (val) {
-                ref
-                    .read(deskPreferencesControllerProvider.notifier)
-                    .setVolume(val, persist: false);
-              },
-              onChangeEnd: (val) {
-                ref
-                    .read(deskPreferencesControllerProvider.notifier)
-                    .setVolume(val);
-              },
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Click & haptic while the timer runs',
+            style: TextStyle(
+              fontFamily: 'monospace',
+              fontSize: 9.0,
+              color: secondaryTextColor,
             ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (final every in DeskPreferencesState.minuteTickChoices) ...[
+                if (every != DeskPreferencesState.minuteTickChoices.first)
+                  const SizedBox(width: 6),
+                Expanded(
+                  child: _MinuteTickKey(
+                    key: ValueKey('minute_tick_$every'),
+                    label: every == 0 ? 'OFF' : (every == 1 ? 'EVERY MIN' : '$every MIN'),
+                    selected: prefs.minuteTickInterval == every,
+                    isDark: isDark,
+                    borderColor: borderColor,
+                    secondaryTextColor: secondaryTextColor,
+                    onTap: () {
+                      HapticService.selectionClick();
+                      ref
+                          .read(deskPreferencesControllerProvider.notifier)
+                          .setMinuteTickInterval(every);
+                    },
+                  ),
+                ),
+              ],
+            ],
           ),
           const SizedBox(height: 4),
 
@@ -1537,6 +1572,65 @@ class _DndAccessStatus extends StatelessWidget {
                 color: granted ? TaktColors.amberText(isDark) : mutedColor,
               ),
             ),
+    );
+  }
+}
+
+/// One key of the MINUTE TICK selector.
+class _MinuteTickKey extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final bool isDark;
+  final Color borderColor;
+  final Color secondaryTextColor;
+  final VoidCallback onTap;
+
+  const _MinuteTickKey({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.isDark,
+    required this.borderColor,
+    required this.secondaryTextColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final amber = TaktColors.amberText(isDark);
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(4.0),
+        child: Container(
+          height: 34,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? amber.withValues(alpha: 0.14) : Colors.transparent,
+            borderRadius: BorderRadius.circular(4.0),
+            border: Border.all(color: selected ? amber : borderColor, width: selected ? 1.2 : 0.8),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 9.0,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                  color: selected ? amber : secondaryTextColor,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

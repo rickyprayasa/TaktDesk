@@ -87,6 +87,10 @@ class DeskPreferencesState {
   /// Analytics weeks start on Sunday instead of Monday.
   final bool weekStartsOnSunday;
 
+  /// The running timer clicks every this many minutes (one of [minuteTickChoices]); 0 = silent.
+  final int minuteTickInterval;
+  static const minuteTickChoices = [1, 5, 15, 0];
+
   /// First run: the walkthrough is still to come (no preferences yet, or not finished). False until loaded, so a
   /// database problem never blocks the way to the desk.
   final bool needsOnboarding;
@@ -105,6 +109,7 @@ class DeskPreferencesState {
     this.autoStartNextPhase = false,
     this.dayStartHour = 0,
     this.weekStartsOnSunday = false,
+    this.minuteTickInterval = 1,
     this.needsOnboarding = false,
   });
 
@@ -122,6 +127,7 @@ class DeskPreferencesState {
     bool? autoStartNextPhase,
     int? dayStartHour,
     bool? weekStartsOnSunday,
+    int? minuteTickInterval,
     bool? needsOnboarding,
   }) {
     return DeskPreferencesState(
@@ -138,6 +144,7 @@ class DeskPreferencesState {
       autoStartNextPhase: autoStartNextPhase ?? this.autoStartNextPhase,
       dayStartHour: dayStartHour ?? this.dayStartHour,
       weekStartsOnSunday: weekStartsOnSunday ?? this.weekStartsOnSunday,
+      minuteTickInterval: minuteTickInterval ?? this.minuteTickInterval,
       needsOnboarding: needsOnboarding ?? this.needsOnboarding,
     );
   }
@@ -160,6 +167,7 @@ class DeskPreferencesState {
           autoStartNextPhase == other.autoStartNextPhase &&
           dayStartHour == other.dayStartHour &&
           weekStartsOnSunday == other.weekStartsOnSunday &&
+          minuteTickInterval == other.minuteTickInterval &&
           needsOnboarding == other.needsOnboarding;
 
   @override
@@ -177,6 +185,7 @@ class DeskPreferencesState {
       autoStartNextPhase.hashCode ^
       dayStartHour.hashCode ^
       weekStartsOnSunday.hashCode ^
+      minuteTickInterval.hashCode ^
       needsOnboarding.hashCode;
 }
 
@@ -240,6 +249,9 @@ class DeskPreferencesController extends StateNotifier<DeskPreferencesState> {
         autoStartNextPhase: pref.autoStartNextPhase,
         dayStartHour: pref.dayStartHour,
         weekStartsOnSunday: pref.weekStartsOnSunday,
+        minuteTickInterval: DeskPreferencesState.minuteTickChoices.contains(pref.minuteTickInterval)
+            ? pref.minuteTickInterval
+            : 1,
         needsOnboarding: !pref.onboardingDone,
       );
       _audioService?.setVolume(pref.soundVolume);
@@ -366,6 +378,12 @@ class DeskPreferencesController extends StateNotifier<DeskPreferencesState> {
   Future<void> setAutoStartNextPhase(bool value) async {
     state = state.copyWith(autoStartNextPhase: value);
     await _database?.updatePreferences(autoStartNextPhase: value);
+  }
+
+  Future<void> setMinuteTickInterval(int minutes) async {
+    if (!DeskPreferencesState.minuteTickChoices.contains(minutes)) return;
+    state = state.copyWith(minuteTickInterval: minutes);
+    await _database?.updatePreferences(minuteTickInterval: minutes);
   }
 
   Future<void> clearAllSessions() async {

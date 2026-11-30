@@ -115,6 +115,36 @@ void main() {
       expect(currentVolume, isNot(0.8));
     });
 
+    testWidgets('MINUTE TICK keys set how often the timer clicks', (tester) async {
+      final controller = DeskPreferencesController(null, AudioService(isMock: true));
+      final container = ProviderContainer(
+        overrides: [
+          deskPreferencesControllerProvider.overrideWith((ref) => controller),
+          lifetimeFocusStatsProvider.overrideWith(
+            (ref) => Stream.value(const LifetimeFocusStats()),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: Scaffold(body: TaktSettingsSheet())),
+        ),
+      );
+      await tester.pump();
+
+      expect(container.read(deskPreferencesControllerProvider).minuteTickInterval, 1);
+      for (final every in [5, 15, 0, 1]) {
+        final key = find.byKey(ValueKey('minute_tick_$every'));
+        await tester.ensureVisible(key);
+        await tester.tap(key);
+        await tester.pump();
+        expect(container.read(deskPreferencesControllerProvider).minuteTickInterval, every);
+      }
+    });
+
     testWidgets('Foley and Haptics switches toggle preferences', (tester) async {
       final controller = DeskPreferencesController(null, AudioService(isMock: true));
       final container = ProviderContainer(

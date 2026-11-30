@@ -42,4 +42,7 @@ class DeskPreferences extends Table {
   /// When the one-time "why Studio PRO" / "why the free desk" surveys were shown (SurveyPrompter; schema v15).
   DateTimeColumn get proSurveyAskedAt => dateTime().nullable()();
   DateTimeColumn get freeSurveyAskedAt => dateTime().nullable()();
+
+  /// The running timer's click every N minutes: 1, 5 or 15; 0 = off (schema v16).
+  IntColumn get minuteTickInterval => integer().withDefault(const Constant(1))();
 }

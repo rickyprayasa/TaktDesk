@@ -1068,6 +1068,14 @@ class $DeskPreferencesTable extends DeskPreferences
   late final GeneratedColumn<DateTime> freeSurveyAskedAt =
       GeneratedColumn<DateTime>('free_survey_asked_at', aliasedName, true,
           type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _minuteTickIntervalMeta =
+      const VerificationMeta('minuteTickInterval');
+  @override
+  late final GeneratedColumn<int> minuteTickInterval = GeneratedColumn<int>(
+      'minute_tick_interval', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -1090,7 +1098,8 @@ class $DeskPreferencesTable extends DeskPreferences
         onboardingDone,
         proSeenAt,
         proSurveyAskedAt,
-        freeSurveyAskedAt
+        freeSurveyAskedAt,
+        minuteTickInterval
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1226,6 +1235,12 @@ class $DeskPreferencesTable extends DeskPreferences
           freeSurveyAskedAt.isAcceptableOrUnknown(
               data['free_survey_asked_at']!, _freeSurveyAskedAtMeta));
     }
+    if (data.containsKey('minute_tick_interval')) {
+      context.handle(
+          _minuteTickIntervalMeta,
+          minuteTickInterval.isAcceptableOrUnknown(
+              data['minute_tick_interval']!, _minuteTickIntervalMeta));
+    }
     return context;
   }
 
@@ -1279,6 +1294,8 @@ class $DeskPreferencesTable extends DeskPreferences
       freeSurveyAskedAt: attachedDatabase.typeMapping.read(
           DriftSqlType.dateTime,
           data['${effectivePrefix}free_survey_asked_at']),
+      minuteTickInterval: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}minute_tick_interval'])!,
     );
   }
 
@@ -1330,6 +1347,9 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
   /// When the one-time "why Studio PRO" / "why the free desk" surveys were shown (SurveyPrompter; schema v15).
   final DateTime? proSurveyAskedAt;
   final DateTime? freeSurveyAskedAt;
+
+  /// The running timer's click every N minutes: 1, 5 or 15; 0 = off (schema v16).
+  final int minuteTickInterval;
   const DeskPreference(
       {required this.id,
       required this.soundVolume,
@@ -1351,7 +1371,8 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
       required this.onboardingDone,
       this.proSeenAt,
       this.proSurveyAskedAt,
-      this.freeSurveyAskedAt});
+      this.freeSurveyAskedAt,
+      required this.minuteTickInterval});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1384,6 +1405,7 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
     if (!nullToAbsent || freeSurveyAskedAt != null) {
       map['free_survey_asked_at'] = Variable<DateTime>(freeSurveyAskedAt);
     }
+    map['minute_tick_interval'] = Variable<int>(minuteTickInterval);
     return map;
   }
 
@@ -1418,6 +1440,7 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
       freeSurveyAskedAt: freeSurveyAskedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(freeSurveyAskedAt),
+      minuteTickInterval: Value(minuteTickInterval),
     );
   }
 
@@ -1449,6 +1472,7 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
           serializer.fromJson<DateTime?>(json['proSurveyAskedAt']),
       freeSurveyAskedAt:
           serializer.fromJson<DateTime?>(json['freeSurveyAskedAt']),
+      minuteTickInterval: serializer.fromJson<int>(json['minuteTickInterval']),
     );
   }
   @override
@@ -1477,6 +1501,7 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
       'proSeenAt': serializer.toJson<DateTime?>(proSeenAt),
       'proSurveyAskedAt': serializer.toJson<DateTime?>(proSurveyAskedAt),
       'freeSurveyAskedAt': serializer.toJson<DateTime?>(freeSurveyAskedAt),
+      'minuteTickInterval': serializer.toJson<int>(minuteTickInterval),
     };
   }
 
@@ -1501,7 +1526,8 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
           bool? onboardingDone,
           Value<DateTime?> proSeenAt = const Value.absent(),
           Value<DateTime?> proSurveyAskedAt = const Value.absent(),
-          Value<DateTime?> freeSurveyAskedAt = const Value.absent()}) =>
+          Value<DateTime?> freeSurveyAskedAt = const Value.absent(),
+          int? minuteTickInterval}) =>
       DeskPreference(
         id: id ?? this.id,
         soundVolume: soundVolume ?? this.soundVolume,
@@ -1530,6 +1556,7 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
         freeSurveyAskedAt: freeSurveyAskedAt.present
             ? freeSurveyAskedAt.value
             : this.freeSurveyAskedAt,
+        minuteTickInterval: minuteTickInterval ?? this.minuteTickInterval,
       );
   DeskPreference copyWithCompanion(DeskPreferencesCompanion data) {
     return DeskPreference(
@@ -1590,6 +1617,9 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
       freeSurveyAskedAt: data.freeSurveyAskedAt.present
           ? data.freeSurveyAskedAt.value
           : this.freeSurveyAskedAt,
+      minuteTickInterval: data.minuteTickInterval.present
+          ? data.minuteTickInterval.value
+          : this.minuteTickInterval,
     );
   }
 
@@ -1616,7 +1646,8 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
           ..write('onboardingDone: $onboardingDone, ')
           ..write('proSeenAt: $proSeenAt, ')
           ..write('proSurveyAskedAt: $proSurveyAskedAt, ')
-          ..write('freeSurveyAskedAt: $freeSurveyAskedAt')
+          ..write('freeSurveyAskedAt: $freeSurveyAskedAt, ')
+          ..write('minuteTickInterval: $minuteTickInterval')
           ..write(')'))
         .toString();
   }
@@ -1643,7 +1674,8 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
         onboardingDone,
         proSeenAt,
         proSurveyAskedAt,
-        freeSurveyAskedAt
+        freeSurveyAskedAt,
+        minuteTickInterval
       ]);
   @override
   bool operator ==(Object other) =>
@@ -1669,7 +1701,8 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
           other.onboardingDone == this.onboardingDone &&
           other.proSeenAt == this.proSeenAt &&
           other.proSurveyAskedAt == this.proSurveyAskedAt &&
-          other.freeSurveyAskedAt == this.freeSurveyAskedAt);
+          other.freeSurveyAskedAt == this.freeSurveyAskedAt &&
+          other.minuteTickInterval == this.minuteTickInterval);
 }
 
 class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
@@ -1694,6 +1727,7 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
   final Value<DateTime?> proSeenAt;
   final Value<DateTime?> proSurveyAskedAt;
   final Value<DateTime?> freeSurveyAskedAt;
+  final Value<int> minuteTickInterval;
   const DeskPreferencesCompanion({
     this.id = const Value.absent(),
     this.soundVolume = const Value.absent(),
@@ -1716,6 +1750,7 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
     this.proSeenAt = const Value.absent(),
     this.proSurveyAskedAt = const Value.absent(),
     this.freeSurveyAskedAt = const Value.absent(),
+    this.minuteTickInterval = const Value.absent(),
   });
   DeskPreferencesCompanion.insert({
     this.id = const Value.absent(),
@@ -1739,6 +1774,7 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
     this.proSeenAt = const Value.absent(),
     this.proSurveyAskedAt = const Value.absent(),
     this.freeSurveyAskedAt = const Value.absent(),
+    this.minuteTickInterval = const Value.absent(),
   });
   static Insertable<DeskPreference> custom({
     Expression<int>? id,
@@ -1762,6 +1798,7 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
     Expression<DateTime>? proSeenAt,
     Expression<DateTime>? proSurveyAskedAt,
     Expression<DateTime>? freeSurveyAskedAt,
+    Expression<int>? minuteTickInterval,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1789,6 +1826,8 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
       if (proSeenAt != null) 'pro_seen_at': proSeenAt,
       if (proSurveyAskedAt != null) 'pro_survey_asked_at': proSurveyAskedAt,
       if (freeSurveyAskedAt != null) 'free_survey_asked_at': freeSurveyAskedAt,
+      if (minuteTickInterval != null)
+        'minute_tick_interval': minuteTickInterval,
     });
   }
 
@@ -1813,7 +1852,8 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
       Value<bool>? onboardingDone,
       Value<DateTime?>? proSeenAt,
       Value<DateTime?>? proSurveyAskedAt,
-      Value<DateTime?>? freeSurveyAskedAt}) {
+      Value<DateTime?>? freeSurveyAskedAt,
+      Value<int>? minuteTickInterval}) {
     return DeskPreferencesCompanion(
       id: id ?? this.id,
       soundVolume: soundVolume ?? this.soundVolume,
@@ -1837,6 +1877,7 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
       proSeenAt: proSeenAt ?? this.proSeenAt,
       proSurveyAskedAt: proSurveyAskedAt ?? this.proSurveyAskedAt,
       freeSurveyAskedAt: freeSurveyAskedAt ?? this.freeSurveyAskedAt,
+      minuteTickInterval: minuteTickInterval ?? this.minuteTickInterval,
     );
   }
 
@@ -1907,6 +1948,9 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
     if (freeSurveyAskedAt.present) {
       map['free_survey_asked_at'] = Variable<DateTime>(freeSurveyAskedAt.value);
     }
+    if (minuteTickInterval.present) {
+      map['minute_tick_interval'] = Variable<int>(minuteTickInterval.value);
+    }
     return map;
   }
 
@@ -1933,7 +1977,8 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
           ..write('onboardingDone: $onboardingDone, ')
           ..write('proSeenAt: $proSeenAt, ')
           ..write('proSurveyAskedAt: $proSurveyAskedAt, ')
-          ..write('freeSurveyAskedAt: $freeSurveyAskedAt')
+          ..write('freeSurveyAskedAt: $freeSurveyAskedAt, ')
+          ..write('minuteTickInterval: $minuteTickInterval')
           ..write(')'))
         .toString();
   }
@@ -2406,6 +2451,7 @@ typedef $$DeskPreferencesTableCreateCompanionBuilder = DeskPreferencesCompanion
   Value<DateTime?> proSeenAt,
   Value<DateTime?> proSurveyAskedAt,
   Value<DateTime?> freeSurveyAskedAt,
+  Value<int> minuteTickInterval,
 });
 typedef $$DeskPreferencesTableUpdateCompanionBuilder = DeskPreferencesCompanion
     Function({
@@ -2430,6 +2476,7 @@ typedef $$DeskPreferencesTableUpdateCompanionBuilder = DeskPreferencesCompanion
   Value<DateTime?> proSeenAt,
   Value<DateTime?> proSurveyAskedAt,
   Value<DateTime?> freeSurveyAskedAt,
+  Value<int> minuteTickInterval,
 });
 
 class $$DeskPreferencesTableFilterComposer
@@ -2514,6 +2561,10 @@ class $$DeskPreferencesTableFilterComposer
 
   ColumnFilters<DateTime> get freeSurveyAskedAt => $composableBuilder(
       column: $table.freeSurveyAskedAt,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get minuteTickInterval => $composableBuilder(
+      column: $table.minuteTickInterval,
       builder: (column) => ColumnFilters(column));
 }
 
@@ -2605,6 +2656,10 @@ class $$DeskPreferencesTableOrderingComposer
   ColumnOrderings<DateTime> get freeSurveyAskedAt => $composableBuilder(
       column: $table.freeSurveyAskedAt,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get minuteTickInterval => $composableBuilder(
+      column: $table.minuteTickInterval,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$DeskPreferencesTableAnnotationComposer
@@ -2678,6 +2733,9 @@ class $$DeskPreferencesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get freeSurveyAskedAt => $composableBuilder(
       column: $table.freeSurveyAskedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get minuteTickInterval => $composableBuilder(
+      column: $table.minuteTickInterval, builder: (column) => column);
 }
 
 class $$DeskPreferencesTableTableManager extends RootTableManager<
@@ -2728,6 +2786,7 @@ class $$DeskPreferencesTableTableManager extends RootTableManager<
             Value<DateTime?> proSeenAt = const Value.absent(),
             Value<DateTime?> proSurveyAskedAt = const Value.absent(),
             Value<DateTime?> freeSurveyAskedAt = const Value.absent(),
+            Value<int> minuteTickInterval = const Value.absent(),
           }) =>
               DeskPreferencesCompanion(
             id: id,
@@ -2751,6 +2810,7 @@ class $$DeskPreferencesTableTableManager extends RootTableManager<
             proSeenAt: proSeenAt,
             proSurveyAskedAt: proSurveyAskedAt,
             freeSurveyAskedAt: freeSurveyAskedAt,
+            minuteTickInterval: minuteTickInterval,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -2774,6 +2834,7 @@ class $$DeskPreferencesTableTableManager extends RootTableManager<
             Value<DateTime?> proSeenAt = const Value.absent(),
             Value<DateTime?> proSurveyAskedAt = const Value.absent(),
             Value<DateTime?> freeSurveyAskedAt = const Value.absent(),
+            Value<int> minuteTickInterval = const Value.absent(),
           }) =>
               DeskPreferencesCompanion.insert(
             id: id,
@@ -2797,6 +2858,7 @@ class $$DeskPreferencesTableTableManager extends RootTableManager<
             proSeenAt: proSeenAt,
             proSurveyAskedAt: proSurveyAskedAt,
             freeSurveyAskedAt: freeSurveyAskedAt,
+            minuteTickInterval: minuteTickInterval,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (

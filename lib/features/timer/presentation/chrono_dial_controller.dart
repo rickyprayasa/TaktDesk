@@ -315,6 +315,12 @@ class ChronoDialController extends StateNotifier<TimerState> {
 
   bool get _autoStartNext => _preferencesController?.state.autoStartNextPhase ?? false;
 
+  /// The minute click (sound + haptic) on the owner's interval, counted on the minutes left: every 5 = 20, 15, 10, 5.
+  bool _ticksAt(int minutesLeft) {
+    final every = _preferencesController?.state.minuteTickInterval ?? 1;
+    return every > 0 && minutesLeft % every == 0;
+  }
+
   void pause() {
     _flushClock();
     _stopClock();
@@ -518,7 +524,7 @@ class ChronoDialController extends StateNotifier<TimerState> {
     final nextRemaining = (state.remainingSeconds - deltaSeconds).clamp(0.0, 90 * 60.0);
     final currentMinute = (nextRemaining / 60.0).ceil();
 
-    if (currentMinute != state.lastTickMinute && nextRemaining > 0) {
+    if (currentMinute != state.lastTickMinute && nextRemaining > 0 && _ticksAt(currentMinute)) {
       HapticService.dialTick();
       _audioService?.playFoley(SoundEffect.dialClick);
     }

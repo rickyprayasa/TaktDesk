@@ -9,7 +9,7 @@
 - Website repo (separate): `/home/tuneeca/RSQUARE/Android/zykl.app` (Next.js on Cloudflare Worker).
 - Native Android code: `android/app/src/main/kotlin/com/zykl/app/` (MainActivity = audio/focus/widget channels,
   TimerForegroundService = background countdown + completion, MediaNotificationService = vinyl notification).
-- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (571 at last full run);
+- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (577 at last full run);
   Kotlin: `cd android && ./gradlew :app:compileDebugKotlin --offline -q`.
 - Run heavy jobs (build/render/test) one at a time with `nice`. Do NOT build APK/AAB unless the user asks —
   the user reviews on the Linux emulator first. Release outputs go to `build_outputs/` (git-ignored).
@@ -27,6 +27,21 @@
 - **Do not build APK/AAB unless the owner asks in that message** (owner reviews code changes on Linux first).
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
+
+## 2026-11-30 — MINUTE TICK setting + thumbwheel master volume (user feedback)  (status: committed; tests 577 green; NOT built; ships in 1.0.11+12)
+
+From a user on WhatsApp: the per-minute click could only be silenced by muting all foley; and a request for a
+tactile horizontal scroller (turntable speed wheel) instead of the volume slider.
+- **MINUTE TICK** (Settings → Hardware acoustics): EVERY MIN / 5 MIN / 15 MIN / OFF, free for everyone. Schema
+  **v16** `desk_preferences.minute_tick_interval` (int, default 1, 0 = off); `DeskPreferencesState.minuteTickInterval`
+  + `setMinuteTickInterval`. `ChronoDialController._ticksAt` counts on minutes left (every 5 → 20, 15, 10, 5); sound
+  and haptic follow it together. Other foley unchanged.
+- **ThumbWheel** (`lib/app/theme/widgets/thumb_wheel.dart`): ridged 0..100 scale sliding under a fixed amber
+  pointer, 5% detents with a haptic click each, drag left = louder, tap either half = one step, follows from first
+  touch (`DragStartBehavior.down`), slider semantics with increase/decrease. Replaces the Material Slider; keeps the
+  key `master_volume_slider`. Checked in dark + light at 384 px wide.
+- Tests: `test/app/thumb_wheel_test.dart` (4), minute-tick interval in `timer_controller_test.dart`, MINUTE TICK keys
+  in `takt_settings_sheet_test.dart`.
 
 ## 2026-11-05 — Product Hunt launch prep + badge on zykl.app  (status: website `b0cb97a` pushed 2026-11-05)
 
