@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 
 import '../../../core/haptics/haptic_service.dart';
@@ -22,6 +23,14 @@ class ThumbWheel extends StatefulWidget {
   final double height;
   final Axis axis;
 
+  /// The wheel's own material, e.g. the tonearm's plate gradient on the vinyl deck so it matches every edition.
+  /// Null keeps the neutral settings-panel look. Numbers and ridges take a dark or light ink to suit it.
+  final List<Color>? surface;
+
+  /// The pointer; defaults to the filament amber.
+  final Color? pointerColor;
+  final Color? borderColor;
+
   const ThumbWheel({
     super.key,
     required this.value,
@@ -32,6 +41,9 @@ class ThumbWheel extends StatefulWidget {
     this.pixelsPerStep = 22,
     this.height = 44,
     this.axis = Axis.horizontal,
+    this.surface,
+    this.pointerColor,
+    this.borderColor,
   });
 
   @override
@@ -101,6 +113,9 @@ class _ThumbWheelState extends State<ThumbWheel> {
               steps: _steps,
               pixelsPerStep: widget.pixelsPerStep,
               isDark: widget.isDark,
+              surface: widget.surface,
+              pointerColor: widget.pointerColor,
+              borderColor: widget.borderColor,
             ),
           ),
         ),
@@ -126,25 +141,49 @@ class _ThumbWheelPainter extends CustomPainter {
   final int steps;
   final double pixelsPerStep;
   final bool isDark;
+  final List<Color>? surface;
+  final Color? pointerColor;
+  final Color? borderColor;
 
   _ThumbWheelPainter({
     required this.position,
     required this.steps,
     required this.pixelsPerStep,
     required this.isDark,
+    this.surface,
+    this.pointerColor,
+    this.borderColor,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final body = RRect.fromRectAndRadius(rect, const Radius.circular(4));
-    final base = isDark ? const Color(0xFF15171A) : const Color(0xFFE4E0D6);
-    final ridge = isDark ? const Color(0xFF8A877F) : const Color(0xFF6E6A61);
-    final label = isDark ? TaktColors.warmBone : const Color(0xFF2A2C30);
+    final material = surface;
+    final base = material == null
+        ? (isDark ? const Color(0xFF15171A) : const Color(0xFFE4E0D6))
+        : Color.lerp(material.first, material.last, 0.5)!;
+    // Ink that reads on the surface: light on dark metals and woods, dark on chrome, cream and paper.
+    final darkSurface = material == null ? isDark : base.computeLuminance() < 0.4;
+    final ridge = darkSurface ? const Color(0xFF8A877F) : const Color(0xFF6E6A61);
+    final label = darkSurface ? TaktColors.warmBone : const Color(0xFF2A2C30);
 
     canvas.save();
     canvas.clipRRect(body);
-    canvas.drawRect(rect, Paint()..color = base);
+    if (material == null) {
+      canvas.drawRect(rect, Paint()..color = base);
+    } else {
+      // Brushed across the wheel's thickness, like the tonearm.
+      canvas.drawRect(
+        rect,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: material,
+          ).createShader(rect),
+      );
+    }
 
     final cx = size.width / 2;
     final minorPx = pixelsPerStep / 5; // ticks every 1%
@@ -207,7 +246,7 @@ class _ThumbWheelPainter extends CustomPainter {
     canvas.restore();
 
     // Fixed pointer: a notch at the top and a hairline through the window.
-    const amber = TaktColors.filamentAmber;
+    final amber = pointerColor ?? TaktColors.filamentAmber;
     canvas.drawLine(
       Offset(cx, 0),
       Offset(cx, size.height),
@@ -226,11 +265,17 @@ class _ThumbWheelPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.8
-        ..color = isDark ? TaktColors.slateBorder : TaktColors.paperBorder,
+        ..color = borderColor ?? (isDark ? TaktColors.slateBorder : TaktColors.paperBorder),
     );
   }
 
   @override
   bool shouldRepaint(_ThumbWheelPainter old) =>
-      old.position != position || old.isDark != isDark || old.pixelsPerStep != pixelsPerStep || old.steps != steps;
+      old.position != position ||
+      old.isDark != isDark ||
+      old.pixelsPerStep != pixelsPerStep ||
+      old.steps != steps ||
+      !listEquals(old.surface, surface) ||
+      old.pointerColor != pointerColor ||
+      old.borderColor != borderColor;
 }

@@ -47,7 +47,9 @@ tactile horizontal scroller (turntable speed wheel) instead of the volume slider
   `vinyl_record_level_wheel`. Scale reads like an iOS picker: numbers grow downward, push up = louder, tap the upper
   half = +5%. Sets only the record: native `MainActivity.recordLevel`, soundscape plays at `masterVolume x
   recordLevel` (`setRecordLevel` channel call, also sent with `startAmbient`); foley and alarm keep the master volume.
-  Schema **v17** `desk_preferences.record_level` (real, default 1.0); `DeskPreferencesState.recordLevel` +
+  Owner found it clashed with other editions (fixed cream/black): it now takes the edition's tonearm material
+  (`surface: plateGradient`, pointer `filamentColor`, edge `borderColor`; ink picked by luminance), checked on 8
+  editions. Schema **v17** `desk_preferences.record_level` (real, default 1.0); `DeskPreferencesState.recordLevel` +
   `setRecordLevel(v, persist:)`. Checked in dark + light. Kotlin: `compileReleaseKotlin --offline` OK (the debug
   variant can't resolve Flutter's debug engine offline, not a code problem).
 

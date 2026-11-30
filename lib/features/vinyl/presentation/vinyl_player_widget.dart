@@ -252,6 +252,10 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
                     pixelsPerStep: 14,
                     value: ref.watch(deskPreferencesControllerProvider.select((p) => p.recordLevel)),
                     isDark: themeState.isDarkMode,
+                    // Same material, pointer and edge as the tonearm beside it, in every edition.
+                    surface: themeState.plateGradient,
+                    pointerColor: themeState.filamentColor,
+                    borderColor: themeState.borderColor,
                     onChanged: (v) =>
                         ref.read(deskPreferencesControllerProvider.notifier).setRecordLevel(v, persist: false),
                     onChangeEnd: (v) => ref.read(deskPreferencesControllerProvider.notifier).setRecordLevel(v),
