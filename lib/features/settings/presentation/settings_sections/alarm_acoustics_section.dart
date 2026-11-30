@@ -154,21 +154,7 @@ class _AlarmAcousticsSection extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Container(
-                        width: 14,
-                        height: 14,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isSelected
-                                ? TaktColors.filamentAmber
-                                : (isDark
-                                    ? const Color(0xFF6B7280)
-                                    : const Color(0xFF9CA3AF)),
-                            width: isSelected ? 4 : 1.2,
-                          ),
-                        ),
-                      ),
+                      HardwarePilotLamp(on: isSelected, isDark: isDark),
                     ],
                   ),
                 ),

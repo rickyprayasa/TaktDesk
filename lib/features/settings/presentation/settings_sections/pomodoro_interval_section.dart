@@ -385,63 +385,21 @@ class _PomodoroIntervalEngineSection extends ConsumerWidget {
     required Color borderColor,
   }) {
     return Expanded(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: isRunning ? null : onTap,
-          borderRadius: BorderRadius.circular(4.0),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 6.0),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? TaktColors.filamentAmber.withValues(alpha: 0.15)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(4.0),
-              border: Border.all(
-                color: isSelected
-                    ? TaktColors.filamentAmber
-                    : borderColor.withValues(alpha: 0.5),
-                width: isSelected ? 1.2 : 0.8,
-              ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 4.0,
-                  height: 4.0,
-                  margin: const EdgeInsets.only(bottom: 3.0),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isSelected
-                        ? TaktColors.filamentAmber
-                        : borderColor.withValues(alpha: 0.4),
-                    boxShadow: isSelected
-                        ? [
-                            BoxShadow(
-                              color: TaktColors.filamentAmber.withValues(alpha: 0.6),
-                              blurRadius: 3.0,
-                            ),
-                          ]
-                        : null,
-                  ),
-                ),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 8.5,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    letterSpacing: 0.5,
-                    color: isSelected
-                        ? TaktColors.amberText(isDark)
-                        : (isRunning
-                            ? primaryTextColor.withValues(alpha: 0.35)
-                            : primaryTextColor.withValues(alpha: 0.8)),
-                  ),
-                ),
-              ],
+      child: HardwareKey(
+        onPressed: isRunning ? null : onTap,
+        selected: isSelected,
+        isDark: isDark,
+        lamp: true,
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            style: HardwareKey.labelStyle(
+              color: isSelected ? TaktColors.amberText(isDark) : primaryTextColor.withValues(alpha: 0.8),
+              fontSize: 8.5,
             ),
           ),
         ),
@@ -506,16 +464,10 @@ Widget _stepperRow({
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          IconButton(
+          HardwareRoundButton(
             key: minusKey,
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
-            icon: Icon(
-              Icons.remove_circle_outline,
-              color: canDecrement ? primaryTextColor : borderColor,
-              size: 18,
-            ),
+            icon: Icons.remove,
+            isDark: isDark,
             onPressed: canDecrement ? onDecrement : null,
           ),
           Container(
@@ -533,16 +485,10 @@ Widget _stepperRow({
               ),
             ),
           ),
-          IconButton(
+          HardwareRoundButton(
             key: plusKey,
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
-            icon: Icon(
-              Icons.add_circle_outline,
-              color: canIncrement ? primaryTextColor : borderColor,
-              size: 18,
-            ),
+            icon: Icons.add,
+            isDark: isDark,
             onPressed: canIncrement ? onIncrement : null,
           ),
         ],

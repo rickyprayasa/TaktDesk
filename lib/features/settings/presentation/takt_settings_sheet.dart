@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/hardware_edition.dart';
+import '../../../app/theme/widgets/hardware_key.dart';
 import '../../../app/theme/widgets/hardware_toggle.dart';
 import '../../../app/theme/widgets/thumb_wheel.dart';
 import '../../../app/theme/takt_colors.dart';
@@ -617,7 +618,6 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
                     borderColor: borderColor,
                     secondaryTextColor: secondaryTextColor,
                     onTap: () {
-                      HapticService.selectionClick();
                       ref
                           .read(deskPreferencesControllerProvider.notifier)
                           .setMinuteTickInterval(every);
@@ -884,51 +884,42 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
           const SizedBox(height: 10),
 
           // Configure DND button
-          InkWell(
+          HardwareKey(
             key: const ValueKey('dnd_settings_button'),
-            onTap: () async {
+            isDark: isDark,
+            onPressed: () async {
               await ref
                   .read(focusLockServiceProvider)
                   .openNotificationPolicySettings();
             },
-            borderRadius: BorderRadius.circular(4),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF1E2126)
-                    : const Color(0xFFE8E4D9),
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: borderColor, width: 0.8),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.do_not_disturb_on_outlined,
-                    size: 13,
-                    color: primaryTextColor,
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        'CONFIGURE ANDROID DND ACCESS',
-                        style: TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: 9.0,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.8,
-                          color: primaryTextColor,
-                        ),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.do_not_disturb_on_outlined,
+                  size: 13,
+                  color: primaryTextColor,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'CONFIGURE ANDROID DND ACCESS',
+                      style: TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 9.0,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                        color: primaryTextColor,
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  _DndAccessStatus(isDark: isDark, mutedColor: secondaryTextColor),
-                ],
-              ),
+                ),
+                const SizedBox(width: 8),
+                _DndAccessStatus(isDark: isDark, mutedColor: secondaryTextColor),
+              ],
             ),
           ),
         ],
@@ -1014,61 +1005,45 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
             ],
           ),
           const SizedBox(height: 14),
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(4.0),
-              border: Border.all(
-                color: TaktColors.filamentAmber.withValues(alpha: 0.6),
-                width: 1.2,
+          HardwareKey(
+            key: const ValueKey('open_focus_analytics_btn'),
+            isDark: isDark,
+            onPressed: () {
+              ref.read(audioServiceProvider).play(SoundEffect.dialClick);
+              FocusAnalyticsDialog.show(context);
+            },
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+            child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.bar_chart,
+                size: 16,
+                color: TaktColors.filamentAmber,
               ),
-              color: TaktColors.filamentAmber.withValues(alpha: 0.08),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                key: const ValueKey('open_focus_analytics_btn'),
-                borderRadius: BorderRadius.circular(4.0),
-                onTap: () {
-                  ref.read(audioServiceProvider).play(SoundEffect.dialClick);
-                  HapticService.selectionClick();
-                  FocusAnalyticsDialog.show(context);
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.bar_chart,
-                        size: 16,
-                        color: TaktColors.filamentAmber,
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            'FOCUS ANALYTICS & CHARTS',
-                            style: TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.2,
-                              color: TaktColors.amberText(isDark),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.chevron_right,
-                        size: 16,
-                        color: TaktColors.filamentAmber,
-                      ),
-                    ],
+              const SizedBox(width: 8),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'FOCUS ANALYTICS & CHARTS',
+                    style: TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.2,
+                      color: TaktColors.amberText(isDark),
+                    ),
                   ),
                 ),
               ),
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.chevron_right,
+                size: 16,
+                color: TaktColors.filamentAmber,
+              ),
+            ],
             ),
           ),
           const SizedBox(height: 10),
@@ -1079,18 +1054,9 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
             borderColor: borderColor,
           ),
           const SizedBox(height: 12),
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: TaktColors.mutedOchre,
-              side: const BorderSide(
-                color: TaktColors.mutedOchre,
-                width: 1.2,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(4.0),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-            ),
+          HardwareKey(
+            key: const ValueKey('purge_session_logs_button'),
+            isDark: isDark,
             onPressed: () => _confirmPurge(
               context,
               ref,
@@ -1098,14 +1064,10 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
               primaryTextColor,
               secondaryTextColor,
             ),
-            child: const Text(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(
               'PURGE SESSION LOGS',
-              style: TextStyle(
-                fontFamily: 'monospace',
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
-              ),
+              style: HardwareKey.labelStyle(color: TaktColors.mutedOchre, fontSize: 11),
             ),
           ),
         ],
@@ -1350,18 +1312,9 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
             ),
           ),
           const SizedBox(height: 10),
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: primaryTextColor,
-              side: BorderSide(color: borderColor, width: 1.0),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(4.0),
-              ),
-              padding: const EdgeInsets.symmetric(
-                vertical: 10,
-                horizontal: 16,
-              ),
-            ),
+          HardwareKey(
+            key: const ValueKey('open_source_licenses_button'),
+            isDark: isDark,
             onPressed: () {
               showLicensePage(
                 context: context,
@@ -1375,14 +1328,10 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
                     'Weniger, aber besser — Dieter Rams · Crafted with precision by RSQUARE',
               );
             },
-            child: const Text(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+            child: Text(
               'OPEN SOURCE LICENSES',
-              style: TextStyle(
-                fontFamily: 'monospace',
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
-              ),
+              style: HardwareKey.labelStyle(color: primaryTextColor, fontSize: 10.5),
             ),
           ),
         ],
@@ -1574,37 +1523,20 @@ class _MinuteTickKey extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final amber = TaktColors.amberText(isDark);
-    return Semantics(
-      button: true,
+    return HardwareKey(
+      onPressed: onTap,
       selected: selected,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(4.0),
-        child: Container(
-          height: 34,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selected ? amber.withValues(alpha: 0.14) : Colors.transparent,
-            borderRadius: BorderRadius.circular(4.0),
-            border: Border.all(color: selected ? amber : borderColor, width: selected ? 1.2 : 0.8),
-          ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                label,
-                maxLines: 1,
-                style: TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 9.0,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.6,
-                  color: selected ? amber : secondaryTextColor,
-                ),
-              ),
-            ),
+      isDark: isDark,
+      lamp: true,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          label,
+          maxLines: 1,
+          style: HardwareKey.labelStyle(
+            color: selected ? TaktColors.amberText(isDark) : secondaryTextColor,
+            fontSize: 9.0,
           ),
         ),
       ),

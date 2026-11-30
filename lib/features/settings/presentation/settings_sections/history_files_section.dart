@@ -44,26 +44,14 @@ class _HistoryFilesControlsState extends ConsumerState<_HistoryFilesControls> {
 
   Widget _button(String label, Key key, VoidCallback onPressed) {
     return Expanded(
-      child: OutlinedButton(
+      child: HardwareKey(
         key: key,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: widget.primaryTextColor,
-          side: BorderSide(color: widget.borderColor, width: 1.0),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.0)),
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-        ),
+        isDark: widget.isDark,
         onPressed: _busy ? null : onPressed,
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontFamily: 'monospace',
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0,
-            ),
-          ),
+          child: Text(label, style: HardwareKey.labelStyle(color: widget.primaryTextColor, fontSize: 10)),
         ),
       ),
     );

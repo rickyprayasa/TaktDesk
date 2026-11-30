@@ -71,7 +71,7 @@ void main() {
     final node = tester.getSemantics(find.byKey(const ValueKey('wheel')));
     expect(node.value, '80%');
     expect(node.increasedValue, '85%');
-    tester.binding.pipelineOwner.semanticsOwner!.performAction(node.id, SemanticsAction.increase);
+    node.owner!.performAction(node.id, SemanticsAction.increase);
     await tester.pumpAndSettle();
     expect(changes.last, closeTo(0.85, 1e-9));
     handle.dispose();

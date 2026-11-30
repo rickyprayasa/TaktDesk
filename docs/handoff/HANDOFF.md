@@ -9,7 +9,7 @@
 - Website repo (separate): `/home/tuneeca/RSQUARE/Android/zykl.app` (Next.js on Cloudflare Worker).
 - Native Android code: `android/app/src/main/kotlin/com/zykl/app/` (MainActivity = audio/focus/widget channels,
   TimerForegroundService = background countdown + completion, MediaNotificationService = vinyl notification).
-- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (584 at last full run);
+- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (588 at last full run);
   Kotlin: `cd android && ./gradlew :app:compileDebugKotlin --offline -q`.
 - Run heavy jobs (build/render/test) one at a time with `nice`. Do NOT build APK/AAB unless the user asks —
   the user reviews on the Linux emulator first. Release outputs go to `build_outputs/` (git-ignored).
@@ -27,6 +27,23 @@
 - **Do not build APK/AAB unless the owner asks in that message** (owner reviews code changes on Linux first).
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
+
+## 2026-11-30 (e) — Settings panel goes fully 3D: keys, round stepper buttons, pilot lamps  (status: committed; tests 588 green; analyze 0; no APK/AAB; planned for 1.0.12+13)
+- Owner: "if other UI should be 3D realistic too, change it". New `lib/app/theme/widgets/hardware_key.dart`:
+  - `HardwareKey`: raised keycap on a dark skirt (3 px travel); sinks 2.6 px while held (haptic selectionClick on
+    press-down), `selected` latches it 1.8 px down with an amber-tinted cap + border glow; optional `lamp` (small LED
+    above the label, lit when selected). Null `onPressed` = disabled (50%). `HardwareKey.labelStyle(...)` for labels.
+  - `HardwareRoundButton`: domed round cap in a collar, engraved icon (−/+), sinks when pressed.
+  - `HardwarePilotLamp`: metal bezel + glass lens, glowing amber when on; Semantics checked + mutually exclusive.
+- Replaced in Settings: MINUTE TICK keys + profile preset keys (lamp keys; the minute-tick caller's duplicate haptic
+  removed), all `_stepperRow` −/+ (also used by the quick sheets), chime radio → pilot lamp, EXPORT/BACKUP/RESTORE,
+  CONFIGURE DND, FOCUS ANALYTICS (its explicit haptic removed, key gives it), PURGE (new key
+  `purge_session_logs_button`), OPEN SOURCE LICENSES (new key `open_source_licenses_button`). Existing keys kept.
+- Text links (rate / feedback / portal) left as links on purpose.
+- Tests: `test/app/hardware_key_test.dart`; semantics tests now use `node.owner!.performAction` + `isSemantics`
+  (no deprecated APIs). Previews: `build_outputs/preview_3d_settings_dark.png`, `..._light.png`.
+- Capture gotcha: after switching theme in a capture test, pump twice — AnimatedContainer starts on the first frame,
+  so a single `pump(1s)` shows the old colours.
 
 ## 2026-11-30 (d) — 3D hardware toggle + 3D thumbwheel (WhatsApp user's prototype)  (status: committed; tests 584 green; no APK/AAB built; planned for 1.0.12+13)
 - Why: the same WhatsApp user sent a prototype — the stock Material switches were the one un-ZYKL part of Settings.

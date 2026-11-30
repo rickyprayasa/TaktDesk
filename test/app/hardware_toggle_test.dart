@@ -58,8 +58,8 @@ void main() {
     final handle = tester.ensureSemantics();
     final changes = await pumpToggle(tester, false);
     final node = tester.getSemantics(find.byKey(const ValueKey('toggle')));
-    expect(node, containsSemantics(hasToggledState: true, isToggled: false, hasTapAction: true));
-    tester.binding.pipelineOwner.semanticsOwner!.performAction(node.id, SemanticsAction.tap);
+    expect(node, isSemantics(hasToggledState: true, isToggled: false, hasTapAction: true));
+    node.owner!.performAction(node.id, SemanticsAction.tap);
     await tester.pumpAndSettle();
     expect(changes, [true]);
     handle.dispose();
