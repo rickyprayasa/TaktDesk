@@ -39,6 +39,18 @@ class AudioService {
     }
   }
 
+  double _recordLevel = 1.0;
+  double get recordLevel => _recordLevel;
+
+  /// The record's own level (the wheel on the vinyl deck): the soundscape plays at master volume x this, while
+  /// foley and the alarm keep the master volume.
+  void setRecordLevel(double level) {
+    _recordLevel = level.clamp(0.0, 1.0);
+    if (!isMock && _initialized) {
+      channel.invokeMethod('setRecordLevel', {'level': _recordLevel}).catchError((_) {});
+    }
+  }
+
   void setFoleyEnabled(bool val) {
     _foleyEnabled = val;
   }
@@ -87,6 +99,7 @@ class AudioService {
       channel.invokeMethod('startAmbient', {
         'trackIndex': trackIndex,
         'volume': primaryVolume ?? _volume,
+        'recordLevel': _recordLevel,
         if (assetPath != null) 'assetPath': assetPath,
       }).catchError((_) {});
     }

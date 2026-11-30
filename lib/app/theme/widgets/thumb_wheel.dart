@@ -7,6 +7,9 @@ import '../takt_colors.dart';
 /// A horizontal thumbwheel for a 0..1 value: a ridged scale that slides under a fixed amber pointer, like the speed
 /// wheel on the side of a turntable. Drag it sideways (or tap either side for one step); it moves in [step] detents
 /// with a haptic click on each, so it can be set by feel.
+///
+/// [Axis.vertical] stands it on its side, as on the vinyl deck: push up for more, tap the upper half for one step up;
+/// [height] is then its width.
 class ThumbWheel extends StatefulWidget {
   final double value;
   final ValueChanged<double> onChanged;
@@ -17,6 +20,7 @@ class ThumbWheel extends StatefulWidget {
   /// Drag distance per detent.
   final double pixelsPerStep;
   final double height;
+  final Axis axis;
 
   const ThumbWheel({
     super.key,
@@ -27,6 +31,7 @@ class ThumbWheel extends StatefulWidget {
     this.step = 0.05,
     this.pixelsPerStep = 22,
     this.height = 44,
+    this.axis = Axis.horizontal,
   });
 
   @override
@@ -61,6 +66,48 @@ class _ThumbWheelState extends State<ThumbWheel> {
   Widget build(BuildContext context) {
     final percent = (widget.value * 100).round();
     final position = _dragSteps ?? widget.value / widget.step;
+    // Drawn and handled horizontally; upright it is the same wheel turned a quarter clockwise, so the scale's start
+    // sits at the top and pushing up brings higher numbers under the pointer.
+    Widget wheel = LayoutBuilder(
+      builder: (context, constraints) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        // The wheel moves from the first touch, not after the drag slop, so it stays under the thumb.
+        dragStartBehavior: DragStartBehavior.down,
+        onHorizontalDragStart: (_) => setState(() => _dragSteps = widget.value / widget.step),
+        onHorizontalDragUpdate: (d) {
+          // Dragging left pulls higher numbers under the pointer, as on a real wheel.
+          final next = ((_dragSteps ?? 0) - d.delta.dx / widget.pixelsPerStep).clamp(0.0, _steps.toDouble());
+          setState(() => _dragSteps = next);
+          _emit(_snap(next));
+        },
+        onHorizontalDragEnd: (_) {
+          final steps = _snap(_dragSteps ?? widget.value / widget.step);
+          setState(() => _dragSteps = null);
+          _emit(steps, end: true);
+        },
+        onHorizontalDragCancel: () => setState(() => _dragSteps = null),
+        onTapUp: (d) {
+          final startHalf = d.localPosition.dx < constraints.maxWidth / 2;
+          // Horizontal: the right half is "more". Upright: the start half is the top of the screen, also "more".
+          final more = widget.axis == Axis.vertical ? startHalf : !startHalf;
+          _nudge(more ? 1 : -1);
+        },
+        child: SizedBox(
+          height: widget.height,
+          width: double.infinity,
+          child: CustomPaint(
+            painter: _ThumbWheelPainter(
+              position: position,
+              steps: _steps,
+              pixelsPerStep: widget.pixelsPerStep,
+              isDark: widget.isDark,
+            ),
+          ),
+        ),
+      ),
+    );
+    if (widget.axis == Axis.vertical) wheel = RotatedBox(quarterTurns: 1, child: wheel);
+
     return Semantics(
       slider: true,
       value: '$percent%',
@@ -69,43 +116,7 @@ class _ThumbWheelState extends State<ThumbWheel> {
       onIncrease: () => _nudge(1),
       onDecrease: () => _nudge(-1),
       textDirection: TextDirection.ltr,
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          // The wheel moves from the first touch, not after the drag slop, so it stays under the thumb.
-          dragStartBehavior: DragStartBehavior.down,
-          onHorizontalDragStart: (_) => setState(() => _dragSteps = widget.value / widget.step),
-          onHorizontalDragUpdate: (d) {
-            // Dragging left pulls higher numbers under the pointer, as on a real wheel.
-            final next = ((_dragSteps ?? 0) - d.delta.dx / widget.pixelsPerStep).clamp(0.0, _steps.toDouble());
-            setState(() => _dragSteps = next);
-            _emit(_snap(next));
-          },
-          onHorizontalDragEnd: (_) {
-            final steps = _snap(_dragSteps ?? widget.value / widget.step);
-            setState(() => _dragSteps = null);
-            _emit(steps, end: true);
-          },
-          onHorizontalDragCancel: () => setState(() => _dragSteps = null),
-          onTapUp: (d) {
-            final box = context.findRenderObject() as RenderBox?;
-            if (box == null) return;
-            _nudge(d.localPosition.dx < box.size.width / 2 ? -1 : 1);
-          },
-          child: SizedBox(
-            height: widget.height,
-            width: double.infinity,
-            child: CustomPaint(
-              painter: _ThumbWheelPainter(
-                position: position,
-                steps: _steps,
-                pixelsPerStep: widget.pixelsPerStep,
-                isDark: widget.isDark,
-              ),
-            ),
-          ),
-        ),
-      ),
+      child: ExcludeSemantics(child: wheel),
     );
   }
 }
@@ -147,7 +158,8 @@ class _ThumbWheelPainter extends CustomPainter {
       final x = cx + (t / 5 - position) * pixelsPerStep;
       final isLabel = t % 10 == 0;
       final isStep = t % 5 == 0;
-      final len = isLabel ? 9.0 : (isStep ? 6.0 : 3.5);
+      // Ridge lengths scale with the wheel's thickness, so a slim upright wheel keeps room for its numbers.
+      final len = size.height * (isLabel ? 0.2 : (isStep ? 0.136 : 0.08));
       tickPaint.strokeWidth = isLabel ? 1.4 : 1;
       canvas.drawLine(Offset(x, 0), Offset(x, len), tickPaint);
       canvas.drawLine(Offset(x, size.height), Offset(x, size.height - len), tickPaint);
@@ -155,7 +167,12 @@ class _ThumbWheelPainter extends CustomPainter {
         final tp = TextPainter(
           text: TextSpan(
             text: '$t',
-            style: TextStyle(fontFamily: 'monospace', fontSize: 9.5, fontWeight: FontWeight.w700, color: label),
+            style: TextStyle(
+              fontFamily: 'monospace',
+              fontSize: (size.height * 0.36).clamp(7.0, 9.5),
+              fontWeight: FontWeight.w700,
+              color: label,
+            ),
           ),
           textDirection: TextDirection.ltr,
         )..layout();

@@ -9,7 +9,7 @@
 - Website repo (separate): `/home/tuneeca/RSQUARE/Android/zykl.app` (Next.js on Cloudflare Worker).
 - Native Android code: `android/app/src/main/kotlin/com/zykl/app/` (MainActivity = audio/focus/widget channels,
   TimerForegroundService = background countdown + completion, MediaNotificationService = vinyl notification).
-- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (577 at last full run);
+- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (580 at last full run);
   Kotlin: `cd android && ./gradlew :app:compileDebugKotlin --offline -q`.
 - Run heavy jobs (build/render/test) one at a time with `nice`. Do NOT build APK/AAB unless the user asks —
   the user reviews on the Linux emulator first. Release outputs go to `build_outputs/` (git-ignored).
@@ -28,7 +28,7 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
-## 2026-11-30 — MINUTE TICK setting + thumbwheel master volume (user feedback)  (status: committed; tests 577 green; 1.0.11+12 dev-pro APK built 08:03 for the owner's phone; AAB not built)
+## 2026-11-30 — MINUTE TICK setting + thumbwheel master volume + vinyl record-level wheel (user feedback)  (status: committed; tests 577 green; 1.0.11+12 dev-pro APK built 08:03 for the owner's phone; AAB not built)
 
 From a user on WhatsApp: the per-minute click could only be silenced by muting all foley; and a request for a
 tactile horizontal scroller (turntable speed wheel) instead of the volume slider.
@@ -42,9 +42,14 @@ tactile horizontal scroller (turntable speed wheel) instead of the volume slider
   key `master_volume_slider`. Checked in dark + light at 384 px wide.
 - Tests: `test/app/thumb_wheel_test.dart` (4), minute-tick interval in `timer_controller_test.dart`, MINUTE TICK keys
   in `takt_settings_sheet_test.dart`.
-- **Planned for 1.1 (owner, 2026-11-30):** a vertical ThumbWheel on the vinyl deck beside the tonearm for the
-  record/soundscape level only (alarm and foley keep the master volume). Needs a separate ambient gain in the native
-  audio (today `setVolume` is one global level). Ships with per-app blocking.
+- **Record level wheel on the vinyl deck** (owner asked for it right away, same day; first planned for 1.1): an
+  upright `ThumbWheel` (`axis: Axis.vertical`, 24 x 155, 14 px per 5% detent) right of the tonearm, key
+  `vinyl_record_level_wheel`. Scale reads like an iOS picker: numbers grow downward, push up = louder, tap the upper
+  half = +5%. Sets only the record: native `MainActivity.recordLevel`, soundscape plays at `masterVolume x
+  recordLevel` (`setRecordLevel` channel call, also sent with `startAmbient`); foley and alarm keep the master volume.
+  Schema **v17** `desk_preferences.record_level` (real, default 1.0); `DeskPreferencesState.recordLevel` +
+  `setRecordLevel(v, persist:)`. Checked in dark + light. Kotlin: `compileReleaseKotlin --offline` OK (the debug
+  variant can't resolve Flutter's debug engine offline, not a code problem).
 
 ## 2026-11-05 — Product Hunt launch prep + badge on zykl.app  (status: website `b0cb97a` pushed 2026-11-05)
 

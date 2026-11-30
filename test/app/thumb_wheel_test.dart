@@ -76,4 +76,50 @@ void main() {
     expect(changes.last, closeTo(0.85, 1e-9));
     handle.dispose();
   });
+
+  testWidgets('upright (vinyl deck): pushing up and tapping the upper half raise the level', (tester) async {
+    final changes = <double>[];
+    var current = 0.5;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 24,
+            height: 155,
+            child: StatefulBuilder(
+              builder: (context, setState) => ThumbWheel(
+                key: const ValueKey('wheel'),
+                axis: Axis.vertical,
+                height: 24,
+                pixelsPerStep: 14,
+                value: current,
+                onChanged: (v) => setState(() {
+                  current = v;
+                  changes.add(v);
+                }),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    final wheel = find.byKey(const ValueKey('wheel'));
+    expect(tester.getSize(wheel), const Size(24, 155));
+
+    await tester.drag(wheel, const Offset(0, -42));
+    await tester.pumpAndSettle();
+    expect(changes.last, closeTo(0.65, 1e-9), reason: '42 px up = 3 detents of 14 px');
+
+    await tester.drag(wheel, const Offset(0, 84));
+    await tester.pumpAndSettle();
+    expect(changes.last, closeTo(0.35, 1e-9));
+
+    final rect = tester.getRect(wheel);
+    await tester.tapAt(rect.topCenter + const Offset(0, 20));
+    await tester.pumpAndSettle();
+    expect(changes.last, closeTo(0.4, 1e-9));
+    await tester.tapAt(rect.bottomCenter - const Offset(0, 20));
+    await tester.pumpAndSettle();
+    expect(changes.last, closeTo(0.35, 1e-9));
+  });
 }

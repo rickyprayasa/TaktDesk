@@ -8,6 +8,7 @@ import 'package:takt_desk/app/theme/theme_controller.dart';
 import 'package:takt_desk/app/theme/widgets/material_chassis_box.dart';
 import 'package:takt_desk/core/audio/audio_service.dart';
 import 'package:takt_desk/core/audio/sound_effect.dart';
+import 'package:takt_desk/features/settings/presentation/settings_controller.dart';
 import 'package:takt_desk/features/vinyl/presentation/vinyl_deck_painter.dart';
 import 'package:takt_desk/features/vinyl/presentation/vinyl_player_widget.dart';
 import 'package:takt_desk/features/vinyl/presentation/widgets/vinyl_disc_drawer_widget.dart';
@@ -37,11 +38,47 @@ class MockAudioService extends AudioService {
   void stopAmbient() {
     ambientStoppedCount++;
   }
+
+  final List<double> recordLevels = [];
+
+  @override
+  void setRecordLevel(double level) {
+    super.setRecordLevel(level);
+    recordLevels.add(level);
+  }
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+
+  testWidgets('the wheel beside the tonearm sets the record level only, and never drops the needle', (tester) async {
+    final mockAudio = MockAudioService();
+    final prefs = DeskPreferencesController(null, mockAudio);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          audioServiceProvider.overrideWithValue(mockAudio),
+          deskPreferencesControllerProvider.overrideWith((ref) => prefs),
+        ],
+        child: const MaterialApp(home: Scaffold(body: Center(child: VinylPlayerWidget()))),
+      ),
+    );
+    await tester.pump();
+
+    final wheel = find.byKey(const ValueKey('vinyl_record_level_wheel'));
+    expect(wheel, findsOneWidget);
+    expect(tester.getSize(wheel).height, 155, reason: 'as tall as the platter');
+
+    await tester.drag(wheel, const Offset(0, 70));
+    await tester.pumpAndSettle();
+    expect(prefs.state.recordLevel, closeTo(0.75, 1e-9), reason: 'down 5 detents from 100%');
+    expect(mockAudio.recordLevels.last, closeTo(0.75, 1e-9));
+    expect(prefs.state.soundVolume, 0.8, reason: 'the master volume is untouched');
+    expect(mockAudio.ambientStarted, isEmpty, reason: 'a turn of the wheel is not a tap on the platter');
+
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets('VinylPlayerWidget renders initial state with VinylDeckPainter and track info', (tester) async {
     await tester.pumpWidget(
       const ProviderScope(
@@ -239,8 +276,7 @@ void main() {
     final painterFinder = find.byWidgetPredicate(
       (widget) => _isArmLayer(widget),
     );
-    double angle() =>
-        _spinAngle(tester);
+    double angle() => _spinAngle(tester);
 
     final before = angle();
     await tester.tap(painterFinder);
@@ -342,26 +378,24 @@ void main() {
       final expectedWellRadius = platterRadius + 3.0;
 
       // Find the recessed well shadow circle (radial gradient)
-      final wellShadowCircles = recordingCanvas.circles.where((c) =>
-        (c.radius - expectedWellRadius).abs() < 0.001 &&
-        c.paint.shader != null
-      ).toList();
-      expect(wellShadowCircles, isNotEmpty, reason: 'Must draw recessed well inner shadow circle with shader at wellRadius');
+      final wellShadowCircles = recordingCanvas.circles
+          .where((c) => (c.radius - expectedWellRadius).abs() < 0.001 && c.paint.shader != null)
+          .toList();
+      expect(wellShadowCircles, isNotEmpty,
+          reason: 'Must draw recessed well inner shadow circle with shader at wellRadius');
 
       // Find the subtle well lip circle (stroke)
-      final wellLipCircles = recordingCanvas.circles.where((c) =>
-        (c.radius - expectedWellRadius).abs() < 0.001 &&
-        c.paint.style == PaintingStyle.stroke
-      ).toList();
+      final wellLipCircles = recordingCanvas.circles
+          .where((c) => (c.radius - expectedWellRadius).abs() < 0.001 && c.paint.style == PaintingStyle.stroke)
+          .toList();
       expect(wellLipCircles, isNotEmpty, reason: 'Must draw subtle well lip stroke circle at wellRadius');
 
       // Check order: well shadow must be drawn before the platter main body
       final wellShadowIndex = recordingCanvas.circles.indexOf(wellShadowCircles.first);
-      final platterBodyIndex = recordingCanvas.circles.indexWhere((c) =>
-        (c.radius - platterRadius).abs() < 0.001 &&
-        c.paint.shader != null
-      );
-      expect(wellShadowIndex, lessThan(platterBodyIndex), reason: 'Recessed well cavity must be painted before platter body');
+      final platterBodyIndex =
+          recordingCanvas.circles.indexWhere((c) => (c.radius - platterRadius).abs() < 0.001 && c.paint.shader != null);
+      expect(wellShadowIndex, lessThan(platterBodyIndex),
+          reason: 'Recessed well cavity must be painted before platter body');
     });
   });
 
@@ -387,10 +421,12 @@ void main() {
 
       // Initially braunClassic
       expect(find.byType(MaterialChassisBox), findsOneWidget);
-      final casingFinder = find.descendant(
-        of: find.byType(MaterialChassisBox),
-        matching: find.byType(Container),
-      ).first;
+      final casingFinder = find
+          .descendant(
+            of: find.byType(MaterialChassisBox),
+            matching: find.byType(Container),
+          )
+          .first;
       final casingBefore = tester.widget<Container>(casingFinder);
       final decorationBefore = casingBefore.decoration as BoxDecoration;
       expect(decorationBefore.color, equals(HardwareEdition.braunClassic.darkModuleBg));
@@ -410,7 +446,8 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('renders MaterialChassisBox and applies high-contrast typography in light and dark modes', (tester) async {
+    testWidgets('renders MaterialChassisBox and applies high-contrast typography in light and dark modes',
+        (tester) async {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
@@ -525,7 +562,8 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('passes dynamic accent labelColor, tonearm metallurgy gradient, and pivot border to VinylDeckPainter', (tester) async {
+    testWidgets('passes dynamic accent labelColor, tonearm metallurgy gradient, and pivot border to VinylDeckPainter',
+        (tester) async {
       final container = ProviderContainer();
       addTearDown(container.dispose);
       container.read(chassisThemeProvider.notifier).setDarkMode(true);
@@ -599,5 +637,7 @@ double _spinAngle(WidgetTester tester) {
 
 VinylDeckPainter _discPainter(WidgetTester tester) => tester
     .widget<CustomPaint>(find.byWidgetPredicate((w) =>
-        w is CustomPaint && w.painter is VinylDeckPainter && (w.painter as VinylDeckPainter).layer == VinylDeckLayer.disc))
+        w is CustomPaint &&
+        w.painter is VinylDeckPainter &&
+        (w.painter as VinylDeckPainter).layer == VinylDeckLayer.disc))
     .painter as VinylDeckPainter;

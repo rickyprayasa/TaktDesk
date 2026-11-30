@@ -7,7 +7,9 @@ import 'vinyl_deck_painter.dart';
 import '../../../app/theme/takt_typography.dart';
 import '../../../app/theme/theme_controller.dart';
 import '../../../app/theme/widgets/material_chassis_box.dart';
+import '../../../app/theme/widgets/thumb_wheel.dart';
 import 'widgets/vinyl_disc_drawer_widget.dart';
+import '../../settings/presentation/settings_controller.dart';
 import '../../../core/services/display_service.dart';
 
 class VinylPlayerWidget extends ConsumerStatefulWidget {
@@ -17,8 +19,7 @@ class VinylPlayerWidget extends ConsumerStatefulWidget {
   ConsumerState<VinylPlayerWidget> createState() => _VinylPlayerWidgetState();
 }
 
-class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget>
-    with TickerProviderStateMixin {
+class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with TickerProviderStateMixin {
   late final Ticker _ticker;
   late final AnimationController _armController;
   late final Animation<double> _armAnimation;
@@ -46,12 +47,10 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget>
       if (_lastElapsed != Duration.zero) {
         final delta = (elapsed - _lastElapsed).inMicroseconds / 1000000.0;
         const speed = 3.49; // ~33 1/3 RPM in rad/sec
-        _rotationNotifier.value =
-            (_rotationNotifier.value + delta * speed) % (2 * math.pi);
+        _rotationNotifier.value = (_rotationNotifier.value + delta * speed) % (2 * math.pi);
       }
       _lastElapsed = elapsed;
     });
-
   }
 
   /// System "remove animations" setting: the platter stays still (the tonearm
@@ -144,7 +143,8 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget>
                       boxShadow: state.needleOnRecord
                           ? [
                               BoxShadow(
-                                color: (themeState.isDarkMode ? themeState.filamentColor : const Color(0xFFB45309)).withValues(alpha: 0.8),
+                                color: (themeState.isDarkMode ? themeState.filamentColor : const Color(0xFFB45309))
+                                    .withValues(alpha: 0.8),
                                 blurRadius: 2.5,
                                 spreadRadius: 0.5,
                               ),
@@ -171,69 +171,94 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget>
           ),
           const SizedBox(height: 6),
           // Interactive Turntable Platter and Tonearm
-          Semantics(
-            button: true,
-            label: state.needleOnRecord ? 'Lift tonearm' : 'Drop needle',
-            child: GestureDetector(
-              onTap: () => controller.toggleNeedle(),
-              child: SizedBox(
-                width: 280,
-                height: 155,
-                // Three layers: the static deck is painted once, the record is painted once into its own
-                // layer and only rotated per frame (compositing, no repaint), the tonearm repaints while it moves.
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    RepaintBoundary(
-                      child: CustomPaint(
-                        painter: VinylDeckPainter(
-                          layer: VinylDeckLayer.base,
-                          rotationAngle: 0,
-                          needleOnRecord: state.needleOnRecord,
-                        ),
-                      ),
-                    ),
-                    RepaintBoundary(
-                      child: ValueListenableBuilder<double>(
-                        valueListenable: _rotationNotifier,
-                        builder: (context, angle, disc) => Transform.rotate(
-                          key: const ValueKey('vinyl_disc_spin'),
-                          angle: angle,
-                          // the record's centre: (0.44 w, 0.5 h) in the painter
-                          alignment: const Alignment(-0.12, 0),
-                          child: disc,
-                        ),
-                        child: RepaintBoundary(
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Semantics(
+                button: true,
+                label: state.needleOnRecord ? 'Lift tonearm' : 'Drop needle',
+                child: GestureDetector(
+                  onTap: () => controller.toggleNeedle(),
+                  child: SizedBox(
+                    width: 280,
+                    height: 155,
+                    // Three layers: the static deck is painted once, the record is painted once into its own
+                    // layer and only rotated per frame (compositing, no repaint), the tonearm repaints while it moves.
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        RepaintBoundary(
                           child: CustomPaint(
                             painter: VinylDeckPainter(
-                              layer: VinylDeckLayer.disc,
+                              layer: VinylDeckLayer.base,
                               rotationAngle: 0,
                               needleOnRecord: state.needleOnRecord,
-                              labelColor: themeState.accentColor,
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                    RepaintBoundary(
-                      child: AnimatedBuilder(
-                        animation: _armAnimation,
-                        builder: (context, _) => CustomPaint(
-                          painter: VinylDeckPainter(
-                            layer: VinylDeckLayer.arm,
-                            rotationAngle: 0,
-                            needleOnRecord: state.needleOnRecord,
-                            armProgress: _armAnimation.value,
-                            tonearmGradient: themeState.plateGradient,
-                            armPivotBorderColor: themeState.borderColor,
+                        RepaintBoundary(
+                          child: ValueListenableBuilder<double>(
+                            valueListenable: _rotationNotifier,
+                            builder: (context, angle, disc) => Transform.rotate(
+                              key: const ValueKey('vinyl_disc_spin'),
+                              angle: angle,
+                              // the record's centre: (0.44 w, 0.5 h) in the painter
+                              alignment: const Alignment(-0.12, 0),
+                              child: disc,
+                            ),
+                            child: RepaintBoundary(
+                              child: CustomPaint(
+                                painter: VinylDeckPainter(
+                                  layer: VinylDeckLayer.disc,
+                                  rotationAngle: 0,
+                                  needleOnRecord: state.needleOnRecord,
+                                  labelColor: themeState.accentColor,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                        RepaintBoundary(
+                          child: AnimatedBuilder(
+                            animation: _armAnimation,
+                            builder: (context, _) => CustomPaint(
+                              painter: VinylDeckPainter(
+                                layer: VinylDeckLayer.arm,
+                                rotationAngle: 0,
+                                needleOnRecord: state.needleOnRecord,
+                                armProgress: _armAnimation.value,
+                                tonearmGradient: themeState.plateGradient,
+                                armPivotBorderColor: themeState.borderColor,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+              const SizedBox(width: 8),
+              // The record's own level, on the deck beside the tonearm: up for more.
+              Semantics(
+                label: 'Record volume',
+                child: SizedBox(
+                  width: 24,
+                  height: 155,
+                  child: ThumbWheel(
+                    key: const ValueKey('vinyl_record_level_wheel'),
+                    axis: Axis.vertical,
+                    height: 24,
+                    pixelsPerStep: 14,
+                    value: ref.watch(deskPreferencesControllerProvider.select((p) => p.recordLevel)),
+                    isDark: themeState.isDarkMode,
+                    onChanged: (v) =>
+                        ref.read(deskPreferencesControllerProvider.notifier).setRecordLevel(v, persist: false),
+                    onChangeEnd: (v) => ref.read(deskPreferencesControllerProvider.notifier).setRecordLevel(v),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
           // Track Name and Status Row
@@ -271,4 +296,3 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget>
     );
   }
 }
-

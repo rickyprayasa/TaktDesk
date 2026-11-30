@@ -91,6 +91,9 @@ class DeskPreferencesState {
   final int minuteTickInterval;
   static const minuteTickChoices = [1, 5, 15, 0];
 
+  /// The record's level from the vinyl deck wheel, 0..1 of [soundVolume].
+  final double recordLevel;
+
   /// First run: the walkthrough is still to come (no preferences yet, or not finished). False until loaded, so a
   /// database problem never blocks the way to the desk.
   final bool needsOnboarding;
@@ -110,6 +113,7 @@ class DeskPreferencesState {
     this.dayStartHour = 0,
     this.weekStartsOnSunday = false,
     this.minuteTickInterval = 1,
+    this.recordLevel = 1.0,
     this.needsOnboarding = false,
   });
 
@@ -128,6 +132,7 @@ class DeskPreferencesState {
     int? dayStartHour,
     bool? weekStartsOnSunday,
     int? minuteTickInterval,
+    double? recordLevel,
     bool? needsOnboarding,
   }) {
     return DeskPreferencesState(
@@ -145,6 +150,7 @@ class DeskPreferencesState {
       dayStartHour: dayStartHour ?? this.dayStartHour,
       weekStartsOnSunday: weekStartsOnSunday ?? this.weekStartsOnSunday,
       minuteTickInterval: minuteTickInterval ?? this.minuteTickInterval,
+      recordLevel: recordLevel ?? this.recordLevel,
       needsOnboarding: needsOnboarding ?? this.needsOnboarding,
     );
   }
@@ -168,6 +174,7 @@ class DeskPreferencesState {
           dayStartHour == other.dayStartHour &&
           weekStartsOnSunday == other.weekStartsOnSunday &&
           minuteTickInterval == other.minuteTickInterval &&
+          recordLevel == other.recordLevel &&
           needsOnboarding == other.needsOnboarding;
 
   @override
@@ -186,6 +193,7 @@ class DeskPreferencesState {
       dayStartHour.hashCode ^
       weekStartsOnSunday.hashCode ^
       minuteTickInterval.hashCode ^
+      recordLevel.hashCode ^
       needsOnboarding.hashCode;
 }
 
@@ -252,9 +260,11 @@ class DeskPreferencesController extends StateNotifier<DeskPreferencesState> {
         minuteTickInterval: DeskPreferencesState.minuteTickChoices.contains(pref.minuteTickInterval)
             ? pref.minuteTickInterval
             : 1,
+        recordLevel: pref.recordLevel.clamp(0.0, 1.0).toDouble(),
         needsOnboarding: !pref.onboardingDone,
       );
       _audioService?.setVolume(pref.soundVolume);
+      _audioService?.setRecordLevel(state.recordLevel);
       _audioService?.setFoleyEnabled(pref.foleyEnabled);
       HapticService.enabled = pref.hapticsEnabled;
     } else {
@@ -278,6 +288,14 @@ class DeskPreferencesController extends StateNotifier<DeskPreferencesState> {
     state = state.copyWith(soundVolume: clamped);
     _audioService?.setVolume(clamped);
     if (persist) await _database?.updatePreferences(soundVolume: clamped);
+  }
+
+  /// The record's level from the vinyl deck wheel; [persist] as for [setVolume].
+  Future<void> setRecordLevel(double val, {bool persist = true}) async {
+    final clamped = val.clamp(0.0, 1.0).toDouble();
+    state = state.copyWith(recordLevel: clamped);
+    _audioService?.setRecordLevel(clamped);
+    if (persist) await _database?.updatePreferences(recordLevel: clamped);
   }
 
   Future<void> setFoleyEnabled(bool val) async {

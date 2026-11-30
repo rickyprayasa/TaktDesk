@@ -109,6 +109,39 @@ void main() {
     expect(HapticService.enabled, isFalse);
   });
 
+  test('the record level (vinyl deck wheel) and minute tick persist, and the record level reaches the audio', () async {
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        audioServiceProvider.overrideWithValue(audioService),
+      ],
+    );
+    addTearDown(container.dispose);
+    final controller = container.read(deskPreferencesControllerProvider.notifier);
+    await controller.ready;
+    expect(container.read(deskPreferencesControllerProvider).recordLevel, 1.0);
+
+    await controller.setRecordLevel(0.4, persist: false);
+    expect(audioService.recordLevel, 0.4);
+    expect((await db.getDeskPreferences())?.recordLevel ?? 1.0, 1.0, reason: 'written when the turn ends');
+    await controller.setRecordLevel(0.45);
+    await controller.setMinuteTickInterval(15);
+
+    final reopened = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        audioServiceProvider.overrideWithValue(AudioService(isMock: true)),
+      ],
+    );
+    addTearDown(reopened.dispose);
+    final again = reopened.read(deskPreferencesControllerProvider.notifier);
+    await again.ready;
+    final state = reopened.read(deskPreferencesControllerProvider);
+    expect(state.recordLevel, closeTo(0.45, 1e-9));
+    expect(state.minuteTickInterval, 15);
+    expect(reopened.read(audioServiceProvider).recordLevel, closeTo(0.45, 1e-9));
+  });
+
   test('SettingsController clearAllSessions deletes all recorded timer sessions', () async {
     await db.recordTimerSession(
       targetMinutes: 25,
@@ -346,7 +379,8 @@ void main() {
     expect(persisted!.selectedEdition, equals('braunClassic'));
   });
 
-  test('calling setProSimulated(false) on premium edition reverts to braunClassic across state, theme, and DB', () async {
+  test('calling setProSimulated(false) on premium edition reverts to braunClassic across state, theme, and DB',
+      () async {
     final themeController = ThemeController();
     final container = ProviderContainer(
       overrides: [

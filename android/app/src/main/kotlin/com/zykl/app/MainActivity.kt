@@ -134,6 +134,8 @@ class MainActivity : FlutterActivity() {
     private var initialWidgetAction: String? = null
     private var soundscapePlayer: MediaPlayer? = null
     private var masterVolume: Float = 0.8f
+    /** The record's own level from the wheel on the vinyl deck; the soundscape plays at master x this. */
+    private var recordLevel: Float = 1f
     private var alarmPlayer: MediaPlayer? = null
     private var launchedAgain = false
     private val effectPlayer: EffectSoundPlayer by lazy { EffectSoundPlayer(this) }
@@ -208,7 +210,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun updateVolume() {
-        val vol = masterVolume.coerceIn(0f, 1f)
+        val vol = (masterVolume * recordLevel).coerceIn(0f, 1f)
         try {
             soundscapePlayer?.setVolume(vol, vol)
         } catch (_: Exception) {}
@@ -469,6 +471,7 @@ class MainActivity : FlutterActivity() {
                     try {
                         val trackIndex = call.argument<Number>("trackIndex")?.toInt() ?: 0
                         masterVolume = (call.argument<Number>("volume")?.toDouble() ?: 0.8).toFloat()
+                        call.argument<Number>("recordLevel")?.let { recordLevel = it.toFloat().coerceIn(0f, 1f) }
                         val rawAssetPath = call.argument<String>("assetPath")
 
                         // Only bundled vinyl loops; anything else falls back to the index table.
@@ -534,6 +537,15 @@ class MainActivity : FlutterActivity() {
                 "setVolume" -> {
                     try {
                         masterVolume = (call.argument<Number>("volume")?.toDouble() ?: 0.8).toFloat()
+                        updateVolume()
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.success(false)
+                    }
+                }
+                "setRecordLevel" -> {
+                    try {
+                        recordLevel = (call.argument<Number>("level")?.toDouble() ?: 1.0).toFloat().coerceIn(0f, 1f)
                         updateVolume()
                         result.success(true)
                     } catch (e: Exception) {

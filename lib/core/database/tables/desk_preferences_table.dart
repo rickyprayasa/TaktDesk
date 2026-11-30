@@ -45,4 +45,7 @@ class DeskPreferences extends Table {
 
   /// The running timer's click every N minutes: 1, 5 or 15; 0 = off (schema v16).
   IntColumn get minuteTickInterval => integer().withDefault(const Constant(1))();
+
+  /// The record's level from the wheel on the vinyl deck, 0..1 of the master volume (schema v17).
+  RealColumn get recordLevel => real().withDefault(const Constant(1.0))();
 }

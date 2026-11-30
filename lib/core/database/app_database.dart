@@ -36,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -96,6 +96,9 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 16) {
             await m.addColumn(deskPreferences, deskPreferences.minuteTickInterval);
+          }
+          if (from < 17) {
+            await m.addColumn(deskPreferences, deskPreferences.recordLevel);
           }
         },
       );
@@ -272,6 +275,7 @@ class AppDatabase extends _$AppDatabase {
     int? dayStartHour,
     bool? weekStartsOnSunday,
     int? minuteTickInterval,
+    double? recordLevel,
   }) {
     return transaction(() async {
       final existing = await (select(deskPreferences)..limit(1)).getSingleOrNull();
@@ -293,6 +297,7 @@ class AppDatabase extends _$AppDatabase {
         dayStartHour: dayStartHour != null ? Value(dayStartHour) : const Value.absent(),
         weekStartsOnSunday: weekStartsOnSunday != null ? Value(weekStartsOnSunday) : const Value.absent(),
         minuteTickInterval: minuteTickInterval != null ? Value(minuteTickInterval) : const Value.absent(),
+        recordLevel: recordLevel != null ? Value(recordLevel) : const Value.absent(),
       );
 
       if (existing == null) {
@@ -399,6 +404,7 @@ class AppDatabase extends _$AppDatabase {
     int? dayStartHour,
     bool? weekStartsOnSunday,
     int? minuteTickInterval,
+    double? recordLevel,
   }) =>
       updateDeskPreferences(
         soundVolume: soundVolume,
@@ -417,6 +423,7 @@ class AppDatabase extends _$AppDatabase {
         dayStartHour: dayStartHour,
         weekStartsOnSunday: weekStartsOnSunday,
         minuteTickInterval: minuteTickInterval,
+        recordLevel: recordLevel,
       );
 }
 
