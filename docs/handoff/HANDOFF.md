@@ -42,6 +42,9 @@ tactile horizontal scroller (turntable speed wheel) instead of the volume slider
   key `master_volume_slider`. Checked in dark + light at 384 px wide.
 - Tests: `test/app/thumb_wheel_test.dart` (4), minute-tick interval in `timer_controller_test.dart`, MINUTE TICK keys
   in `takt_settings_sheet_test.dart`.
+- **Planned for 1.1 (owner, 2026-11-30):** a vertical ThumbWheel on the vinyl deck beside the tonearm for the
+  record/soundscape level only (alarm and foley keep the master volume). Needs a separate ambient gain in the native
+  audio (today `setVolume` is one global level). Ships with per-app blocking.
 
 ## 2026-11-05 — Product Hunt launch prep + badge on zykl.app  (status: website `b0cb97a` pushed 2026-11-05)
 
