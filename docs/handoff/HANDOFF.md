@@ -28,6 +28,15 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-11-30 (o) — Thumbwheel click: a camera shutter-speed dial (replaces crownWind on the wheels)  (status: committed; tests 591 green; dev-pro APK built from this commit)
+- Owner: crownWind didn't suit the wheel; picked Pixabay "Fujifilm X-H2S shutter speed dial single" by grezze.
+  Three clean clicks (1.174 / 2.180 / 4.856 s; the 3.895 s one has a long tail) cut sample-accurately from the
+  decoded audio (seeking inside the MP3 missed the 4 ms transients), 55 ms, high-pass 150 Hz, fade out, peak -6 dBFS
+  -> `assets/audio/foley_wheel_detent_[abc].wav` (16-bit mono 44.1 kHz). Source in `assets/audio/CREDITS.md`.
+- New `SoundEffect.wheelDetent`; MainActivity FOLEY_VARIANTS plays one of the three at random. Settings master wheel
+  and vinyl record-level wheel use it (crownWind stays on the crown). compose.py FOLEY maps it too.
+- A fast move that jumps two detents in one update clicks once (no stacked clicks).
+
 ## 2026-11-30 (n) — Thumbwheel detents play the crown ratchet  (status: committed; tests 591 green)
 - Owner: "untuk suara thumbwheelnya gunakan saja crownwind". `ThumbWheel.onDetent` fires with the haptic on every
   detent (drag, tap, never past an end stop); the settings master wheel and the vinyl record-level wheel play

@@ -117,8 +117,8 @@ FOLEY = {
     'stylusStop': ('foley_stylus_stop.wav', 1.0), 'drawerSlide': ('foley_drawer_slide.wav', 0.9),
     'drawerLatch': ('foley_drawer_latch.wav', 0.9), 'discLoad': ('foley_disc_load.wav', 1.0),
     'switchClick': ('foley_switch_click.wav', 0.9), 'bellChime': ('alarm_braun_bell.wav', 0.8),
-    # crown winding and every thumbwheel detent: the crown's ratchet (natively one of three takes)
-    'crownWind': ('foley_crown_wind_a.wav', 0.8),
+    # crown winding: the crown's ratchet; thumbwheel detents: a camera dial click (natively one of three takes)
+    'crownWind': ('foley_crown_wind_a.wav', 0.8), 'wheelDetent': ('foley_wheel_detent_a.wav', 0.9),
 }
 
 # Layout (canvas px)

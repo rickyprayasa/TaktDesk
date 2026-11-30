@@ -81,6 +81,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(prefs.state.recordLevel, closeTo(0.75, 1e-9), reason: 'down 5 detents from 100%');
     expect(mockAudio.recordLevels.last, closeTo(0.75, 1e-9));
+    final clicks = mockAudio.playedEffects.where((e) => e == SoundEffect.wheelDetent).length;
+    expect(clicks, inInclusiveRange(1, 5), reason: 'camera-dial clicks as it turns (one per move into a new detent)');
     expect(prefs.state.soundVolume, 0.8, reason: 'the master volume is untouched');
     expect(mockAudio.ambientStarted, isEmpty, reason: 'a turn of the wheel is not a tap on the platter');
     expect(readout().data, 'VOL  75%', reason: 'padded to three digits, so the lamp beside it stays put');

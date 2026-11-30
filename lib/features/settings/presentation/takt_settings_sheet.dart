@@ -572,7 +572,7 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
             isDark: isDark,
             height: 30, // as tall as the toggles below it
             printedScale: true,
-            onDetent: () => ref.read(audioServiceProvider).play(SoundEffect.crownWind),
+            onDetent: () => ref.read(audioServiceProvider).play(SoundEffect.wheelDetent),
             onChanged: (val) {
               ref
                   .read(deskPreferencesControllerProvider.notifier)

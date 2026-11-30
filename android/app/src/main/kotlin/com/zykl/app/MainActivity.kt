@@ -83,6 +83,10 @@ class MainActivity : FlutterActivity() {
         /** Effects with several takes, one picked at random per play so fast repeats don't sound looped. */
         val FOLEY_VARIANTS: Map<String, List<String>> = mapOf(
             "crownWind" to listOf("foley_crown_wind_a.wav", "foley_crown_wind_b.wav", "foley_crown_wind_c.wav"),
+            // Thumbwheel detents: a camera shutter-speed dial (Pixabay, see assets/audio/CREDITS.md).
+            "wheelDetent" to listOf(
+                "foley_wheel_detent_a.wav", "foley_wheel_detent_b.wav", "foley_wheel_detent_c.wav",
+            ),
         ).mapValues { (_, files) -> files.map { AUDIO_DIR + it } }
 
         val ALARM_ASSETS: Map<String, String> = mapOf(

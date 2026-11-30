@@ -33,7 +33,7 @@ class ThumbWheel extends StatefulWidget {
   final Color? borderColor;
 
   /// Called on every detent the wheel clicks into, with the haptic: the caller plays the click
-  /// (ZYKL uses the crown's own ratchet, SoundEffect.crownWind).
+  /// (ZYKL plays SoundEffect.wheelDetent, a camera shutter-speed dial).
   final VoidCallback? onDetent;
 
   /// Prints a 0-100 scale on the drum (ticks every step, numbers every 25) that rolls past a fixed amber index, like

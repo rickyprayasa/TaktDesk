@@ -280,7 +280,7 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
                     borderColor: themeState.borderColor,
                     onChanged: _onLevel,
                     onChangeEnd: (v) => _onLevel(v, end: true),
-                    onDetent: () => ref.read(audioServiceProvider).play(SoundEffect.crownWind),
+                    onDetent: () => ref.read(audioServiceProvider).play(SoundEffect.wheelDetent),
                   ),
                 ),
               ),
