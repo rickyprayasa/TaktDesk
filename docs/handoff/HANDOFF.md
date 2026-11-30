@@ -36,7 +36,8 @@ ends, front lighting + rim shadow), no numbers, no pointer (`pointerColor` remov
 instrument shows it: Settings' "MASTER VOLUME 80%" label; on the vinyl deck the status line swaps "33 RPM // ON"
 for "VOL 70%" while the wheel turns and 1.2 s after (`_showLevel`, key `vinyl_status_readout`). No popup (would cover
 the deck, not hardware-like). TalkBack still reads the percentage. Tests 580 green. The 1.0.11 AAB was not uploaded
-yet, so it was rebuilt at the same version and `v1.0.11` moved to the new commit (see (b) for the build checks).
+yet, so it was rebuilt at the same version (11:17, 63.3 MB, jarsigner verified, upload key 27:5B:8E:D7…) and
+`v1.0.11` moved to `99aa33e`.
 
 ## 2026-11-30 (b) — v1.0.11 (versionCode 12) AAB built  (status: built + tagged `v1.0.11`; owner uploads to Play)
 
