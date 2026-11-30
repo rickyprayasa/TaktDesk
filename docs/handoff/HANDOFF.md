@@ -39,14 +39,15 @@ the deck, not hardware-like). TalkBack still reads the percentage. Tests 580 gre
 yet, so it was rebuilt at the same version (11:17, 63.3 MB, jarsigner verified, upload key 27:5B:8E:D7…) and
 `v1.0.11` moved to `99aa33e`.
 
-## 2026-11-30 (b) — v1.0.11 (versionCode 12) AAB built  (status: built + tagged `v1.0.11`; owner uploads to Play)
+## 2026-11-30 (b) — v1.0.11 (versionCode 12) AAB built  (status: uploaded to Play by the owner; tag `v1.0.11`)
 
 Built 10:40 from `8f4bfb3`: `build_outputs/zykl-playstore-release.aab` (63.3 MB), `com.zykl.app`, 1.0.11 / vc 12,
 jarsigner verified, upload key `27:5B:8E:D7…`, obfuscated; Dart symbols `build_outputs/symbols/1.0.11+12-aab/`.
 1.0.10 AAB archived in `build_outputs/previous/2026-10-28-v1.0.10/`. Contents: MINUTE TICK, thumbwheel master
 volume, vinyl record-level wheel (schema v15..v17 migrate on first launch), one-time PRO/free survey by email.
-After upload: add the v1.0.11 changelog entry on the website. GitHub push is blocked: the token in `11labs.md` is
-rejected (expired?), so commits since `d8122b3` are local only until the owner replaces it.
+Uploaded by the owner 2026-11-30. Website changelog v1.0.11 pushed (`940acea`; v1.0.10 badge now "UPDATE"). The
+owner replaced the GitHub token in `11labs.md` (fine-grained, repos TaktDesk + ZYKL, Contents read/write); both repos
+pushed, tag `v1.0.11` on GitHub.
 
 ## 2026-11-30 — MINUTE TICK setting + thumbwheel master volume + vinyl record-level wheel (user feedback)  (status: committed; tests 577 green; 1.0.11+12 dev-pro APK rebuilt 09:29 from `cdce47d` (with the vinyl wheel, owner: ships in 1.0.11); AAB not built)
 
