@@ -467,13 +467,13 @@ void main() {
     expect(themeState.isDarkMode, isFalse);
     expect(themeState.chassisTextColor, equals(const Color(0xFF1B1E23)));
 
-    // Stopped state: Inactive cassette segment text uses chassisTextColor with alpha, active uses filamentColor
+    // Stopped state: cassette labels use chassisTextColor (0.70 inactive, 0.95 active)
     final inactiveSegmentText = tester.widget<Text>(find.text('50/10 DEEP'));
     expect(inactiveSegmentText.style?.color, equals(const Color(0xFF1B1E23).withValues(alpha: 0.70)));
 
-    // Light chassis: the filament darkened to a readable ink of the same hue.
+    // The active key's label is printed like the others (only its lamp lights), a little stronger.
     final activeSegmentText = tester.widget<Text>(find.text('25/5 DAILY'));
-    expect(activeSegmentText.style?.color, equals(TaktColors.readableAccent(themeState.filamentColor, onDark: false)));
+    expect(activeSegmentText.style?.color, equals(const Color(0xFF1B1E23).withValues(alpha: 0.95)));
 
     // ChronoDialPainter receives textureType matching active edition (braunClassic -> matteAbsGrain)
     var customPaint = tester.widget<CustomPaint>(dialFinder);

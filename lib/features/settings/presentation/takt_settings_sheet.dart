@@ -1537,7 +1537,8 @@ class _MinuteTickKey extends StatelessWidget {
           label,
           maxLines: 1,
           style: HardwareKey.labelStyle(
-            color: selected ? TaktColors.amberText(isDark) : secondaryTextColor,
+            // printed on the cap; only the lamp lights
+            color: selected ? (isDark ? TaktColors.warmBone : const Color(0xFF141618)) : secondaryTextColor,
             fontSize: 9.0,
           ),
         ),

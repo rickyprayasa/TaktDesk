@@ -64,7 +64,6 @@ class InstrumentSelectorKeys extends StatelessWidget {
               accent: theme.filamentColor,
               haptic: haptic,
               lamp: true,
-              litFace: false, // radio buttons: only the lamp lights
               padding: EdgeInsets.fromLTRB(keyPadding, 4, keyPadding, 5),
               child: Text(
                 labels[index],

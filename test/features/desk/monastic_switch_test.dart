@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:takt_desk/app/theme/takt_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:takt_desk/app/theme/hardware_edition.dart';
@@ -186,7 +185,7 @@ void main() {
     expect(container.read(focusLockProvider).isLocked, isTrue);
   });
 
-  testWidgets('MonasticSwitchWidget renders LED and text in themeState.filamentColor when locked', (tester) async {
+  testWidgets('MonasticSwitchWidget lights its pilot lamp in themeState.filamentColor when locked', (tester) async {
     final container = ProviderContainer(
       overrides: [
         focusLockServiceProvider.overrideWithValue(MockFocusLockService()),
@@ -219,9 +218,9 @@ void main() {
     expect(lamp.on, isTrue);
     expect(lamp.color, equals(const Color(0xFFFF9E00)));
 
-    // Verify ENGAGED text uses titaniumStealth.filamentColor
+    // Only the lamp lights: ENGAGED is printed on the key in the chassis text colour
     final engagedText = tester.widget<Text>(find.text('ENGAGED'));
-    expect(engagedText.style?.color, equals(const Color(0xFFFF9E00)));
+    expect(engagedText.style?.color, equals(container.read(chassisThemeProvider).chassisTextColor));
   });
 
   testWidgets('MonasticSwitchWidget renders with themeState.moduleChassisColor, borderColor, and chassisTextColor in Light Mode', (tester) async {
@@ -272,7 +271,7 @@ void main() {
     expect(lockedMonasticText.style?.color, equals(themeState.chassisTextColor));
 
     final lockedEngagedText = tester.widget<Text>(find.text('ENGAGED'));
-    expect(lockedEngagedText.style?.color, equals(TaktColors.readableAccent(themeState.filamentColor, onDark: themeState.hasDarkChassis)));
+    expect(lockedEngagedText.style?.color, equals(themeState.chassisTextColor), reason: 'only the lamp lights');
 
     final lockedKey = tester.widget<HardwareKey>(find.byType(HardwareKey));
     expect(lockedKey.selected, isTrue);

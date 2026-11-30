@@ -110,9 +110,8 @@ class _MonasticSwitchWidgetState extends ConsumerState<MonasticSwitchWidget> {
             Text(
               isLocked ? 'ENGAGED' : 'LOCKDOWN',
               style: TaktTypography.labelSmall.copyWith(
-                color: isLocked
-                    ? TaktColors.readableAccent(themeState.filamentColor, onDark: themeState.hasDarkChassis)
-                    : themeState.chassisTextColor.withValues(alpha: 0.72),
+                // printed on the key: the pilot lamp is what lights up
+                color: isLocked ? themeState.chassisTextColor : themeState.chassisTextColor.withValues(alpha: 0.72),
                 fontSize: 9,
                 letterSpacing: 1.0,
                 fontWeight: FontWeight.w600,

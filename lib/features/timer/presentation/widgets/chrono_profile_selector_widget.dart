@@ -365,8 +365,9 @@ class ChronoProfileSelectorWidget extends ConsumerWidget {
     required Color themeTextColor,
     required ChassisThemeState theme,
   }) {
+    // The label is printed on the cap: it never lights up, only the key's lamp does.
     final textColor = isActive
-        ? TaktColors.readableAccent(activeColor, onDark: isDark)
+        ? themeTextColor.withValues(alpha: 0.95)
         // While running the locked key is already dimmed to half by HardwareKey: 0.7 here reads as the old 0.35.
         : themeTextColor.withValues(alpha: 0.70);
 

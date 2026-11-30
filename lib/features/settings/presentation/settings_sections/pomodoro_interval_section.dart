@@ -398,7 +398,7 @@ class _PomodoroIntervalEngineSection extends ConsumerWidget {
             textAlign: TextAlign.center,
             maxLines: 1,
             style: HardwareKey.labelStyle(
-              color: isSelected ? TaktColors.amberText(isDark) : primaryTextColor.withValues(alpha: 0.8),
+              color: isSelected ? primaryTextColor : primaryTextColor.withValues(alpha: 0.8),
               fontSize: 8.5,
             ),
           ),

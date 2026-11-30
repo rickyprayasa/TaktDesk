@@ -28,6 +28,13 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-11-30 (m) — Every selector key is LED-only (radio style)  (status: committed; tests 590 green)
+- Owner: "UI tombol lainnya juga buat efek lampunya hanya di LED saja agar terlihat realistik". `HardwareKey.litFace`
+  removed: a selected key always latches 2.4 px down, cap a touch darker, plain edge, no amber tint/border/glow; only
+  its lamp (or the Monastic pilot lamp) lights. Labels are "printed": cassette keys chassisText 0.95/0.70, Settings
+  minute-tick selected warm bone / ink, Settings presets primary text, Monastic ENGAGED chassisTextColor.
+  Tests updated (monastic, chrono_dial_widget). Preview `build_outputs/preview_led_only_keys.png`.
+
 ## 2026-11-30 (l) — Thumbwheel rolls into its detents + printed scale; DIAL/TASKS/VINYL as radio buttons  (status: committed; tests 590 green; no APK)
 - Owner: the wheel "doesn't look good when moving". Cause: on release / tap / outside change the drum jumped a whole
   detent (22 px = ~5 ridges) in one frame, which read as a flicker. `ThumbWheel` now draws from an unbounded
@@ -41,7 +48,7 @@
 - `HardwareKey.litFace` (default true). false = radio key: when selected only the lamp lights; the cap stays plain,
   sits deeper (travel - 0.6) and a touch darker; no amber border/glow. `InstrumentSelectorKeys` uses it and keeps
   the label in the chassis text colour (0.95 selected / 0.7 not). Preview `build_outputs/preview_radio_tabs.png`.
-  Cassette keys and Settings selector keys keep the lit face (owner asked only for the tab menu).
+  (Superseded by (m): every selector key is LED-only now.)
 
 ## 2026-11-30 (k) — Flat demo video of the 3D hardware, re-captured with the vinyl VOL readout  (status: committed)
 - `content feat_hardware` re-captured (1389 frames, 46.3 s) with a new chapter 02 "Record level": on the VINYL

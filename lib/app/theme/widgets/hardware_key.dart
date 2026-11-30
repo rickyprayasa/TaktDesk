@@ -36,7 +36,9 @@ class HardwareCapStyle {
 }
 
 /// A raised push key, like the keys on a tape deck: a cap standing on its skirt that sinks when pressed.
-/// [selected] latches it down with its lamp lit, for a row of keys where one is chosen. Null [onPressed] = disabled.
+/// [selected] latches it down, like the band buttons of an old radio: the cap stays plain metal, sits lower and a touch
+/// darker, and only its lamp lights (owner: the light belongs to the LED, never the whole key). Null [onPressed] =
+/// disabled.
 class HardwareKey extends StatefulWidget {
   final Widget child;
   final VoidCallback? onPressed;
@@ -53,11 +55,7 @@ class HardwareKey extends StatefulWidget {
   /// A small lamp above the label, lit when [selected]; for selector rows.
   final bool lamp;
 
-  /// False for radio-style keys: when [selected] only the lamp lights; the cap stays plain metal, sits lower and
-  /// a touch darker, like the band buttons on an old radio.
-  final bool litFace;
-
-  /// The lit colour, and the tint of the cap when latched.
+  /// The lamp's colour when lit.
   final Color accent;
   final EdgeInsetsGeometry padding;
   final double? height;
@@ -72,7 +70,6 @@ class HardwareKey extends StatefulWidget {
     this.style,
     this.haptic = true,
     this.lamp = false,
-    this.litFace = true,
     this.accent = TaktColors.filamentAmber,
     this.padding = const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
     this.height,
@@ -95,7 +92,7 @@ class _HardwareKeyState extends State<HardwareKey> {
   bool _down = false;
 
   static const double _travel = 3.0; // how far the cap stands above its skirt
-  static const double _latched = 1.8; // how far a latched key sinks
+  static const double _latched = 2.4; // how far a latched key sinks: held down, not lit up
 
   void _press(bool down) {
     if (widget.onPressed == null || down == _down) return;
@@ -106,20 +103,13 @@ class _HardwareKeyState extends State<HardwareKey> {
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
     final cap = widget.style ?? HardwareCapStyle.neutral(widget.isDark);
-    // A radio key latches deeper: it is held down, not lit up.
-    final latched = widget.litFace ? _latched : _travel - 0.6;
-    final sink = _down ? _travel - 0.4 : (widget.selected ? latched : 0.0);
+    final sink = _down ? _travel - 0.4 : (widget.selected ? _latched : 0.0);
     final lit = widget.selected;
-    final glow = lit && widget.litFace;
-    final held = lit && !widget.litFace;
     final radius = BorderRadius.circular(5);
 
-    final top = glow
-        ? Color.lerp(cap.top, widget.accent, widget.isDark ? 0.16 : 0.22)!
-        : (held ? Color.lerp(cap.top, Colors.black, widget.isDark ? 0.12 : 0.06)! : cap.top);
-    final bottom = glow
-        ? Color.lerp(cap.bottom, widget.accent, widget.isDark ? 0.10 : 0.16)!
-        : (held ? Color.lerp(cap.bottom, Colors.black, widget.isDark ? 0.08 : 0.04)! : cap.bottom);
+    // Held down, the cap sits a little out of the light.
+    final top = lit ? Color.lerp(cap.top, Colors.black, widget.isDark ? 0.12 : 0.06)! : cap.top;
+    final bottom = lit ? Color.lerp(cap.bottom, Colors.black, widget.isDark ? 0.08 : 0.04)! : cap.bottom;
 
     Widget face = AnimatedContainer(
       duration: const Duration(milliseconds: 70),
@@ -132,10 +122,7 @@ class _HardwareKeyState extends State<HardwareKey> {
           end: Alignment.bottomCenter,
           colors: [top, bottom],
         ),
-        border: Border.all(
-          color: glow ? widget.accent.withValues(alpha: 0.85) : cap.edge,
-          width: glow ? 1.1 : 0.8,
-        ),
+        border: Border.all(color: cap.edge, width: 0.8),
         boxShadow: [
           // The light catching the top edge of the cap.
           BoxShadow(
@@ -144,7 +131,6 @@ class _HardwareKeyState extends State<HardwareKey> {
             blurRadius: 0,
             spreadRadius: -0.2,
           ),
-          if (glow) BoxShadow(color: widget.accent.withValues(alpha: widget.isDark ? 0.22 : 0.18), blurRadius: 8),
         ],
       ),
       padding: widget.padding,
