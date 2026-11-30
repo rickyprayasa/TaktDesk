@@ -570,6 +570,7 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
             key: const ValueKey('master_volume_slider'),
             value: prefs.soundVolume.clamp(0.0, 1.0),
             isDark: isDark,
+            height: 30, // as tall as the toggles below it
             onChanged: (val) {
               ref
                   .read(deskPreferencesControllerProvider.notifier)

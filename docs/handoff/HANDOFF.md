@@ -28,6 +28,13 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-11-30 (h) — dev-pro APK of the 3D UI; master wheel slimmed  (status: committed; APK built 17:51 from `d6f927b` WITHOUT the slimmer wheel)
+- `build_outputs/zykl-developer-pro-universal.apk` 17:51, com.zykl.app.devpro 1.0.11 (vc 12), from `d6f927b`
+  (3D toggle/keys/desk). Too big (61 MB) for SendUserFile to phone (30 MB limit): desktop app only.
+- The WhatsApp user (who bought Studio PRO on 2026-11-30) said the master wheel is too thick: Settings
+  `ThumbWheel` now `height: 30` (was the 44 default), as tall as the toggles. Preview
+  `build_outputs/preview_master_wheel_slim.png`. Not in the 17:51 APK.
+
 ## 2026-11-30 (g) — Desk hardware goes 3D: controls + chassis + dial  (status: committed; tests 590 green; analyze 0; no APK/AAB; 1.0.12+13 — store screenshots need a re-render at release)
 - Owner approved "kontrol di desk + bodi hardware". Layout, sizes (bar +4 px on the cassette row, +~6 px on the
   selector) and behaviour unchanged; only materials.
