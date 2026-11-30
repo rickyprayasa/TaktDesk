@@ -9,7 +9,7 @@
 - Website repo (separate): `/home/tuneeca/RSQUARE/Android/zykl.app` (Next.js on Cloudflare Worker).
 - Native Android code: `android/app/src/main/kotlin/com/zykl/app/` (MainActivity = audio/focus/widget channels,
   TimerForegroundService = background countdown + completion, MediaNotificationService = vinyl notification).
-- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (590 at last full run);
+- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (591 at last full run);
   Kotlin: `cd android && ./gradlew :app:compileDebugKotlin --offline -q`.
 - Run heavy jobs (build/render/test) one at a time with `nice`. Do NOT build APK/AAB unless the user asks —
   the user reviews on the Linux emulator first. Release outputs go to `build_outputs/` (git-ignored).
@@ -27,6 +27,15 @@
 - **Do not build APK/AAB unless the owner asks in that message** (owner reviews code changes on Linux first).
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
+
+## 2026-11-30 (n) — Thumbwheel detents play the crown ratchet  (status: committed; tests 591 green)
+- Owner: "untuk suara thumbwheelnya gunakan saja crownwind". `ThumbWheel.onDetent` fires with the haptic on every
+  detent (drag, tap, never past an end stop); the settings master wheel and the vinyl record-level wheel play
+  `SoundEffect.crownWind` on it (native: one of the three CC0 ratchet takes, follows FOLEY CLICKS and master volume).
+  Test in `test/app/thumb_wheel_test.dart`.
+- compose.py FOLEY gained `crownWind` (foley_crown_wind_a.wav, 0.8), so demo videos carry the clicks too.
+- Pixabay candidates for toggle / latching-key sounds were sent to the owner (not downloaded; owner picks and
+  downloads; record sources in assets/audio/CREDITS.md).
 
 ## 2026-11-30 (m) — Every selector key is LED-only (radio style)  (status: committed; tests 590 green)
 - Owner: "UI tombol lainnya juga buat efek lampunya hanya di LED saja agar terlihat realistik". `HardwareKey.litFace`

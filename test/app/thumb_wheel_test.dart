@@ -122,4 +122,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(changes.last, closeTo(0.35, 1e-9));
   });
+
+  testWidgets('every detent it clicks into calls onDetent once (the crown ratchet plays on it)', (tester) async {
+    var clicks = 0;
+    var current = 0.5;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 300,
+            child: StatefulBuilder(
+              builder: (context, setState) => ThumbWheel(
+                key: const ValueKey('wheel'),
+                value: current,
+                onChanged: (v) => setState(() => current = v),
+                onDetent: () => clicks++,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.drag(find.byKey(const ValueKey('wheel')), const Offset(-66, 0));
+    await tester.pumpAndSettle();
+    expect(current, closeTo(0.65, 1e-9));
+    expect(clicks, 3, reason: 'three detents, three clicks');
+    final rect = tester.getRect(find.byKey(const ValueKey('wheel')));
+    await tester.tapAt(rect.centerRight - const Offset(20, 0));
+    await tester.pumpAndSettle();
+    expect(clicks, 4, reason: 'a tap steps one detent');
+    await tester.drag(find.byKey(const ValueKey('wheel')), const Offset(-2000, 0));
+    await tester.pumpAndSettle();
+    final atTop = clicks;
+    await tester.drag(find.byKey(const ValueKey('wheel')), const Offset(-200, 0));
+    await tester.pumpAndSettle();
+    expect(clicks, atTop, reason: 'no click past the end stop');
+  });
 }

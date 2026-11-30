@@ -32,6 +32,10 @@ class ThumbWheel extends StatefulWidget {
   final List<Color>? surface;
   final Color? borderColor;
 
+  /// Called on every detent the wheel clicks into, with the haptic: the caller plays the click
+  /// (ZYKL uses the crown's own ratchet, SoundEffect.crownWind).
+  final VoidCallback? onDetent;
+
   /// Prints a 0-100 scale on the drum (ticks every step, numbers every 25) that rolls past a fixed amber index, like
   /// a tuning drum. For the wide settings wheel; the narrow upright vinyl wheel shows its reading above it instead.
   final bool printedScale;
@@ -49,6 +53,7 @@ class ThumbWheel extends StatefulWidget {
     this.surface,
     this.borderColor,
     this.printedScale = false,
+    this.onDetent,
   });
 
   @override
@@ -89,6 +94,7 @@ class _ThumbWheelState extends State<ThumbWheel> with SingleTickerProviderStateM
     final value = _valueOf(steps);
     if (steps != _currentSteps) {
       HapticService.selectionClick();
+      widget.onDetent?.call();
       widget.onChanged(value);
     }
     if (end) widget.onChangeEnd?.call(value);

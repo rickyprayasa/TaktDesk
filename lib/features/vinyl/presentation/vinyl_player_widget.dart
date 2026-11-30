@@ -11,6 +11,8 @@ import '../../../app/theme/widgets/material_chassis_box.dart';
 import '../../../app/theme/widgets/thumb_wheel.dart';
 import 'widgets/vinyl_disc_drawer_widget.dart';
 import '../../settings/presentation/settings_controller.dart';
+import '../../../core/audio/audio_service.dart';
+import '../../../core/audio/sound_effect.dart';
 import '../../../core/services/display_service.dart';
 
 class VinylPlayerWidget extends ConsumerStatefulWidget {
@@ -278,6 +280,7 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
                     borderColor: themeState.borderColor,
                     onChanged: _onLevel,
                     onChangeEnd: (v) => _onLevel(v, end: true),
+                    onDetent: () => ref.read(audioServiceProvider).play(SoundEffect.crownWind),
                   ),
                 ),
               ),
