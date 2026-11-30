@@ -36,6 +36,9 @@
 - New `SoundEffect.wheelDetent`; MainActivity FOLEY_VARIANTS plays one of the three at random. Settings master wheel
   and vinyl record-level wheel use it (crownWind stays on the crown). compose.py FOLEY maps it too.
 - A fast move that jumps two detents in one update clicks once (no stacked clicks).
+- dev-pro APK `build_outputs/zykl-developer-pro-universal.apk` built 21:59 from `b225de6` (com.zykl.app.devpro 1.0.11 vc 12,
+  64.3 MB, contains the 3 wheel takes). Too big for SendUserFile (30 MB): owner copies it from the PC. PC shut down
+  after this at the owner's request; continue tomorrow (next: owner tests the APK; toggle/key sounds still to pick).
 
 ## 2026-11-30 (n) — Thumbwheel detents play the crown ratchet  (status: committed; tests 591 green)
 - Owner: "untuk suara thumbwheelnya gunakan saja crownwind". `ThumbWheel.onDetent` fires with the haptic on every
