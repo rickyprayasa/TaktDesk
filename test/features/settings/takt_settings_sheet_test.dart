@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
+import 'package:takt_desk/app/theme/widgets/hardware_toggle.dart';
 import 'package:takt_desk/app/theme/theme_controller.dart';
 import 'package:takt_desk/core/audio/audio_service.dart';
 import 'package:takt_desk/core/backup/history_backup.dart';
@@ -664,13 +665,13 @@ void main() {
       final switchFinder = find.byKey(const ValueKey('simulate_pro_switch'));
       expect(switchFinder, findsOneWidget);
 
-      final switchWidgetBefore = tester.widget<Switch>(switchFinder);
+      final switchWidgetBefore = tester.widget<HardwareToggle>(switchFinder);
       expect(switchWidgetBefore.value, isTrue);
 
       await tester.tap(switchFinder);
       await tester.pumpAndSettle();
 
-      final switchWidgetAfter = tester.widget<Switch>(switchFinder);
+      final switchWidgetAfter = tester.widget<HardwareToggle>(switchFinder);
       expect(switchWidgetAfter.value, isFalse);
     });
 
@@ -710,7 +711,7 @@ void main() {
       expect(find.text('ZYKL STUDIO PRO'), findsNothing);
 
       // Pro is now unlocked and titaniumStealth is equipped
-      final switchWidgetAfter = tester.widget<Switch>(switchFinder);
+      final switchWidgetAfter = tester.widget<HardwareToggle>(switchFinder);
       expect(switchWidgetAfter.value, isTrue);
       expect(
         find.descendant(

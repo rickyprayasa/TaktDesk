@@ -7,7 +7,8 @@ import 'package:flutter/gestures.dart';
 import '../../../core/haptics/haptic_service.dart';
 import '../takt_colors.dart';
 
-/// A horizontal thumbwheel for a 0..1 value: a knurled metal drum, like the speed wheel on the side of a turntable.
+/// A horizontal thumbwheel for a 0..1 value: a knurled metal drum set in a slot in the panel, like the speed wheel
+/// on the side of a turntable.
 /// No numbers on it: the owner reads the value where the instrument shows it (the label beside it, the deck's
 /// status line). Drag it sideways (or tap either side for one step); it moves in [step] detents with a haptic click
 /// on each, so it can be set by feel.
@@ -154,38 +155,67 @@ class _ThumbWheelPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final body = RRect.fromRectAndRadius(rect, const Radius.circular(4));
+    final slot = RRect.fromRectAndRadius(rect, const Radius.circular(5));
     final material = surface;
     final base = material == null
-        ? (isDark ? const Color(0xFF2A2D32) : const Color(0xFFD9D5CB))
+        ? (isDark ? const Color(0xFF4E525A) : const Color(0xFFD9D5CB))
         : Color.lerp(material.first, material.last, 0.5)!;
 
+    // The slot milled into the panel: a dark well, shadowed under its top lip.
+    canvas.drawRRect(slot, Paint()..color = Color.lerp(base, Colors.black, isDark ? 0.6 : 0.45)!);
     canvas.save();
-    canvas.clipRRect(body);
+    canvas.clipRRect(slot);
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.black.withValues(alpha: 0.55), Colors.black.withValues(alpha: 0.0)],
+          stops: const [0, 0.4],
+        ).createShader(rect),
+    );
+
+    // The drum sits in the slot with a little air around it, its shadow falling on the floor below.
+    const gap = 3.0;
+    final drum = rect.deflate(gap);
+    final drumBody = RRect.fromRectAndRadius(drum, const Radius.circular(2.5));
+    canvas.drawRRect(
+      drumBody.shift(const Offset(0, 1.6)),
+      Paint()
+        ..color = Colors.black.withValues(alpha: isDark ? 0.7 : 0.4)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.8),
+    );
+
+    canvas.save();
+    canvas.clipRRect(drumBody);
     if (material == null) {
-      canvas.drawRect(rect, Paint()..color = base);
+      canvas.drawRect(drum, Paint()..color = base);
     } else {
       // Brushed across the wheel's thickness, like the tonearm.
       canvas.drawRect(
-        rect,
+        drum,
         Paint()
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: material,
-          ).createShader(rect),
+          ).createShader(drum),
       );
     }
 
-    // A knurled cylinder seen side-on: ridges sit at fixed angles on the drum and are projected with sin(), so they
-    // crowd together towards both ends as the surface turns away. One detent turns the drum by [pixelsPerStep] at
-    // its centre, so the ridges move exactly with the thumb.
-    final radius = size.width / 2;
-    final cx = size.width / 2;
+    // Knurled ridges seen side-on: they sit at fixed angles on the drum and are projected with sin(), so they crowd
+    // together and flatten towards both ends as the surface turns away. Each is raised: lit on the side facing the
+    // light (top left), shadowed on the other. One detent turns the drum by [pixelsPerStep] at its centre, so the
+    // ridges move exactly with the thumb.
+    final radius = drum.width / 2;
+    final cx = drum.center.dx;
     final angle = position * pixelsPerStep / radius;
     final ridgeStep = 4.5 / radius; // a ridge every 4.5 px at the centre, whatever the wheel's size
-    final groove = Paint()..strokeWidth = 1.2;
-    final shine = Paint()..strokeWidth = 0.8;
+    final shadow = Paint();
+    final lit = Paint();
+    final top = drum.top + 1;
+    final bottom = drum.bottom - 1;
     final firstRidge = ((angle - math.pi / 2) / ridgeStep).floor();
     final lastRidge = ((angle + math.pi / 2) / ridgeStep).ceil();
     for (var i = firstRidge; i <= lastRidge; i++) {
@@ -193,47 +223,62 @@ class _ThumbWheelPainter extends CustomPainter {
       if (theta.abs() >= math.pi / 2) continue;
       final x = cx + radius * math.sin(theta);
       final facing = math.cos(theta); // 1 facing the eye, 0 at the edges
-      groove.color = Colors.black.withValues(alpha: 0.16 + 0.22 * facing);
-      shine.color = Colors.white.withValues(alpha: (isDark ? 0.16 : 0.35) * facing);
-      canvas.drawLine(Offset(x, 2), Offset(x, size.height - 2), groove);
-      canvas.drawLine(Offset(x + 1.1, 2), Offset(x + 1.1, size.height - 2), shine);
+      final w = 0.5 + 1.3 * facing;
+      shadow
+        ..strokeWidth = w
+        ..color = Colors.black.withValues(alpha: 0.22 + 0.3 * facing);
+      lit
+        ..strokeWidth = 0.4 + 0.6 * facing
+        ..color = Colors.white.withValues(alpha: (isDark ? 0.18 : 0.4) * facing);
+      canvas.drawLine(Offset(x + w * 0.6, top), Offset(x + w * 0.6, bottom), shadow);
+      canvas.drawLine(Offset(x - 0.3, top), Offset(x - 0.3, bottom), lit);
     }
 
-    // Light from the front: bright down the middle, dark where the drum turns away, and a soft shadow at the rims.
+    // Light from the front left: a hot streak just left of centre, falling off where the drum turns away.
     canvas.drawRect(
-      rect,
+      drum,
       Paint()
         ..shader = LinearGradient(
           colors: [
-            Colors.black.withValues(alpha: 0.55),
+            Colors.black.withValues(alpha: 0.6),
             Colors.black.withValues(alpha: 0.12),
-            Colors.white.withValues(alpha: isDark ? 0.06 : 0.18),
-            Colors.black.withValues(alpha: 0.12),
-            Colors.black.withValues(alpha: 0.55),
+            Colors.white.withValues(alpha: isDark ? 0.22 : 0.38),
+            Colors.white.withValues(alpha: isDark ? 0.04 : 0.1),
+            Colors.black.withValues(alpha: 0.2),
+            Colors.black.withValues(alpha: 0.7),
           ],
-          stops: const [0, 0.22, 0.5, 0.78, 1],
-        ).createShader(rect),
+          stops: const [0, 0.2, 0.4, 0.5, 0.78, 1],
+        ).createShader(drum),
     );
+    // The drum's flat ends, top and bottom: a bright rim where the top catches the light, a dark one below.
     canvas.drawRect(
-      rect,
+      drum,
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Colors.black.withValues(alpha: isDark ? 0.35 : 0.18),
+            Colors.white.withValues(alpha: isDark ? 0.14 : 0.3),
             Colors.transparent,
             Colors.transparent,
-            Colors.black.withValues(alpha: isDark ? 0.35 : 0.18),
+            Colors.black.withValues(alpha: isDark ? 0.45 : 0.25),
           ],
-          stops: const [0, 0.18, 0.82, 1],
-        ).createShader(rect),
+          stops: const [0, 0.12, 0.8, 1],
+        ).createShader(drum),
     );
-    canvas.restore();
+    canvas.restore(); // drum
+    canvas.restore(); // slot
 
-    // The slot it sits in.
+    // The slot's edge: the panel's lip catching the light along the bottom, then the outline.
+    canvas.drawLine(
+      Offset(5, size.height - 0.4),
+      Offset(size.width - 5, size.height - 0.4),
+      Paint()
+        ..strokeWidth = 0.8
+        ..color = Colors.white.withValues(alpha: isDark ? 0.08 : 0.5),
+    );
     canvas.drawRRect(
-      body,
+      slot,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 0.8

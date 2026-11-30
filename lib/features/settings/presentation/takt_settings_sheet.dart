@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/hardware_edition.dart';
+import '../../../app/theme/widgets/hardware_toggle.dart';
 import '../../../app/theme/widgets/thumb_wheel.dart';
 import '../../../app/theme/takt_colors.dart';
 import '../../../app/theme/theme_controller.dart';
@@ -659,16 +660,10 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
                 ),
               ),
               const SizedBox(width: 8),
-              Switch(
+              HardwareToggle(
                 key: const ValueKey('foley_clicks_switch'),
                 value: prefs.foleyEnabled,
-                activeThumbColor: TaktColors.filamentAmber,
-                activeTrackColor:
-                    TaktColors.filamentAmber.withValues(alpha: 0.5),
-                inactiveThumbColor:
-                    isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF),
-                inactiveTrackColor:
-                    isDark ? TaktColors.slateLight : TaktColors.paperBorder,
+                isDark: isDark,
                 onChanged: (val) {
                   ref
                       .read(deskPreferencesControllerProvider.notifier)
@@ -710,16 +705,10 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
                 ),
               ),
               const SizedBox(width: 8),
-              Switch(
+              HardwareToggle(
                 key: const ValueKey('tactile_haptics_switch'),
                 value: prefs.hapticsEnabled,
-                activeThumbColor: TaktColors.filamentAmber,
-                activeTrackColor:
-                    TaktColors.filamentAmber.withValues(alpha: 0.5),
-                inactiveThumbColor:
-                    isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF),
-                inactiveTrackColor:
-                    isDark ? TaktColors.slateLight : TaktColors.paperBorder,
+                isDark: isDark,
                 onChanged: (val) {
                   ref
                       .read(deskPreferencesControllerProvider.notifier)
@@ -836,16 +825,10 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
                 ),
               ),
               const SizedBox(width: 8),
-              Switch(
+              HardwareToggle(
                 key: const ValueKey('auto_release_monastic_switch'),
                 value: prefs.autoUnlockMonastic,
-                activeThumbColor: TaktColors.filamentAmber,
-                activeTrackColor:
-                    TaktColors.filamentAmber.withValues(alpha: 0.5),
-                inactiveThumbColor:
-                    isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF),
-                inactiveTrackColor:
-                    isDark ? TaktColors.slateLight : TaktColors.paperBorder,
+                isDark: isDark,
                 onChanged: (val) {
                   ref
                       .read(deskPreferencesControllerProvider.notifier)
@@ -886,16 +869,10 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
                 ),
               ),
               const SizedBox(width: 8),
-              Switch(
+              HardwareToggle(
                 key: const ValueKey('desk_clock_mode_switch'),
                 value: prefs.deskClockMode,
-                activeThumbColor: TaktColors.filamentAmber,
-                activeTrackColor:
-                    TaktColors.filamentAmber.withValues(alpha: 0.5),
-                inactiveThumbColor:
-                    isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF),
-                inactiveTrackColor:
-                    isDark ? TaktColors.slateLight : TaktColors.paperBorder,
+                isDark: isDark,
                 onChanged: (val) {
                   ref
                       .read(deskPreferencesControllerProvider.notifier)

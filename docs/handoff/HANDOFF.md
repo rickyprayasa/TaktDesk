@@ -9,7 +9,7 @@
 - Website repo (separate): `/home/tuneeca/RSQUARE/Android/zykl.app` (Next.js on Cloudflare Worker).
 - Native Android code: `android/app/src/main/kotlin/com/zykl/app/` (MainActivity = audio/focus/widget channels,
   TimerForegroundService = background countdown + completion, MediaNotificationService = vinyl notification).
-- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (580 at last full run);
+- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (584 at last full run);
   Kotlin: `cd android && ./gradlew :app:compileDebugKotlin --offline -q`.
 - Run heavy jobs (build/render/test) one at a time with `nice`. Do NOT build APK/AAB unless the user asks —
   the user reviews on the Linux emulator first. Release outputs go to `build_outputs/` (git-ignored).
@@ -27,6 +27,22 @@
 - **Do not build APK/AAB unless the owner asks in that message** (owner reviews code changes on Linux first).
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
+
+## 2026-11-30 (d) — 3D hardware toggle + 3D thumbwheel (WhatsApp user's prototype)  (status: committed; tests 584 green; no APK/AAB built; planned for 1.0.12+13)
+- Why: the same WhatsApp user sent a prototype — the stock Material switches were the one un-ZYKL part of Settings.
+- New `lib/app/theme/widgets/hardware_toggle.dart` (`HardwareToggle`): a knob riding in a slot milled into the panel,
+  painted (CustomPainter). Off = bare steel knob with a dimple; on = amber knob, slot glows amber. 170 ms throw with a
+  small easeOutBack overshoot; tap flips, a horizontal push/flick (> 6 px or > 50 px/s) sets the direction;
+  `HapticService.selectionClick`; Semantics toggled + tap; `onChanged: null` = disabled (45% opacity).
+  52x30, `isDark`, `activeColor` (default filamentAmber).
+- Replaced all 7 Material `Switch`es (settings sheet x4, pomodoro section x2, simulate-PRO x1). Keys unchanged.
+  `takt_settings_sheet_test` now reads `tester.widget<HardwareToggle>`.
+- `ThumbWheel` painter made 3D: dark slot with an inner shadow under the top lip and a lit bottom lip; the drum is
+  inset 3 px with a blurred drop shadow; ridges are raised (lit edge + shadowed edge, width by facing); a specular
+  streak left of centre; bright/dark end-cap rims. Dark neutral drum lightened to #4E525A. Behaviour unchanged.
+  Still no numbers (owner decision), still themed per edition on the vinyl deck.
+- Tests: `test/app/hardware_toggle_test.dart` (tap, flick, disabled, semantics). Full suite 584 green.
+- Preview: `build_outputs/preview_3d_controls.png` (temp capture test deleted).
 
 ## 2026-11-30 (c) — Thumbwheels without numbers (knurled drum) + VOL readout on the deck; 1.0.11 AAB rebuilt
 

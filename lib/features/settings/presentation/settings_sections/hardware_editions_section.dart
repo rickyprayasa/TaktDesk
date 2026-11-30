@@ -303,18 +303,10 @@ class _HardwareEditionsSectionState
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Switch(
+                    HardwareToggle(
                       key: const ValueKey('simulate_pro_switch'),
                       value: widget.prefs.isProSimulated,
-                      activeThumbColor: TaktColors.filamentAmber,
-                      activeTrackColor:
-                          TaktColors.filamentAmber.withValues(alpha: 0.5),
-                      inactiveThumbColor: widget.isDark
-                          ? const Color(0xFF6B7280)
-                          : const Color(0xFF9CA3AF),
-                      inactiveTrackColor: widget.isDark
-                          ? TaktColors.slateLight
-                          : TaktColors.paperBorder,
+                      isDark: widget.isDark,
                       onChanged: (val) {
                         ref
                             .read(deskPreferencesControllerProvider.notifier)

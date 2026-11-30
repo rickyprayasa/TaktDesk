@@ -317,13 +317,10 @@ class _PomodoroIntervalEngineSection extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Switch(
+                  HardwareToggle(
                     key: const ValueKey('auto_start_next_phase_switch'),
                     value: autoStart,
-                    activeThumbColor: TaktColors.filamentAmber,
-                    activeTrackColor: TaktColors.filamentAmber.withValues(alpha: 0.5),
-                    inactiveThumbColor: isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF),
-                    inactiveTrackColor: isDark ? TaktColors.slateLight : TaktColors.paperBorder,
+                    isDark: isDark,
                     onChanged: (val) =>
                         ref.read(deskPreferencesControllerProvider.notifier).setAutoStartNextPhase(val),
                   ),
@@ -368,13 +365,10 @@ class _PomodoroIntervalEngineSection extends ConsumerWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Switch(
+        HardwareToggle(
           key: switchKey,
           value: value,
-          activeThumbColor: TaktColors.filamentAmber,
-          activeTrackColor: TaktColors.filamentAmber.withValues(alpha: 0.5),
-          inactiveThumbColor: isDark ? const Color(0xFF6B7280) : const Color(0xFF9CA3AF),
-          inactiveTrackColor: isDark ? TaktColors.slateLight : TaktColors.paperBorder,
+          isDark: isDark,
           onChanged: onChanged,
         ),
       ],
