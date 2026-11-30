@@ -69,6 +69,13 @@ void main() {
     final wheel = find.byKey(const ValueKey('vinyl_record_level_wheel'));
     expect(wheel, findsOneWidget);
     expect(tester.getSize(wheel).height, 155, reason: 'as tall as the platter');
+    Text readout() => tester.widget<Text>(find.byKey(const ValueKey('vinyl_volume_readout')));
+    expect(readout().data, 'VOL 100%', reason: 'always on show');
+    expect(
+      tester.getRect(find.byKey(const ValueKey('vinyl_volume_readout'))).bottom,
+      lessThan(tester.getRect(wheel).top),
+      reason: 'above the wheel, where the thumb turning it never covers it',
+    );
 
     await tester.drag(wheel, const Offset(0, 70));
     await tester.pumpAndSettle();
@@ -76,10 +83,12 @@ void main() {
     expect(mockAudio.recordLevels.last, closeTo(0.75, 1e-9));
     expect(prefs.state.soundVolume, 0.8, reason: 'the master volume is untouched');
     expect(mockAudio.ambientStarted, isEmpty, reason: 'a turn of the wheel is not a tap on the platter');
-    expect(find.text('VOL 75%'), findsOneWidget, reason: 'the status line reads the level while it is set');
+    expect(readout().data, 'VOL  75%', reason: 'padded to three digits, so the lamp beside it stays put');
+    expect(readout().style?.fontWeight, FontWeight.w800, reason: 'lit while the wheel turns');
+    expect(find.text('33 RPM // STANDBY'), findsOneWidget, reason: 'the status line keeps the RPM');
     await tester.pump(const Duration(milliseconds: 1300));
-    expect(find.text('VOL 75%'), findsNothing);
-    expect(find.text('33 RPM // STANDBY'), findsOneWidget);
+    expect(readout().data, 'VOL  75%', reason: 'it stays');
+    expect(readout().style?.fontWeight, FontWeight.w600);
 
     await tester.pumpWidget(const SizedBox());
   });
@@ -481,8 +490,8 @@ void main() {
       final titleTextLight = tester.widget<Text>(find.text('ZYKL TP-01'));
       expect(titleTextLight.style?.color, equals(themeLight.chassisTextColor));
 
-      // Verify "33 RPM" text color when needle is up
-      final rpmTextLight = tester.widget<Text>(find.text('33 RPM'));
+      // Verify the VOL readout colour when needle is up
+      final rpmTextLight = tester.widget<Text>(find.byKey(const ValueKey('vinyl_volume_readout')));
       expect(rpmTextLight.style?.color, equals(themeLight.chassisMutedTextColor));
 
       // Verify track name text color when needle is up
@@ -499,8 +508,8 @@ void main() {
       final titleTextDark = tester.widget<Text>(find.text('ZYKL TP-01'));
       expect(titleTextDark.style?.color, equals(themeDark.chassisTextColor));
 
-      // Verify "33 RPM" text color when needle is up in Dark Mode
-      final rpmTextDark = tester.widget<Text>(find.text('33 RPM'));
+      // Verify the VOL readout colour when needle is up in Dark Mode
+      final rpmTextDark = tester.widget<Text>(find.byKey(const ValueKey('vinyl_volume_readout')));
       expect(rpmTextDark.style?.color, equals(themeDark.chassisMutedTextColor));
 
       // Verify track name in Dark Mode
@@ -514,7 +523,7 @@ void main() {
       await tester.tap(painterFinder);
       await tester.pump();
 
-      final rpmPlaying = tester.widget<Text>(find.text('33 RPM'));
+      final rpmPlaying = tester.widget<Text>(find.byKey(const ValueKey('vinyl_volume_readout')));
       expect(rpmPlaying.style?.color, equals(themeDark.filamentColor));
 
       final trackPlaying = tester.widget<Text>(find.text('LO-FI RAIN'));

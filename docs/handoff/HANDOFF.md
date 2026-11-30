@@ -28,6 +28,23 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-11-30 (j) — Vinyl deck: record level always shown top right (user request); flat demo compositor (render paused)  (status: committed; tests 590 green)
+- WhatsApp user (Studio PRO buyer): the "VOL n%" that replaced the status line while turning the wheel sat under the
+  thumb. Now the top-right "33 RPM" label is "● VOL nnn%" (key `vinyl_volume_readout`), always shown, right above
+  the wheel; padded to 3 digits so the lamp never shifts; bold + lit while the wheel turns and 1.2 s after. The lamp
+  still means "spinning". The status line always reads "33 RPM // ON|STANDBY" (no more swap). Preview
+  `build_outputs/preview_vinyl_vol_readout.png`.
+- Owner wants demo videos in the newest "Video Demo Flat ZYKL" look (made by another agent, source not on this
+  machine; reference `zykl.app/promo/Video Demo Flat ZYKL/ZYKL_Demo_Full_4x5.mp4`: cream paper bg, amber mono kicker
+  "ZYKL · SECTION", Inter Bold headline written in word by word with blur, copper-rim phone that pushes in from the
+  top, soft touch dot, end card Z Y K L / Quiet Time. Physical Intent. / Play badge / zykl.app; 30 fps, SILENT
+  track). New `promo/Konten/demo/compose_flat.py` reproduces it from the same captures (imports compose.py for
+  load_meta/mix_audio; `--silent` for a silent track; default output into that zykl.app folder, which is
+  git-ignored there). Inter-700.woff2 (OFL) copied to `promo/Konten/demo/fonts/`. Stills verified against the
+  reference; the full `feat_hardware` render was STOPPED by the owner to do this UI change first. The capture
+  predates the vinyl change (vinyl only shows briefly). The old-style `Konten baru/feature_videos/
+  ZYKL_Feature_Hardware_4x5.mp4` is superseded.
+
 ## 2026-11-30 (i) — Feature video: the 3D hardware controls  (status: committed scripts; video in untracked `promo/Konten/Konten baru/feature_videos/`)
 - New capture `content feat_hardware` in `film_capture/content_clips_test.dart` (3 slips seeded; selector keys,
   cassette keys, settings: haptics toggle dragged off + tapped on, thumbwheel rolled down/up, minute tick 5 → every,

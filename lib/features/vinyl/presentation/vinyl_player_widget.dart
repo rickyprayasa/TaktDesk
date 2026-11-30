@@ -27,17 +27,19 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
   final ValueNotifier<double> _rotationNotifier = ValueNotifier<double>(0.0);
   Duration _lastElapsed = Duration.zero;
 
-  /// While the record-level wheel turns (and a moment after), the status line reads "VOL 70%" instead of the RPM.
-  bool _showLevel = false;
+  /// The record level is always shown top right, above the wheel, where the thumb turning it never covers it
+  /// (a WhatsApp user's request: the old readout on the status line sat under the thumb). While the wheel turns, and a
+  /// moment after, it lights up.
+  bool _adjusting = false;
   Timer? _levelTimer;
 
   void _onLevel(double v, {bool end = false}) {
     ref.read(deskPreferencesControllerProvider.notifier).setRecordLevel(v, persist: end);
     _levelTimer?.cancel();
-    if (!_showLevel) setState(() => _showLevel = true);
+    if (!_adjusting) setState(() => _adjusting = true);
     if (end) {
       _levelTimer = Timer(const Duration(milliseconds: 1200), () {
-        if (mounted) setState(() => _showLevel = false);
+        if (mounted) setState(() => _adjusting = false);
       });
     }
   }
@@ -170,13 +172,15 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
                     ),
                   ),
                   const SizedBox(width: 4),
+                  // Padded to three digits so the lamp beside it never shifts between 95% and 100%.
                   Text(
-                    '33 RPM',
+                    'VOL ${(ref.watch(deskPreferencesControllerProvider.select((p) => p.recordLevel)) * 100).round().toString().padLeft(3)}%',
+                    key: const ValueKey('vinyl_volume_readout'),
                     style: TextStyle(
                       fontFamily: 'monospace',
                       fontSize: 8.5,
-                      fontWeight: FontWeight.w600,
-                      color: state.needleOnRecord
+                      fontWeight: _adjusting ? FontWeight.w800 : FontWeight.w600,
+                      color: state.needleOnRecord || _adjusting
                           ? (themeState.isDarkMode ? themeState.filamentColor : const Color(0xFFB45309))
                           : themeState.chassisMutedTextColor,
                       letterSpacing: 0.5,
@@ -298,9 +302,7 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
               ),
               const SizedBox(width: 8),
               Text(
-                _showLevel
-                    ? 'VOL ${(ref.watch(deskPreferencesControllerProvider.select((p) => p.recordLevel)) * 100).round()}%'
-                    : (state.needleOnRecord ? '33 RPM // ON' : '33 RPM // STANDBY'),
+                state.needleOnRecord ? '33 RPM // ON' : '33 RPM // STANDBY',
                 key: const ValueKey('vinyl_status_readout'),
                 style: TaktTypography.controlLabel.copyWith(
                   fontSize: 9,
