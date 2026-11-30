@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 
 import '../../../core/haptics/haptic_service.dart';
@@ -66,7 +67,6 @@ class _HardwareKeyState extends State<HardwareKey> {
 
   void _press(bool down) {
     if (widget.onPressed == null || down == _down) return;
-    if (down) HapticService.selectionClick();
     setState(() => _down = down);
   }
 
@@ -137,11 +137,8 @@ class _HardwareKeyState extends State<HardwareKey> {
       button: true,
       selected: widget.selected,
       enabled: enabled,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _press(true),
-        onTapUp: (_) => _press(false),
-        onTapCancel: () => _press(false),
+      child: _PressSensor(
+        onPress: _press,
         onTap: widget.onPressed,
         child: Opacity(
           opacity: enabled ? 1 : 0.5,
@@ -192,7 +189,6 @@ class _HardwareRoundButtonState extends State<HardwareRoundButton> {
 
   void _press(bool down) {
     if (widget.onPressed == null || down == _down) return;
-    if (down) HapticService.selectionClick();
     setState(() => _down = down);
   }
 
@@ -205,11 +201,8 @@ class _HardwareRoundButtonState extends State<HardwareRoundButton> {
     return Semantics(
       button: true,
       enabled: enabled,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _press(true),
-        onTapUp: (_) => _press(false),
-        onTapCancel: () => _press(false),
+      child: _PressSensor(
+        onPress: _press,
         onTap: widget.onPressed,
         child: Opacity(
           opacity: enabled ? 1 : 0.4,
@@ -339,6 +332,56 @@ class HardwarePilotLamp extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Sinks a key the moment the finger lands (a plain tap recogniser inside a scroll view only reports the press after
+/// 100 ms, or at release, which makes keys feel dead), lets it back up on release or once the finger starts to
+/// scroll, and fires [onTap] with a click.
+class _PressSensor extends StatefulWidget {
+  final ValueChanged<bool> onPress;
+  final VoidCallback? onTap;
+  final Widget child;
+
+  const _PressSensor({required this.onPress, required this.onTap, required this.child});
+
+  @override
+  State<_PressSensor> createState() => _PressSensorState();
+}
+
+class _PressSensorState extends State<_PressSensor> {
+  Offset? _downAt;
+
+  void _release() {
+    _downAt = null;
+    widget.onPress(false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final onTap = widget.onTap;
+    return Listener(
+      onPointerDown: (e) {
+        _downAt = e.position;
+        widget.onPress(true);
+      },
+      onPointerMove: (e) {
+        final at = _downAt;
+        if (at != null && (e.position - at).distance > kTouchSlop) _release();
+      },
+      onPointerUp: (_) => _release(),
+      onPointerCancel: (_) => _release(),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap == null
+            ? null
+            : () {
+                HapticService.selectionClick();
+                onTap();
+              },
+        child: widget.child,
       ),
     );
   }

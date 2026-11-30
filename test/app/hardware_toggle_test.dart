@@ -47,6 +47,32 @@ void main() {
     expect(changes, [true]);
   });
 
+  testWidgets('pushed slowly, the knob goes where it is let go', (tester) async {
+    final changes = await pumpToggle(tester, false);
+    await tester.timedDrag(find.byKey(const ValueKey('toggle')), const Offset(30, 0), const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(changes, [true], reason: 'let go past the middle');
+    await tester.timedDrag(find.byKey(const ValueKey('toggle')), const Offset(-30, 0), const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(changes, [true, false]);
+  });
+
+  testWidgets('if the owner refuses the change, it settles back', (tester) async {
+    var calls = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: Center(
+        child: HardwareToggle(key: const ValueKey('toggle'), value: false, onChanged: (_) => calls++),
+      ),
+    ));
+    await tester.tap(find.byKey(const ValueKey('toggle')));
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+    expect(tester.hasRunningAnimations, isFalse);
+    await tester.tap(find.byKey(const ValueKey('toggle')));
+    await tester.pumpAndSettle();
+    expect(calls, 2, reason: 'still off, so a tap asks to turn it on again');
+  });
+
   testWidgets('disabled, it does nothing', (tester) async {
     final changes = await pumpToggle(tester, true, enabled: false);
     await tester.tap(find.byKey(const ValueKey('toggle')));

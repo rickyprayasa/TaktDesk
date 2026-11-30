@@ -9,7 +9,7 @@
 - Website repo (separate): `/home/tuneeca/RSQUARE/Android/zykl.app` (Next.js on Cloudflare Worker).
 - Native Android code: `android/app/src/main/kotlin/com/zykl/app/` (MainActivity = audio/focus/widget channels,
   TimerForegroundService = background countdown + completion, MediaNotificationService = vinyl notification).
-- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (588 at last full run);
+- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (590 at last full run);
   Kotlin: `cd android && ./gradlew :app:compileDebugKotlin --offline -q`.
 - Run heavy jobs (build/render/test) one at a time with `nice`. Do NOT build APK/AAB unless the user asks —
   the user reviews on the Linux emulator first. Release outputs go to `build_outputs/` (git-ignored).
@@ -27,6 +27,20 @@
 - **Do not build APK/AAB unless the owner asks in that message** (owner reviews code changes on Linux first).
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
+
+## 2026-11-30 (f) — Toggle/keys feel: spring throw, finger tracking, instant press  (status: committed; tests 590 green; analyze 0)
+- Owner: the toggle animation felt "very stiff". Causes: 170 ms tween only after release, knob never followed the
+  finger, haptic at tap not at landing; keys inside the scrolling sheet only showed the press after 100 ms (tap
+  recogniser vs the scroll view's drag), or never on a quick tap.
+- `HardwareToggle`: unbounded controller driven by a `SpringSimulation` (mass 1, stiffness 420, damping 26 →
+  ~8% overshoot, settles ~0.3 s), carries the release velocity; knob follows the finger 1:1 during a drag
+  (`DragStartBehavior.down`, travel 22 px), let go → flick direction (> 150 px/s) or the nearer side; a `Listener`
+  pushes the knob into the slot on pointer-down (smaller, lower, tighter shadow); haptic fires when the knob lands
+  (≥ 0.97 / ≤ 0.03). Optimistic: animates first, then `onChanged`; if the owner does not take the value (checked
+  post-frame), it springs back.
+- `HardwareKey` / `HardwareRoundButton`: `_PressSensor` (Listener) sinks the cap on pointer-down, releases on up,
+  cancel, or once the finger moves past `kTouchSlop` (scrolling); haptic moved to the actual tap.
+- Tests: slow push past/short of the middle, refused change.
 
 ## 2026-11-30 (e) — Settings panel goes fully 3D: keys, round stepper buttons, pilot lamps  (status: committed; tests 588 green; analyze 0; no APK/AAB; planned for 1.0.12+13)
 - Owner: "if other UI should be 3D realistic too, change it". New `lib/app/theme/widgets/hardware_key.dart`:

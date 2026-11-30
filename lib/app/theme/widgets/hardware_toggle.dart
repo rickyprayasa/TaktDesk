@@ -1,4 +1,6 @@
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 
 import '../../../core/haptics/haptic_service.dart';
 import '../takt_colors.dart';
@@ -29,36 +31,80 @@ class HardwareToggle extends StatefulWidget {
   State<HardwareToggle> createState() => _HardwareToggleState();
 }
 
-class _HardwareToggleState extends State<HardwareToggle> with SingleTickerProviderStateMixin {
-  late final AnimationController _throw = AnimationController(
+class _HardwareToggleState extends State<HardwareToggle> with TickerProviderStateMixin {
+  /// Knob position, 0 off to 1 on. Unbounded so the spring can overshoot a hair past the detent and settle back.
+  late final AnimationController _throw = AnimationController.unbounded(vsync: this, value: widget.value ? 1 : 0)
+    ..addListener(_onThrow);
+
+  /// How far the knob is pushed into the slot by the finger, 0..1.
+  late final AnimationController _press = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 170),
-    value: widget.value ? 1 : 0,
+    duration: const Duration(milliseconds: 90),
+    reverseDuration: const Duration(milliseconds: 160),
   );
 
-  /// How far the current drag has travelled, so a slow push sets it as surely as a flick.
-  double _dragDx = 0;
+  /// Underdamped (ratio ~0.63): the knob snaps over, overshoots its detent by a pixel or two and settles in ~0.3 s.
+  static const _spring = SpringDescription(mass: 1, stiffness: 420, damping: 26);
+
+  /// Pixels the knob travels end to end; a drag moves it by exactly the finger's distance.
+  static const double _travel = _HardwareTogglePainter.travel;
+
+  late bool _target = widget.value;
+  bool _clickPending = false;
 
   @override
   void didUpdateWidget(HardwareToggle old) {
     super.didUpdateWidget(old);
-    if (old.value != widget.value) {
-      // A small overshoot as the knob lands in its detent.
-      _throw.animateTo(widget.value ? 1 : 0, curve: Curves.easeOutBack);
-    }
+    // Changed from outside (or a change was refused): go where the owner says.
+    if (widget.value != _target) _throwTo(widget.value);
   }
 
   @override
   void dispose() {
     _throw.dispose();
+    _press.dispose();
     super.dispose();
   }
 
-  void _set(bool next) {
+  void _onThrow() {
+    // The click is felt when the knob lands in its detent, not when the finger lets go.
+    if (!_clickPending) return;
+    final landed = _target ? _throw.value >= 0.97 : _throw.value <= 0.03;
+    if (landed) {
+      _clickPending = false;
+      HapticService.selectionClick();
+    }
+  }
+
+  void _throwTo(bool on, {double velocity = 0, bool click = false}) {
+    _target = on;
+    _clickPending = click;
+    _throw.animateWith(SpringSimulation(_spring, _throw.value, on ? 1 : 0, velocity));
+  }
+
+  /// Moves the knob to [on] and reports it; if the owner does not take the change, the knob goes back.
+  void _commit(bool on, {double velocity = 0}) {
     final onChanged = widget.onChanged;
-    if (onChanged == null || next == widget.value) return;
-    HapticService.selectionClick();
-    onChanged(next);
+    if (onChanged == null) return;
+    _throwTo(on, velocity: velocity, click: true);
+    if (on == widget.value) return;
+    onChanged(on);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.value != _target) _throwTo(widget.value);
+    });
+  }
+
+  void _dragUpdate(DragUpdateDetails d) {
+    if (widget.onChanged == null) return;
+    _throw.value = (_throw.value + d.delta.dx / _travel).clamp(0.0, 1.0);
+  }
+
+  void _dragEnd(DragEndDetails d) {
+    if (widget.onChanged == null) return;
+    final pxPerSecond = d.primaryVelocity ?? 0;
+    // A flick decides by its direction; a slow push by which side of centre the knob was let go.
+    final on = pxPerSecond.abs() > 150 ? pxPerSecond > 0 : _throw.value >= 0.5;
+    _commit(on, velocity: pxPerSecond / _travel);
   }
 
   @override
@@ -67,33 +113,39 @@ class _HardwareToggleState extends State<HardwareToggle> with SingleTickerProvid
     return Semantics(
       toggled: widget.value,
       enabled: enabled,
-      onTap: enabled ? () => _set(!widget.value) : null,
+      onTap: enabled ? () => _commit(!_target) : null,
       child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => _set(!widget.value),
-          onHorizontalDragStart: (_) => _dragDx = 0,
-          onHorizontalDragUpdate: (d) => _dragDx += d.delta.dx,
-          onHorizontalDragEnd: (d) {
-            final v = d.primaryVelocity ?? 0;
-            if (_dragDx.abs() > 6) {
-              _set(_dragDx > 0);
-            } else if (v.abs() > 50) {
-              _set(v > 0);
-            }
+        // The knob gives under the finger at once, before the gesture is decided.
+        child: Listener(
+          onPointerDown: (_) {
+            if (enabled) _press.forward();
           },
-          child: Opacity(
-            opacity: enabled ? 1 : 0.45,
-            child: SizedBox(
-              width: HardwareToggle.width,
-              height: HardwareToggle.height,
-              child: AnimatedBuilder(
-                animation: _throw,
-                builder: (context, _) => CustomPaint(
-                  painter: _HardwareTogglePainter(
-                    position: _throw.value,
-                    isDark: widget.isDark,
-                    activeColor: widget.activeColor,
+          onPointerUp: (_) => _press.reverse(),
+          onPointerCancel: (_) => _press.reverse(),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _commit(!_target),
+            // Counted from the first touch, so the knob is under the finger the moment the drag is recognised.
+            dragStartBehavior: DragStartBehavior.down,
+            onHorizontalDragStart: (_) {
+              if (enabled) _throw.stop();
+            },
+            onHorizontalDragUpdate: _dragUpdate,
+            onHorizontalDragEnd: _dragEnd,
+            child: Opacity(
+              opacity: enabled ? 1 : 0.45,
+              child: SizedBox(
+                width: HardwareToggle.width,
+                height: HardwareToggle.height,
+                child: AnimatedBuilder(
+                  animation: Listenable.merge([_throw, _press]),
+                  builder: (context, _) => CustomPaint(
+                    painter: _HardwareTogglePainter(
+                      position: _throw.value,
+                      press: _press.value,
+                      isDark: widget.isDark,
+                      activeColor: widget.activeColor,
+                    ),
                   ),
                 ),
               ),
@@ -106,12 +158,23 @@ class _HardwareToggleState extends State<HardwareToggle> with SingleTickerProvid
 }
 
 class _HardwareTogglePainter extends CustomPainter {
+  static const double inset = 3.0;
+  static const double travel = HardwareToggle.width - HardwareToggle.height; // = width - 2 * (inset + knob radius)
+
   /// 0 off, 1 on; may overshoot slightly while landing.
   final double position;
+
+  /// 0..1: the finger pushing the knob down into the slot.
+  final double press;
   final bool isDark;
   final Color activeColor;
 
-  _HardwareTogglePainter({required this.position, required this.isDark, required this.activeColor});
+  _HardwareTogglePainter({
+    required this.position,
+    this.press = 0,
+    required this.isDark,
+    required this.activeColor,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -165,18 +228,18 @@ class _HardwareTogglePainter extends CustomPainter {
         ..color = isDark ? Colors.black.withValues(alpha: 0.8) : const Color(0xFF8E897D),
     );
     // The knob.
-    const inset = 3.0;
-    final r = size.height / 2 - inset;
-    final travel = size.width - 2 * (inset + r);
-    final c = Offset(inset + r + travel * position, size.height / 2);
+    final pos = position.clamp(-0.12, 1.12);
+    final r = (size.height / 2 - inset) * (1 - 0.05 * press); // pushed down, it sits a touch lower and smaller
+    final c = Offset(size.height / 2 + travel * pos, size.height / 2 + 0.5 * press);
 
     // Its shadow on the slot floor, cast down and away from the light.
+    // Pressed in, it sits closer to the floor: a tighter, darker shadow.
     canvas.drawCircle(
-      c + const Offset(0, 1.8),
+      c + Offset(0, 1.8 - 0.9 * press),
       r,
       Paint()
-        ..color = Colors.black.withValues(alpha: isDark ? 0.6 : 0.35)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.2),
+        ..color = Colors.black.withValues(alpha: (isDark ? 0.6 : 0.35) + 0.15 * press)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2.2 - 1.0 * press),
     );
 
     final steelLight = isDark ? const Color(0xFF8A8F98) : const Color(0xFFF2F0EA);
@@ -237,5 +300,5 @@ class _HardwareTogglePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_HardwareTogglePainter old) =>
-      old.position != position || old.isDark != isDark || old.activeColor != activeColor;
+      old.position != position || old.press != press || old.isDark != isDark || old.activeColor != activeColor;
 }
