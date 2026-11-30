@@ -571,6 +571,7 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
             value: prefs.soundVolume.clamp(0.0, 1.0),
             isDark: isDark,
             height: 30, // as tall as the toggles below it
+            printedScale: true,
             onChanged: (val) {
               ref
                   .read(deskPreferencesControllerProvider.notifier)

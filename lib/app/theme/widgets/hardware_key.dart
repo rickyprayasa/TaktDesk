@@ -53,6 +53,10 @@ class HardwareKey extends StatefulWidget {
   /// A small lamp above the label, lit when [selected]; for selector rows.
   final bool lamp;
 
+  /// False for radio-style keys: when [selected] only the lamp lights; the cap stays plain metal, sits lower and
+  /// a touch darker, like the band buttons on an old radio.
+  final bool litFace;
+
   /// The lit colour, and the tint of the cap when latched.
   final Color accent;
   final EdgeInsetsGeometry padding;
@@ -68,6 +72,7 @@ class HardwareKey extends StatefulWidget {
     this.style,
     this.haptic = true,
     this.lamp = false,
+    this.litFace = true,
     this.accent = TaktColors.filamentAmber,
     this.padding = const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
     this.height,
@@ -101,12 +106,20 @@ class _HardwareKeyState extends State<HardwareKey> {
   Widget build(BuildContext context) {
     final enabled = widget.onPressed != null;
     final cap = widget.style ?? HardwareCapStyle.neutral(widget.isDark);
-    final sink = _down ? _travel - 0.4 : (widget.selected ? _latched : 0.0);
+    // A radio key latches deeper: it is held down, not lit up.
+    final latched = widget.litFace ? _latched : _travel - 0.6;
+    final sink = _down ? _travel - 0.4 : (widget.selected ? latched : 0.0);
     final lit = widget.selected;
+    final glow = lit && widget.litFace;
+    final held = lit && !widget.litFace;
     final radius = BorderRadius.circular(5);
 
-    final top = lit ? Color.lerp(cap.top, widget.accent, widget.isDark ? 0.16 : 0.22)! : cap.top;
-    final bottom = lit ? Color.lerp(cap.bottom, widget.accent, widget.isDark ? 0.10 : 0.16)! : cap.bottom;
+    final top = glow
+        ? Color.lerp(cap.top, widget.accent, widget.isDark ? 0.16 : 0.22)!
+        : (held ? Color.lerp(cap.top, Colors.black, widget.isDark ? 0.12 : 0.06)! : cap.top);
+    final bottom = glow
+        ? Color.lerp(cap.bottom, widget.accent, widget.isDark ? 0.10 : 0.16)!
+        : (held ? Color.lerp(cap.bottom, Colors.black, widget.isDark ? 0.08 : 0.04)! : cap.bottom);
 
     Widget face = AnimatedContainer(
       duration: const Duration(milliseconds: 70),
@@ -120,8 +133,8 @@ class _HardwareKeyState extends State<HardwareKey> {
           colors: [top, bottom],
         ),
         border: Border.all(
-          color: lit ? widget.accent.withValues(alpha: 0.85) : cap.edge,
-          width: lit ? 1.1 : 0.8,
+          color: glow ? widget.accent.withValues(alpha: 0.85) : cap.edge,
+          width: glow ? 1.1 : 0.8,
         ),
         boxShadow: [
           // The light catching the top edge of the cap.
@@ -131,7 +144,7 @@ class _HardwareKeyState extends State<HardwareKey> {
             blurRadius: 0,
             spreadRadius: -0.2,
           ),
-          if (lit) BoxShadow(color: widget.accent.withValues(alpha: widget.isDark ? 0.22 : 0.18), blurRadius: 8),
+          if (glow) BoxShadow(color: widget.accent.withValues(alpha: widget.isDark ? 0.22 : 0.18), blurRadius: 8),
         ],
       ),
       padding: widget.padding,

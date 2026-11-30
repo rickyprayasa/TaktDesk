@@ -28,6 +28,21 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-11-30 (l) — Thumbwheel rolls into its detents + printed scale; DIAL/TASKS/VINYL as radio buttons  (status: committed; tests 590 green; no APK)
+- Owner: the wheel "doesn't look good when moving". Cause: on release / tap / outside change the drum jumped a whole
+  detent (22 px = ~5 ridges) in one frame, which read as a flicker. `ThumbWheel` now draws from an unbounded
+  `_rest` controller: it rolls into the detent (240 ms easeOutCubic) after a drag, a tap or a value change; a new drag
+  picks the drum up where it is, even mid-roll.
+- New `printedScale` (settings master wheel only): ticks every step, numbers every 25 (0..100) printed on the drum,
+  projected like the ridges (squeezed with cos, fading towards the ends), knurl contrast x0.55 under it, and a fixed
+  amber index wedge on the slot's top lip. Value still also shown as "80%" beside the label. Vinyl wheel unchanged
+  (too narrow; its VOL readout sits above it). Preview `build_outputs/preview_wheel_scale_motion.png`
+  (rest, drag, release, roll; dark + light).
+- `HardwareKey.litFace` (default true). false = radio key: when selected only the lamp lights; the cap stays plain,
+  sits deeper (travel - 0.6) and a touch darker; no amber border/glow. `InstrumentSelectorKeys` uses it and keeps
+  the label in the chassis text colour (0.95 selected / 0.7 not). Preview `build_outputs/preview_radio_tabs.png`.
+  Cassette keys and Settings selector keys keep the lit face (owner asked only for the tab menu).
+
 ## 2026-11-30 (k) — Flat demo video of the 3D hardware, re-captured with the vinyl VOL readout  (status: committed)
 - `content feat_hardware` re-captured (1389 frames, 46.3 s) with a new chapter 02 "Record level": on the VINYL
   key, the record-level wheel is pushed down to 75% then up to 85% while the always-on VOL readout follows (chapters

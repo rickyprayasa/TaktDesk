@@ -9,9 +9,9 @@ import '../takt_colors.dart';
 
 /// A horizontal thumbwheel for a 0..1 value: a knurled metal drum set in a slot in the panel, like the speed wheel
 /// on the side of a turntable.
-/// No numbers on it: the owner reads the value where the instrument shows it (the label beside it, the deck's
-/// status line). Drag it sideways (or tap either side for one step); it moves in [step] detents with a haptic click
-/// on each, so it can be set by feel.
+/// Plain knurling by default; [printedScale] adds a rolling 0-100 scale and a fixed index (the settings wheel).
+/// Drag it sideways (or tap either side for one step); it moves in [step] detents with a haptic click on each, so it
+/// can be set by feel, and rolls into its detent when let go.
 ///
 /// [Axis.vertical] stands it on its side, as on the vinyl deck: push up for more, tap the upper half for one step up;
 /// [height] is then its width.
@@ -32,6 +32,10 @@ class ThumbWheel extends StatefulWidget {
   final List<Color>? surface;
   final Color? borderColor;
 
+  /// Prints a 0-100 scale on the drum (ticks every step, numbers every 25) that rolls past a fixed amber index, like
+  /// a tuning drum. For the wide settings wheel; the narrow upright vinyl wheel shows its reading above it instead.
+  final bool printedScale;
+
   const ThumbWheel({
     super.key,
     required this.value,
@@ -44,15 +48,37 @@ class ThumbWheel extends StatefulWidget {
     this.axis = Axis.horizontal,
     this.surface,
     this.borderColor,
+    this.printedScale = false,
   });
 
   @override
   State<ThumbWheel> createState() => _ThumbWheelState();
 }
 
-class _ThumbWheelState extends State<ThumbWheel> {
+class _ThumbWheelState extends State<ThumbWheel> with SingleTickerProviderStateMixin {
   /// The scale position while dragging, in steps, unsnapped so the wheel follows the thumb.
   double? _dragSteps;
+
+  /// Where the drum is drawn when no finger holds it. It rolls (rather than jumps) into its detent after a drag, a tap
+  /// or a change from outside: a whole detent at once read as a flicker of the knurling.
+  late final AnimationController _rest =
+      AnimationController.unbounded(vsync: this, value: widget.value / widget.step);
+
+  void _rollTo(double steps) =>
+      _rest.animateTo(steps, duration: const Duration(milliseconds: 240), curve: Curves.easeOutCubic);
+
+  @override
+  void didUpdateWidget(ThumbWheel old) {
+    super.didUpdateWidget(old);
+    final target = _currentSteps.toDouble();
+    if (_dragSteps == null && (target - _rest.value).abs() > 1e-6) _rollTo(target);
+  }
+
+  @override
+  void dispose() {
+    _rest.dispose();
+    super.dispose();
+  }
 
   int get _steps => (1 / widget.step).round();
   int _snap(double steps) => steps.round().clamp(0, _steps);
@@ -77,7 +103,6 @@ class _ThumbWheelState extends State<ThumbWheel> {
   @override
   Widget build(BuildContext context) {
     final percent = (widget.value * 100).round();
-    final position = _dragSteps ?? widget.value / widget.step;
     // Drawn and handled horizontally; upright it is the same wheel turned a quarter clockwise, so the scale's start
     // sits at the top and pushing up brings higher numbers under the pointer.
     Widget wheel = LayoutBuilder(
@@ -85,7 +110,11 @@ class _ThumbWheelState extends State<ThumbWheel> {
         behavior: HitTestBehavior.opaque,
         // The wheel moves from the first touch, not after the drag slop, so it stays under the thumb.
         dragStartBehavior: DragStartBehavior.down,
-        onHorizontalDragStart: (_) => setState(() => _dragSteps = widget.value / widget.step),
+        onHorizontalDragStart: (_) {
+          _rest.stop();
+          // Picked up wherever the drum is, even mid-roll, so it never jumps under the thumb.
+          setState(() => _dragSteps = _rest.value);
+        },
         onHorizontalDragUpdate: (d) {
           // Dragging left pulls higher numbers under the pointer, as on a real wheel.
           final next = ((_dragSteps ?? 0) - d.delta.dx / widget.pixelsPerStep).clamp(0.0, _steps.toDouble());
@@ -93,11 +122,19 @@ class _ThumbWheelState extends State<ThumbWheel> {
           _emit(_snap(next));
         },
         onHorizontalDragEnd: (_) {
-          final steps = _snap(_dragSteps ?? widget.value / widget.step);
+          final at = _dragSteps ?? _rest.value;
+          final steps = _snap(at);
+          _rest.value = at;
           setState(() => _dragSteps = null);
+          _rollTo(steps.toDouble());
           _emit(steps, end: true);
         },
-        onHorizontalDragCancel: () => setState(() => _dragSteps = null),
+        onHorizontalDragCancel: () {
+          final at = _dragSteps ?? _rest.value;
+          _rest.value = at;
+          setState(() => _dragSteps = null);
+          _rollTo(_currentSteps.toDouble());
+        },
         onTapUp: (d) {
           final startHalf = d.localPosition.dx < constraints.maxWidth / 2;
           // Horizontal: the right half is "more". Upright: the start half is the top of the screen, also "more".
@@ -107,14 +144,18 @@ class _ThumbWheelState extends State<ThumbWheel> {
         child: SizedBox(
           height: widget.height,
           width: double.infinity,
-          child: CustomPaint(
-            painter: _ThumbWheelPainter(
-              position: position,
-              steps: _steps,
-              pixelsPerStep: widget.pixelsPerStep,
-              isDark: widget.isDark,
-              surface: widget.surface,
-              borderColor: widget.borderColor,
+          child: AnimatedBuilder(
+            animation: _rest,
+            builder: (context, _) => CustomPaint(
+              painter: _ThumbWheelPainter(
+                position: _dragSteps ?? _rest.value,
+                steps: _steps,
+                pixelsPerStep: widget.pixelsPerStep,
+                isDark: widget.isDark,
+                surface: widget.surface,
+                borderColor: widget.borderColor,
+                printedScale: widget.printedScale,
+              ),
             ),
           ),
         ),
@@ -142,6 +183,7 @@ class _ThumbWheelPainter extends CustomPainter {
   final bool isDark;
   final List<Color>? surface;
   final Color? borderColor;
+  final bool printedScale;
 
   _ThumbWheelPainter({
     required this.position,
@@ -150,7 +192,21 @@ class _ThumbWheelPainter extends CustomPainter {
     required this.isDark,
     this.surface,
     this.borderColor,
+    this.printedScale = false,
   });
+
+  static final Map<String, TextPainter> _numbers = {};
+
+  TextPainter _number(int value, Color color) {
+    final key = '$value-${color.toARGB32()}';
+    return _numbers[key] ??= TextPainter(
+      text: TextSpan(
+        text: '$value',
+        style: TextStyle(fontFamily: 'monospace', fontSize: 8.5, fontWeight: FontWeight.w700, color: color),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -213,6 +269,7 @@ class _ThumbWheelPainter extends CustomPainter {
     final angle = position * pixelsPerStep / radius;
     final ridgeStep = 4.5 / radius; // a ridge every 4.5 px at the centre, whatever the wheel's size
     final shadow = Paint();
+    final knurl = printedScale ? 0.55 : 1.0; // softer ridges under a printed scale, so it reads
     final lit = Paint();
     final top = drum.top + 1;
     final bottom = drum.bottom - 1;
@@ -226,12 +283,42 @@ class _ThumbWheelPainter extends CustomPainter {
       final w = 0.5 + 1.3 * facing;
       shadow
         ..strokeWidth = w
-        ..color = Colors.black.withValues(alpha: 0.22 + 0.3 * facing);
+        ..color = Colors.black.withValues(alpha: (0.22 + 0.3 * facing) * knurl);
       lit
         ..strokeWidth = 0.4 + 0.6 * facing
-        ..color = Colors.white.withValues(alpha: (isDark ? 0.18 : 0.4) * facing);
+        ..color = Colors.white.withValues(alpha: (isDark ? 0.18 : 0.4) * facing * knurl);
       canvas.drawLine(Offset(x + w * 0.6, top), Offset(x + w * 0.6, bottom), shadow);
       canvas.drawLine(Offset(x - 0.3, top), Offset(x - 0.3, bottom), lit);
+    }
+
+    // The printed scale rides on the drum like the ridges: ticks every step, numbers every 25, squeezed and fading
+    // as they turn away towards the ends.
+    if (printedScale) {
+      final ink = isDark ? const Color(0xFFE8E5DE) : const Color(0xFF1B1E23);
+      for (var i = 0; i <= steps; i++) {
+        final theta = i * pixelsPerStep / radius - angle;
+        if (theta.abs() >= math.pi / 2 * 0.95) continue;
+        final x = cx + radius * math.sin(theta);
+        final facing = math.cos(theta);
+        final major = i % 5 == 0;
+        canvas.drawLine(
+          Offset(x, drum.top + 1.5),
+          Offset(x, drum.top + (major ? 7.0 : 4.2)),
+          Paint()
+            ..strokeWidth = (major ? 1.3 : 0.9) * (0.4 + 0.6 * facing)
+            ..color = ink.withValues(alpha: (major ? 0.9 : 0.55) * math.pow(facing, 0.8).toDouble()),
+        );
+        if (!major) continue;
+        final tp = _number((i * 100 / steps).round(), ink);
+        canvas.saveLayer(
+          Rect.fromCenter(center: Offset(x, drum.top + 15), width: tp.width + 4, height: tp.height + 4),
+          Paint()..color = Colors.black.withValues(alpha: math.pow(facing, 1.2).toDouble() * 0.9),
+        );
+        canvas.translate(x, drum.top + 15);
+        canvas.scale(facing, 1);
+        tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+        canvas.restore();
+      }
     }
 
     // Light from the front left: a hot streak just left of centre, falling off where the drum turns away.
@@ -284,6 +371,23 @@ class _ThumbWheelPainter extends CustomPainter {
         ..strokeWidth = 0.8
         ..color = borderColor ?? (isDark ? TaktColors.slateBorder : TaktColors.paperBorder),
     );
+
+    // The fixed index the scale rolls past: an amber wedge on the slot's top lip.
+    if (printedScale) {
+      final px = size.width / 2;
+      final wedge = Path()
+        ..moveTo(px - 4.5, 0)
+        ..lineTo(px + 4.5, 0)
+        ..lineTo(px, 6)
+        ..close();
+      canvas.drawPath(
+        wedge.shift(const Offset(0, 0.8)),
+        Paint()
+          ..color = Colors.black.withValues(alpha: 0.4)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.8),
+      );
+      canvas.drawPath(wedge, Paint()..color = TaktColors.filamentAmber);
+    }
   }
 
   @override
@@ -293,5 +397,6 @@ class _ThumbWheelPainter extends CustomPainter {
       old.pixelsPerStep != pixelsPerStep ||
       old.steps != steps ||
       !listEquals(old.surface, surface) ||
-      old.borderColor != borderColor;
+      old.borderColor != borderColor ||
+      old.printedScale != printedScale;
 }
