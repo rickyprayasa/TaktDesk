@@ -627,18 +627,30 @@ void main() {
     s.rec.chapter = '01|Real keys|Press one and it stays down';
     await s.hold(0.8);
     await press(k('instrument_key_tasks'), 1.1);
-    await press(k('instrument_key_vinyl'), 1.1);
+    await press(k('instrument_key_vinyl'), 0.9);
+
+    s.rec.chapter = '02|Record level|The reading sits above your thumb';
+    final level = k('vinyl_record_level_wheel');
+    final lc = s.tester.getCenter(level);
+    s.camOn(level, 1.5);
+    await s.hold(0.35);
+    await s.drag(lc, lc + const Offset(0, 70), 1.0);
+    await s.hold(0.5);
+    expect(s.read(deskPreferencesControllerProvider).recordLevel, closeTo(0.75, 1e-9), reason: 'rolled to 75%');
+    await s.drag(lc, lc - const Offset(0, 28), 0.7);
+    await s.hold(1.0);
+    expect(s.read(deskPreferencesControllerProvider).recordLevel, closeTo(0.85, 1e-9), reason: 'back up to 85%');
     await press(k('instrument_key_dial'), 0.9);
     expect(s.read(chronoDialProvider).profile.type, PomodoroProfileType.classic);
 
-    s.rec.chapter = '02|Cassette keys|Pick your rhythm';
+    s.rec.chapter = '03|Cassette keys|Pick your rhythm';
     await press(find.text('50/10 DEEP'), 0.8);
     expect(s.read(chronoDialProvider).profile.type, PomodoroProfileType.monastic, reason: '50/10');
     await press(find.text('15/3 QUICK'), 0.8);
     await press(find.text('25/5 DAILY'), 0.9);
     expect(s.read(chronoDialProvider).profile.type, PomodoroProfileType.classic, reason: 'back to 25/5');
 
-    s.rec.chapter = '03|Service hatch|Every control is hardware';
+    s.rec.chapter = '04|Service hatch|Every control is hardware';
     await press(find.byType(SettingsRivetButton), 0.9, 1.5);
     s.cam(null);
     final wheel = k('master_volume_slider');
@@ -646,7 +658,7 @@ void main() {
     await s.drag(const Offset(192, 660), Offset(192, 660 - dy), 1.0);
     await s.hold(0.5);
 
-    s.rec.chapter = '04|Toggle switches|They throw, and click into place';
+    s.rec.chapter = '05|Toggle switches|They throw, and click into place';
     final haptics = k('tactile_haptics_switch');
     final hr = s.tester.getRect(haptics);
     s.camOn(haptics, 1.55);
@@ -658,7 +670,7 @@ void main() {
     await s.hold(0.9);
     expect(s.read(deskPreferencesControllerProvider).hapticsEnabled, isTrue, reason: 'haptics back on');
 
-    s.rec.chapter = '05|Volume thumbwheel|Roll it, five percent a click';
+    s.rec.chapter = '06|Volume thumbwheel|Roll it, five percent a click';
     final before = s.read(deskPreferencesControllerProvider).soundVolume;
     final wc = s.tester.getCenter(wheel);
     s.camOn(wheel, 1.5);
@@ -669,12 +681,12 @@ void main() {
     await s.drag(wc, wc - const Offset(66, 0), 0.9);
     await s.hold(0.6);
 
-    s.rec.chapter = '06|Minute tick|Every minute, every 5, or off';
+    s.rec.chapter = '07|Minute tick|Every minute, every 5, or off';
     await press(k('minute_tick_5'), 0.8);
     expect(s.read(deskPreferencesControllerProvider).minuteTickInterval, 5);
     await press(k('minute_tick_1'), 0.8);
 
-    s.rec.chapter = '07|Alarm chimes|A pilot lamp marks your bell';
+    s.rec.chapter = '08|Alarm chimes|A pilot lamp marks your bell';
     s.cam(null);
     final chime = k('alarm_chime_tile_deskBell');
     final cy = s.tester.getCenter(chime).dy - 300;
@@ -687,7 +699,7 @@ void main() {
     await s.act(() => Navigator.of(s.tester.element(wheel)).pop());
     await s.hold(0.9);
 
-    s.rec.chapter = '08|Cut from every edition|Bauhaus Heritage, in daylight';
+    s.rec.chapter = '09|Cut from every edition|Bauhaus Heritage, in daylight';
     await press(find.text('DARK'), 0.2, 1.5);
     await s.act(() => s.tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120))));
     await s.act(() => s.read(deskPreferencesControllerProvider.notifier).setHardwareEdition(HardwareEditionType.bauhausHeritage));
@@ -698,7 +710,7 @@ void main() {
     await press(k('instrument_key_vinyl'), 1.2, 1.4);
     await press(k('instrument_key_dial'), 0.6, 1.4);
 
-    s.rec.chapter = '09|Mid-Century Walnut|Same keys, a new finish';
+    s.rec.chapter = '10|Mid-Century Walnut|Same keys, a new finish';
     await press(find.text('LIGHT'), 0.2, 1.5);
     await s.act(() => s.tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120))));
     await s.act(() => s.read(deskPreferencesControllerProvider.notifier).setHardwareEdition(HardwareEditionType.midCenturyWalnut));
@@ -706,7 +718,7 @@ void main() {
     await s.hold(1.6);
     expect(s.read(chassisThemeProvider).edition.type, HardwareEditionType.midCenturyWalnut);
 
-    s.rec.chapter = '10|Lock in|The key stays down until you are done';
+    s.rec.chapter = '11|Lock in|The key stays down until you are done';
     await _startAndHold(s, 0.9);
     final lock = find.byType(MonasticSwitchWidget);
     await press(lock, 2.8, 1.6);

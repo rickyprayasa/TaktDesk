@@ -41,17 +41,21 @@ CLIPS = {
     'feat_hardware': dict(
         chapters={
             '01': ('HARDWARE KEYS', 'Press a key. It stays down.'),
-            '02': ('HARDWARE KEYS', 'Cassette keys pick a rhythm.'),
-            '03': ('SERVICE HATCH', 'Every control is hardware.'),
-            '04': ('SERVICE HATCH', 'Switches that throw.'),
-            '05': ('SERVICE HATCH', 'Roll the volume wheel.'),
-            '06': ('SERVICE HATCH', 'Tick every minute, or every 5.'),
-            '07': ('ALARM CHIMES', 'A pilot lamp marks your bell.'),
-            '08': ('HARDWARE EDITIONS', 'Cut from every edition.'),
-            '09': ('HARDWARE EDITIONS', 'Same keys. A new finish.'),
-            '10': ('MONASTIC LOCKDOWN', 'Lock in. The key stays down.'),
+            '02': ('VINYL', 'The level sits above your thumb.'),
+            '03': ('HARDWARE KEYS', 'Cassette keys pick a rhythm.'),
+            '04': ('SERVICE HATCH', 'Every control is hardware.'),
+            '05': ('SERVICE HATCH', 'Switches that throw.'),
+            '06': ('SERVICE HATCH', 'Roll the volume wheel.'),
+            '07': ('SERVICE HATCH', 'Tick every minute, or every 5.'),
+            '08': ('ALARM CHIMES', 'A pilot lamp marks your bell.'),
+            '09': ('HARDWARE EDITIONS', 'Cut from every edition.'),
+            '10': ('HARDWARE EDITIONS', 'Same keys. A new finish.'),
+            '11': ('MONASTIC LOCKDOWN', 'Lock in. The key stays down.'),
         },
-        shots=[(0.6, 4.9, 1.22), (5.0, 8.9, 1.36), (12.0, 20.7, 1.45), (21.9, 26.3, 1.45), (37.6, None, 1.3)],
+        # capture 2026-11-30 19:00 (1389 frames): keys 0.8-2.4, vinyl wheel 3.7-7.2, cassette 8.8-11.3,
+        # switches/wheel/minute tick 15.6-24.2, chimes 25.7-27.9, Bauhaus 30.8, Walnut 37.3, lockdown 41.8.
+        shots=[(0.6, 3.4, 1.22), (3.7, 7.2, 1.45), (8.6, 12.4, 1.36), (15.5, 24.2, 1.45), (25.3, 29.8, 1.45),
+               (41.2, None, 1.3)],
     ),
 }
 
@@ -174,23 +178,22 @@ def phone_top(scale):
 
 
 def zoom_track(shots, n_frames):
-    """Capture frame -> phone scale (eased moves between shots, still within a shot)."""
-    keys = []  # (t, scale) targets
-    for a, b, s in shots:
-        keys.append((a - LEAD, 1.0, a - LEAD + MOVE, s))
-        if b is not None:
-            keys.append((b, s, b + MOVE, 1.0))
-    out = []
+    """Capture frame -> phone scale. Each shot holds its scale from LEAD before its start to its end; every change
+    of target eases over MOVE from wherever the camera is, so back-to-back shots glide straight into each other."""
+    def target(t):
+        for a, b, sc in shots:
+            if a - LEAD <= t and (b is None or t < b):
+                return sc
+        return 1.0
+    out, cur, anim, last = [], 1.0, None, 1.0
     for f in range(n_frames):
-        t = f / FPS
-        s = 1.0
-        for t0, s0, t1, s1 in keys:
-            if t >= t1:
-                s = s1
-            elif t >= t0:
-                s = s0 + (s1 - s0) * smooth((t - t0) / (t1 - t0))
-                break
-        out.append(s)
+        tgt = target(f / FPS)
+        if tgt != last:
+            anim, last = (f, cur, tgt), tgt
+        if anim:
+            f0, s0, s1 = anim
+            cur = s0 + (s1 - s0) * smooth((f - f0) / (MOVE * FPS))
+        out.append(cur)
     return out
 
 
@@ -399,10 +402,11 @@ def main():
             if t_in < 0.22:
                 # the previous line fades out; a new section crossfades its kicker
                 same = prev[0] == kick
-                head.draw(canvas, 'ZYKL · ' + prev[0], 1.0 if same else 1 - smooth(t_in / 0.22), prev[1], None,
+                # a new kicker replaces the old one in turn (out, then in), never on top of it
+                head.draw(canvas, 'ZYKL · ' + prev[0], 1.0 if same else 1 - smooth(t_in / 0.11), prev[1], None,
                           out_a=t_in / 0.22)
                 if not same:
-                    head.draw(canvas, 'ZYKL · ' + kick, smooth(t_in / 0.22), None, None)
+                    head.draw(canvas, 'ZYKL · ' + kick, smooth((t_in - 0.11) / 0.11), None, None)
                 return canvas.convert('RGB')
             words_t = t_in - 0.18
             kick_a = 1.0

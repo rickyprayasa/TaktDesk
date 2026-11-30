@@ -28,6 +28,18 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-11-30 (k) — Flat demo video of the 3D hardware, re-captured with the vinyl VOL readout  (status: committed)
+- `content feat_hardware` re-captured (1389 frames, 46.3 s) with a new chapter 02 "Record level": on the VINYL
+  key, the record-level wheel is pushed down to 75% then up to 85% while the always-on VOL readout follows (chapters
+  renumbered 01-11).
+- `compose_flat.py`: zoom_track now eases every change of target from wherever the camera is (back-to-back shots
+  glide into each other); a new kicker replaces the old one in turn (out 0.11 s, then in), never overlapping.
+- Output `zykl.app/promo/Video Demo Flat ZYKL/ZYKL_Demo_Hardware_4x5.mp4` (git-ignored there): 1080x1350, 30 fps,
+  51.3 s, 4.7 MB, the app's own sounds (the reference flat videos are silent; `--silent` makes that variant).
+  The old-style `Konten baru/feature_videos/ZYKL_Feature_Hardware_4x5.mp4` was deleted.
+- Re-render: `bash film_capture/run_content.sh feat_hardware` (~3 min) then
+  `python3 promo/Konten/demo/compose_flat.py feat_hardware` (~8 min, memory-capped via systemd-run).
+
 ## 2026-11-30 (j) — Vinyl deck: record level always shown top right (user request); flat demo compositor (render paused)  (status: committed; tests 590 green)
 - WhatsApp user (Studio PRO buyer): the "VOL n%" that replaced the status line while turning the wheel sat under the
   thumb. Now the top-right "33 RPM" label is "● VOL nnn%" (key `vinyl_volume_readout`), always shown, right above
