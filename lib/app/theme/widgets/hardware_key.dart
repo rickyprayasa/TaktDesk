@@ -25,16 +25,26 @@ class HardwareCapStyle {
           top: Color(0xFFF7F5EF), bottom: Color(0xFFE2DED4), skirt: Color(0xFFA8A398), edge: Color(0xFFC9C4B8));
 
   /// Keys on the desk, cut from the edition's own plate so they belong to every finish.
-  factory HardwareCapStyle.fromChassis(ChassisThemeState theme) {
-    final plate = theme.plateGradient;
-    final dark = theme.hasDarkChassis;
-    return HardwareCapStyle(
-      top: Color.lerp(plate.first, Colors.white, dark ? 0.07 : 0.3)!,
-      bottom: plate.last,
-      skirt: Color.lerp(theme.canvasColor, Colors.black, dark ? 0.55 : 0.35)!,
-      edge: theme.borderColor,
-    );
-  }
+  factory HardwareCapStyle.fromChassis(ChassisThemeState theme) => HardwareCapStyle.fromPlate(
+        plate: theme.plateGradient,
+        canvas: theme.canvasColor,
+        border: theme.borderColor,
+        dark: theme.hasDarkChassis,
+      );
+
+  /// Keys cut from any edition's plate (e.g. on that edition's card in the gallery).
+  factory HardwareCapStyle.fromPlate({
+    required List<Color> plate,
+    required Color canvas,
+    required Color border,
+    required bool dark,
+  }) =>
+      HardwareCapStyle(
+        top: Color.lerp(plate.first, Colors.white, dark ? 0.07 : 0.3)!,
+        bottom: plate.last,
+        skirt: Color.lerp(canvas, Colors.black, dark ? 0.55 : 0.35)!,
+        edge: border,
+      );
 }
 
 /// A raised push key, like the keys on a tape deck: a cap standing on its skirt that sinks when pressed.

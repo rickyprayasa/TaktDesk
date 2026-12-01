@@ -74,9 +74,10 @@ class MainActivity : FlutterActivity() {
             "paperTear" to "foley_paper_tear.wav",
             "inkStamp" to "foley_ink_stamp.wav",
             "switchClick" to "foley_switch_click.wav",
-            // Played by the hardware widgets themselves (see lib/core/audio/hardware_sound.dart); keyPress and
-            // toggleThrow have several takes below.
+            // Played by the hardware widgets themselves (see lib/core/audio/hardware_sound.dart); keyPress has
+            // several takes below. Every toggle sounds the same on purpose (one switch, one sound).
             "buttonPress" to "foley_button_press.wav",
+            "toggleThrow" to "foley_toggle_throw.wav",
             "bellChime" to "alarm_braun_bell.wav",
             "drawerSlide" to "foley_drawer_slide.wav",
             "drawerLatch" to "foley_drawer_latch.wav",
@@ -90,9 +91,8 @@ class MainActivity : FlutterActivity() {
             "wheelDetent" to listOf(
                 "foley_wheel_detent_a.wav", "foley_wheel_detent_b.wav", "foley_wheel_detent_c.wav",
             ),
-            // Hardware keys: a latching push button; toggles: a switch flipped on and off (Pixabay, see CREDITS.md).
+            // Hardware keys: a latching push button (Pixabay, see CREDITS.md).
             "keyPress" to listOf("foley_key_press_a.wav", "foley_key_press_b.wav", "foley_key_press_c.wav"),
-            "toggleThrow" to listOf("foley_toggle_throw_a.wav", "foley_toggle_throw_b.wav"),
         ).mapValues { (_, files) -> files.map { AUDIO_DIR + it } }
 
         val ALARM_ASSETS: Map<String, String> = mapOf(

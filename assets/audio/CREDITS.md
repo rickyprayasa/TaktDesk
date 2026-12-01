@@ -23,8 +23,8 @@ sample-accurately from the decoded audio, high-passed at 120 Hz, faded out, peak
 - Round buttons (`foley_button_press.wav`, 90 ms, -6 dBFS): "Button press" by Dragon Studio,
   https://pixabay.com/sound-effects/film-special-effects-button-press-382713/ ; the press at 0.066 s, without the
   release 170 ms later.
-- Toggles (`foley_toggle_throw_[ab].wav`, 60 ms, -5 dBFS): "Simple Switch Flip" by freesound_community,
-  https://pixabay.com/sound-effects/film-special-effects-simple-switch-flip-81196/ ; the two flips at 0.567 s and
-  1.542 s.
+- Toggles (`foley_toggle_throw.wav`, 60 ms, -5 dBFS): "Simple Switch Flip" by freesound_community,
+  https://pixabay.com/sound-effects/film-special-effects-simple-switch-flip-81196/ ; the flip at 0.567 s (the one
+  at 1.542 s clipped in the source). One take for every toggle, so they all sound alike.
 
 CC0 needs no attribution; it is kept here so the source of every sound is known.

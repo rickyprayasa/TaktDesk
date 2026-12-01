@@ -28,6 +28,22 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-01 (e) — One toggle sound; 3D Focus Analytics and Hardware Editions gallery  (status: committed; tests 602 green)
+- Owner: "why don't the toggles all sound the same?" They picked one of two flip takes at random. Now a single take:
+  `foley_toggle_throw.wav` (the 0.567 s flip; the other clipped in the source), FOLEY_ASSETS (not a variant).
+- New `lib/app/theme/widgets/hardware_well.dart`: `HardwareWell` (a recess: darker floor, shadow under the top lip,
+  lit bottom lip) and `LedSegment` (lit = amber gradient + glow, unlit = dark glass). `HardwareCapStyle.fromPlate`
+  (fromChassis delegates to it).
+- Focus Analytics dialog: close and < > are HardwareRoundButtons; DAY/WEEK/MONTH/YEAR are LED-only radio keys in a
+  bed (`focus_period_<name>`); the date range sits in a well (tap = today); summary, goal/streak, metric cards and top
+  slips are wells; goal segments are LedSegments. Bar chart: the chart is a well, each day a milled slot, the value a
+  rounded lit column (horizontal gradient), today's marker a lamp.
+- Hardware Editions gallery: ◀ ▶ are round buttons (same keys), the carousel sits in a well, page dots are lamps
+  (`edition_dot_i`). Each card is a sample plate of the edition's material (chamfer painter, slab edge, domed screws
+  with slots, engraved tier tag, enamel colour buttons); the action is a HardwareKey cut from that plate (EQUIP /
+  EQUIPPED latched with a lamp, no amber border any more / LOCKED // PREVIEW with a lock). Card tap = GestureDetector
+  (no ripple). Preview `build_outputs/preview_3d_analytics_editions.png`.
+
 ## 2026-12-01 (d) — In-app updates from Google Play (notice plate + Settings row)  (status: committed; tests 602 green; Kotlin compiles)
 - Owner: show an in-app UI that detects new versions from Google Play automatically. Uses Play's In-App Updates API
   natively (no Flutter plugin): `android/.../AppUpdateBridge.kt` (dependency `com.google.android.play:app-update:2.1.0`,

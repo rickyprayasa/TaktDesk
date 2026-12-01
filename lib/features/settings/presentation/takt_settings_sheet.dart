@@ -1,7 +1,10 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/hardware_edition.dart';
 import '../../../app/theme/widgets/hardware_key.dart';
+import '../../../app/theme/widgets/hardware_well.dart';
+import '../../../app/theme/widgets/material_chassis_box.dart' show slabEdge, ChassisChamferPainter;
 import '../../../app/theme/widgets/hardware_toggle.dart';
 import '../../../app/theme/widgets/thumb_wheel.dart';
 import '../../../app/theme/takt_colors.dart';

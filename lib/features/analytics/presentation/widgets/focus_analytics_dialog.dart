@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/takt_colors.dart';
 import '../../../../app/theme/theme_controller.dart';
-import '../../../../core/audio/audio_service.dart';
 import '../../../../core/audio/sound_effect.dart';
 import '../../../../core/haptics/haptic_service.dart';
 import '../../../settings/presentation/settings_controller.dart';
@@ -11,6 +10,9 @@ import '../focus_analytics_controller.dart';
 import '../../../settings/presentation/widgets/studio_pro_dialog.dart';
 import 'focus_bar_chart_widget.dart';
 import 'focus_year_heatmap.dart';
+import '../../../../app/theme/widgets/hardware_key.dart';
+import '../../../../app/theme/widgets/hardware_well.dart';
+import '../../../../core/audio/hardware_sound.dart';
 
 /// Modal dialog presenting Dieter Rams modernist focus analytics & reports.
 class FocusAnalyticsDialog extends ConsumerWidget {
@@ -82,124 +84,112 @@ class FocusAnalyticsDialog extends ConsumerWidget {
                       color: primaryTextColor,
                     ),
                   ),
-                  IconButton(
+                  HardwareRoundButton(
                     key: const ValueKey('focus_analytics_close_btn'),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    icon: Icon(
-                      Icons.close,
-                      size: 18,
-                      color: secondaryTextColor,
-                    ),
-                    onPressed: () {
-                      HapticService.selectionClick();
-                      Navigator.of(context).pop();
-                    },
+                    icon: Icons.close,
+                    size: 28,
+                    isDark: isDark,
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
 
-              // Period Segmented Switch (DAY / WEEK / MONTH)
+              // Period selector: radio keys in a bed, only the chosen one's lamp lit (DAY / WEEK / MONTH / YEAR)
               Container(
+                padding: const EdgeInsets.fromLTRB(4, 4, 4, 3),
                 decoration: BoxDecoration(
-                  color: panelBg,
-                  borderRadius: BorderRadius.circular(6.0),
+                  borderRadius: BorderRadius.circular(8),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: HardwareWell.floor(isDark),
+                  ),
                   border: Border.all(color: borderColor, width: 0.8),
+                  boxShadow: [
+                    BoxShadow(color: Colors.white.withValues(alpha: isDark ? 0.05 : 0.65), offset: const Offset(0, 0.8)),
+                  ],
                 ),
-                padding: const EdgeInsets.all(3),
                 child: Row(
-                  children: FocusAnalyticsPeriod.values.map((p) {
-                    final isSelected = state.period == p;
-                    return Expanded(
-                      child: GestureDetector(
-                        onTap: () {
-                          ref.read(audioServiceProvider).play(SoundEffect.dialClick);
-                          HapticService.selectionClick();
-                          notifier.setPeriod(p);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          decoration: BoxDecoration(
-                            color: isSelected ? (isDark ? TaktColors.slateBorder : Colors.white) : Colors.transparent,
-                            borderRadius: BorderRadius.circular(4.0),
-                            border: isSelected
-                                ? Border.all(
-                                    color: TaktColors.filamentAmber.withValues(alpha: 0.6),
-                                    width: 0.8,
-                                  )
-                                : null,
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            p.label,
-                            style: TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: 10,
-                              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                              letterSpacing: 0.8,
-                              color: isSelected ? TaktColors.amberText(isDark) : secondaryTextColor,
+                  children: [
+                    for (final p in FocusAnalyticsPeriod.values)
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(left: p == FocusAnalyticsPeriod.values.first ? 0 : 4),
+                          child: HardwareKey(
+                            key: ValueKey('focus_period_${p.name}'),
+                            onPressed: () => notifier.setPeriod(p),
+                            selected: state.period == p,
+                            isDark: isDark,
+                            lamp: true,
+                            padding: const EdgeInsets.fromLTRB(2, 4, 2, 5),
+                            child: Text(
+                              p.label,
+                              style: HardwareKey.labelStyle(
+                                color: state.period == p ? primaryTextColor : secondaryTextColor,
+                                fontSize: 9.5,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    );
-                  }).toList(),
+                  ],
                 ),
               ),
               const SizedBox(height: 10),
 
-              // Date Navigation Row (< Date Range >)
+              // Date Navigation Row (< Date Range >): round buttons either side of a readout window
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  IconButton(
+                  HardwareRoundButton(
                     key: const ValueKey('focus_nav_prev'),
-                    icon: Icon(Icons.chevron_left, size: 20, color: primaryTextColor),
-                    onPressed: () {
-                      ref.read(audioServiceProvider).play(SoundEffect.dialClick);
-                      HapticService.selectionClick();
-                      notifier.previousPeriod();
-                    },
+                    icon: Icons.chevron_left,
+                    size: 30,
+                    isDark: isDark,
+                    onPressed: notifier.previousPeriod,
                   ),
-                  GestureDetector(
-                    onTap: () {
-                      ref.read(audioServiceProvider).play(SoundEffect.dialClick);
-                      HapticService.selectionClick();
-                      notifier.resetToToday();
-                    },
-                    child: Text(
-                      state.dateRangeLabel,
-                      style: TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.6,
-                        color: primaryTextColor,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        HardwareSound.play(SoundEffect.keyPress);
+                        HapticService.selectionClick();
+                        notifier.resetToToday();
+                      },
+                      child: HardwareWell(
+                        isDark: isDark,
+                        padding: const EdgeInsets.symmetric(vertical: 7),
+                        child: Center(
+                          child: Text(
+                            state.dateRangeLabel,
+                            style: TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.6,
+                              color: primaryTextColor,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                  IconButton(
+                  const SizedBox(width: 8),
+                  HardwareRoundButton(
                     key: const ValueKey('focus_nav_next'),
-                    icon: Icon(Icons.chevron_right, size: 20, color: primaryTextColor),
-                    onPressed: () {
-                      ref.read(audioServiceProvider).play(SoundEffect.dialClick);
-                      HapticService.selectionClick();
-                      notifier.nextPeriod();
-                    },
+                    icon: Icons.chevron_right,
+                    size: 30,
+                    isDark: isDark,
+                    onPressed: notifier.nextPeriod,
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
 
               // Primary Telemetry Summary Banner
-              Container(
+              HardwareWell(
+                isDark: isDark,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: panelBg,
-                  borderRadius: BorderRadius.circular(6.0),
-                  border: Border.all(color: borderColor, width: 0.8),
-                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -517,14 +507,10 @@ class _TopSlipsPanel extends StatelessWidget {
       color: secondaryTextColor,
     );
     final track = isDark ? const Color(0xFF2A2E34) : const Color(0xFFCFCBC1);
-    return Container(
+    return HardwareWell(
       key: const ValueKey('analytics_top_slips'),
+      isDark: isDark,
       padding: const EdgeInsets.fromLTRB(12, 9, 12, 10),
-      decoration: BoxDecoration(
-        color: panelBg,
-        borderRadius: BorderRadius.circular(6.0),
-        border: Border.all(color: borderColor, width: 0.8),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -620,13 +606,9 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return HardwareWell(
+      isDark: isDark,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: panelBg,
-        borderRadius: BorderRadius.circular(6.0),
-        border: Border.all(color: borderColor, width: 0.8),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -692,14 +674,10 @@ class _GoalStreakPanel extends StatelessWidget {
       letterSpacing: 0.6,
       color: secondaryTextColor,
     );
-    return Container(
+    return HardwareWell(
       key: const ValueKey('analytics_goal_streak_panel'),
+      isDark: isDark,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-      decoration: BoxDecoration(
-        color: panelBg,
-        borderRadius: BorderRadius.circular(6.0),
-        border: Border.all(color: borderColor, width: 0.8),
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -725,15 +703,9 @@ class _GoalStreakPanel extends StatelessWidget {
                   children: List.generate(goal, (i) {
                     final lit = i < todayCycles;
                     return Expanded(
-                      child: Container(
-                        height: 5,
-                        margin: EdgeInsets.only(right: i == goal - 1 ? 0 : 3),
-                        decoration: BoxDecoration(
-                          color: lit
-                              ? TaktColors.filamentAmber
-                              : (isDark ? const Color(0xFF2A2E34) : const Color(0xFFCFCBC1)),
-                          borderRadius: BorderRadius.circular(1.5),
-                        ),
+                      child: Padding(
+                        padding: EdgeInsets.only(right: i == goal - 1 ? 0 : 3),
+                        child: LedSegment(lit: lit, isDark: isDark),
                       ),
                     );
                   }),

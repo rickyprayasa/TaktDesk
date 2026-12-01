@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/takt_colors.dart';
 import '../../domain/focus_analytics_models.dart';
 import '../../../../app/motion.dart';
+import '../../../../app/theme/widgets/hardware_well.dart';
 
 /// Industrial Dieter Rams-styled histogram presenting focus duration distribution.
 class FocusBarChartWidget extends StatelessWidget {
@@ -56,14 +57,12 @@ class FocusBarChartWidget extends StatelessWidget {
     final trackBg = isDark ? const Color(0xFF1B1E22) : const Color(0xFFDEDACF);
     final trackBorder = isDark ? TaktColors.slateBorder : TaktColors.lightChassisBorder;
 
-    return Container(
+    // The chart sits in a recess of the panel; each day is a slot milled into its floor, the time a lit column in it.
+    return HardwareWell(
       height: height,
+      isDark: isDark,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF14171A) : const Color(0xFFE4E0D6),
-        borderRadius: BorderRadius.circular(6.0),
-        border: Border.all(color: trackBorder, width: 0.8),
-      ),
+      borderColor: trackBorder,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: bars.map((bar) {
@@ -101,14 +100,17 @@ class FocusBarChartWidget extends StatelessWidget {
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
-                        color: trackBg,
                         borderRadius: BorderRadius.circular(4.0),
-                        border: Border.all(
-                          color: isAmber && bar.valueMinutes > 0
-                              ? TaktColors.filamentAmber.withValues(alpha: 0.4)
-                              : trackBorder.withValues(alpha: 0.5),
-                          width: 0.8,
+                        // the slot: darker at the top, where its lip shades it
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color.lerp(trackBg, Colors.black, isDark ? 0.45 : 0.12)!, trackBg],
                         ),
+                        border: Border.all(color: trackBorder.withValues(alpha: 0.6), width: 0.8),
+                        boxShadow: [
+                          BoxShadow(color: Colors.white.withValues(alpha: isDark ? 0.04 : 0.55), offset: const Offset(0, 0.6)),
+                        ],
                       ),
                       clipBehavior: Clip.antiAlias,
                       alignment: Alignment.bottomCenter,
@@ -121,14 +123,26 @@ class FocusBarChartWidget extends StatelessWidget {
                             heightFactor: val,
                             widthFactor: 1.0,
                             child: Container(
+                              margin: const EdgeInsets.all(1.2),
                               decoration: BoxDecoration(
-                                color: fillColor,
-                                borderRadius: BorderRadius.circular(3.0),
+                                borderRadius: BorderRadius.circular(2.6),
+                                // a rounded column, lit from the top-left: bright edge, then the colour, darker round
+                                // the back
+                                gradient: bar.valueMinutes > 0
+                                    ? LinearGradient(
+                                        colors: [
+                                          Color.lerp(fillColor, Colors.white, 0.35)!,
+                                          fillColor,
+                                          Color.lerp(fillColor, Colors.black, 0.25)!,
+                                        ],
+                                        stops: const [0, 0.45, 1],
+                                      )
+                                    : null,
                                 boxShadow: isAmber && bar.valueMinutes > 0
                                     ? [
                                         BoxShadow(
-                                          color: TaktColors.filamentAmber.withValues(alpha: 0.35),
-                                          blurRadius: 4.0,
+                                          color: TaktColors.filamentAmber.withValues(alpha: 0.45),
+                                          blurRadius: 6.0,
                                         ),
                                       ]
                                     : null,
@@ -160,14 +174,22 @@ class FocusBarChartWidget extends StatelessWidget {
                     ),
                   ),
 
-                  // Today indicator pip
+                  // Today indicator: a small lamp under the column
                   Container(
-                    width: 3.5,
-                    height: 3.5,
+                    width: 4,
+                    height: 4,
                     margin: const EdgeInsets.only(top: 2),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: bar.isToday ? TaktColors.filamentAmber : Colors.transparent,
+                      gradient: bar.isToday
+                          ? RadialGradient(
+                              center: const Alignment(-0.3, -0.4),
+                              colors: [Color.lerp(TaktColors.filamentAmber, Colors.white, 0.6)!, TaktColors.filamentAmber],
+                            )
+                          : null,
+                      boxShadow: bar.isToday
+                          ? [BoxShadow(color: TaktColors.filamentAmber.withValues(alpha: 0.8), blurRadius: 4)]
+                          : null,
                     ),
                   ),
                 ],
