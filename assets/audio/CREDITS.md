@@ -14,8 +14,17 @@ Pixabay, https://pixabay.com/sound-effects/film-special-effects-fujifilm-x-h2s-s
 4.856 s, cut 55 ms from 2 ms before the onset, high-passed at 150 Hz, faded out, peak-levelled to -6 dBFS, never
 pitch-shifted. A fourth click (3.895 s) has a long handling tail and was left out.
 
-Hardware controls (`foley_key_press.wav`, `foley_button_press.wav`, `foley_toggle_throw.wav`) are, for now, copies of
-`foley_switch_click.wav` / `foley_dial_click.wav` / `foley_switch_click.wav`, waiting for the owner's Pixabay picks;
-replace the files (same names, 16-bit mono 44.1 kHz, ~-6 dBFS peak) and record the sources here.
+Hardware controls, all from Pixabay (Pixabay Content License: free to use in an app, no attribution required), cut
+sample-accurately from the decoded audio, high-passed at 120 Hz, faded out, peak-levelled, never pitch-shifted:
+
+- Keys (`foley_key_press_[abc].wav`, 110 ms, -4 dBFS): "dolphin torch locking push button" by freesound_community,
+  https://pixabay.com/sound-effects/film-special-effects-dolphin-torch-locking-push-button-47219/ ; the press click of
+  three press/release pairs at 1.224 s, 2.632 s and 5.105 s (the pairs at 0.21 s and 2.86/3.65 s clip or ring).
+- Round buttons (`foley_button_press.wav`, 90 ms, -6 dBFS): "Button press" by Dragon Studio,
+  https://pixabay.com/sound-effects/film-special-effects-button-press-382713/ ; the press at 0.066 s, without the
+  release 170 ms later.
+- Toggles (`foley_toggle_throw_[ab].wav`, 60 ms, -5 dBFS): "Simple Switch Flip" by freesound_community,
+  https://pixabay.com/sound-effects/film-special-effects-simple-switch-flip-81196/ ; the two flips at 0.567 s and
+  1.542 s.
 
 CC0 needs no attribution; it is kept here so the source of every sound is known.

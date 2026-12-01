@@ -28,7 +28,16 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
-## 2026-12-01 (b) — Hardware widgets play their own clicks; toggle gets a sound  (status: committed; tests 593 green; final sounds pending)
+## 2026-12-01 (c) — Real recordings for keys, round buttons and toggles  (status: committed; Kotlin compiles; tests green)
+- Owner picked three Pixabay sounds. Cut sample-accurately from the decoded audio (as for the wheel), high-pass 120 Hz,
+  fade out, peak-levelled; means all around -26..-28 dB:
+  - keys `foley_key_press_[abc].wav` (110 ms, -4 dBFS): press clicks of "dolphin torch locking push button";
+  - round buttons `foley_button_press.wav` (90 ms, -6 dBFS): the press of Dragon Studio "Button press";
+  - toggles `foley_toggle_throw_[ab].wav` (60 ms, -5 dBFS): both flips of "Simple Switch Flip".
+- MainActivity: keyPress and toggleThrow moved to FOLEY_VARIANTS (random take), buttonPress single. Placeholders
+  `foley_key_press.wav` / `foley_toggle_throw.wav` deleted. Sources in assets/audio/CREDITS.md. compose.py updated.
+
+## 2026-12-01 (b) — Hardware widgets play their own clicks; toggle gets a sound  (status: committed; tests 593 green; real sounds in (c))
 - Owner: add a sound to the toggle and make the other button sounds more realistic. New
   `lib/core/audio/hardware_sound.dart` (`HardwareSound.player`, registered by `audioServiceProvider`, null in tests;
   FilmScene routes it into the film log). New SoundEffects: `keyPress` (HardwareKey tap), `buttonPress`
