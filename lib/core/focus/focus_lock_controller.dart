@@ -45,12 +45,15 @@ class FocusLockController extends StateNotifier<FocusLockState> {
         _database = database,
         super(const FocusLockState());
 
-  Future<void> engageLock() async {
+  /// [feedback] false when the Monastic key engaged it: the key already clacked down.
+  Future<void> engageLock({bool feedback = true}) async {
     if (state.isLocked || _isProcessing) return;
     _isProcessing = true;
     try {
-      _audioService?.play(SoundEffect.switchClick);
-      HapticService.heavyClick();
+      if (feedback) {
+        _audioService?.play(SoundEffect.switchClick);
+        HapticService.heavyClick();
+      }
       await _service.enableFocusLock();
       _timerUsedDuringLock = isTimerRunning();
       state = state.copyWith(

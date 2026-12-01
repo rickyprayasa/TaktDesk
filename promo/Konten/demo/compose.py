@@ -119,6 +119,8 @@ FOLEY = {
     'switchClick': ('foley_switch_click.wav', 0.9), 'bellChime': ('alarm_braun_bell.wav', 0.8),
     # crown winding: the crown's ratchet; thumbwheel detents: a camera dial click (natively one of three takes)
     'crownWind': ('foley_crown_wind_a.wav', 0.8), 'wheelDetent': ('foley_wheel_detent_a.wav', 0.9),
+    'keyPress': ('foley_key_press.wav', 0.9), 'buttonPress': ('foley_button_press.wav', 0.85),
+    'toggleThrow': ('foley_toggle_throw.wav', 0.9),
 }
 
 # Layout (canvas px)

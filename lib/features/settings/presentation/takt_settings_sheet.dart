@@ -1012,7 +1012,6 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
             key: const ValueKey('open_focus_analytics_btn'),
             isDark: isDark,
             onPressed: () {
-              ref.read(audioServiceProvider).play(SoundEffect.dialClick);
               FocusAnalyticsDialog.show(context);
             },
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),

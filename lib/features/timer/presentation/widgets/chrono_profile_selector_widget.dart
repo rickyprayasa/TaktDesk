@@ -388,7 +388,7 @@ class ChronoProfileSelectorWidget extends ConsumerWidget {
                 final targetProfile = (segment.type == PomodoroProfileType.custom)
                     ? currentState.customProfile
                     : segment.profile;
-                ref.read(chronoDialProvider.notifier).setProfile(targetProfile);
+                ref.read(chronoDialProvider.notifier).setProfile(targetProfile, feedback: false);
               },
         // Long-press CUSTOM opens the Interval Engine sheet (same widgets as
         // Settings). Crown calibration stays on tap-when-active / crown pull.

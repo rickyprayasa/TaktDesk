@@ -55,7 +55,8 @@ class ChronoDialController extends StateNotifier<TimerState> {
           lastTickMinute: 25,
         ));
 
-  void setProfile(PomodoroProfile profile) {
+  /// [feedback] false when a hardware key made the change: the key already gave its own click and haptic.
+  void setProfile(PomodoroProfile profile, {bool feedback = true}) {
     if (state.isRunning) return;
     _discardSession();
     state = state.copyWith(
@@ -68,8 +69,10 @@ class ChronoDialController extends StateNotifier<TimerState> {
       remainingSeconds: profile.focusMinutes * 60.0,
       lastTickMinute: profile.focusMinutes,
     );
-    HapticService.dialTick();
-    _audioService?.playFoley(SoundEffect.dialClick);
+    if (feedback) {
+      HapticService.dialTick();
+      _audioService?.playFoley(SoundEffect.dialClick);
+    }
     _syncMediaTelemetry(
       phase: PomodoroPhase.focus,
       remainingSeconds: profile.focusMinutes * 60,

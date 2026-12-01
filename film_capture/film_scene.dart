@@ -24,6 +24,8 @@ import 'package:takt_desk/core/focus/focus_lock_service.dart';
 import 'package:takt_desk/features/desk/presentation/desk_canvas_screen.dart';
 import 'package:takt_desk/features/timer/presentation/widgets/crown_push_button.dart';
 
+import 'package:takt_desk/core/audio/hardware_sound.dart';
+
 import 'capture_kit.dart';
 
 /// Android DND / app pinning are not available off-device; the lock UI still runs.
@@ -112,6 +114,8 @@ class FilmScene {
     await withClock(Clock(() => clockNow), () async {
       if (seed != null) await tester.runAsync(() => seed(db, clockNow));
       final audio = FilmAudioService()..init();
+      // The hardware widgets play their own clicks through HardwareSound; route them into the film's log too.
+      HardwareSound.player = audio.playFoley;
       final container = ProviderContainer(overrides: [
         appDatabaseProvider.overrideWithValue(db),
         audioServiceProvider.overrideWithValue(audio),

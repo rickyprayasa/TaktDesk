@@ -14,4 +14,8 @@ Pixabay, https://pixabay.com/sound-effects/film-special-effects-fujifilm-x-h2s-s
 4.856 s, cut 55 ms from 2 ms before the onset, high-passed at 150 Hz, faded out, peak-levelled to -6 dBFS, never
 pitch-shifted. A fourth click (3.895 s) has a long handling tail and was left out.
 
+Hardware controls (`foley_key_press.wav`, `foley_button_press.wav`, `foley_toggle_throw.wav`) are, for now, copies of
+`foley_switch_click.wav` / `foley_dial_click.wav` / `foley_switch_click.wav`, waiting for the owner's Pixabay picks;
+replace the files (same names, 16-bit mono 44.1 kHz, ~-6 dBFS peak) and record the sources here.
+
 CC0 needs no attribution; it is kept here so the source of every sound is known.

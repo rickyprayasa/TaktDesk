@@ -267,7 +267,8 @@ class _DeskCanvasScreenState extends ConsumerState<DeskCanvasScreen> {
 
   void _selectInstrument(int index) {
     if (_selectedInstrumentIndex == index) return;
-    ref.read(audioServiceProvider).play(SoundEffect.dialClick);
+    // The radio key clacks down, whether pressed or swiped to.
+    ref.read(audioServiceProvider).play(SoundEffect.keyPress);
     HapticService.selectionClick();
     setState(() {
       _lastSlideDirection = (index > _selectedInstrumentIndex) ? 1.0 : -1.0;

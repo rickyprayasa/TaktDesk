@@ -2,6 +2,8 @@ import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
+import '../../../core/audio/hardware_sound.dart';
+import '../../../core/audio/sound_effect.dart';
 import '../../../core/haptics/haptic_service.dart';
 import '../takt_colors.dart';
 
@@ -73,6 +75,7 @@ class _HardwareToggleState extends State<HardwareToggle> with TickerProviderStat
     if (landed) {
       _clickPending = false;
       HapticService.selectionClick();
+      HardwareSound.play(SoundEffect.toggleThrow);
     }
   }
 

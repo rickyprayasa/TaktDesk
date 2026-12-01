@@ -74,6 +74,10 @@ class MainActivity : FlutterActivity() {
             "paperTear" to "foley_paper_tear.wav",
             "inkStamp" to "foley_ink_stamp.wav",
             "switchClick" to "foley_switch_click.wav",
+            // Played by the hardware widgets themselves (see lib/core/audio/hardware_sound.dart).
+            "keyPress" to "foley_key_press.wav",
+            "buttonPress" to "foley_button_press.wav",
+            "toggleThrow" to "foley_toggle_throw.wav",
             "bellChime" to "alarm_braun_bell.wav",
             "drawerSlide" to "foley_drawer_slide.wav",
             "drawerLatch" to "foley_drawer_latch.wav",

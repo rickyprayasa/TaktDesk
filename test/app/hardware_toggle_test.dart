@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:takt_desk/app/theme/widgets/hardware_toggle.dart';
+import 'package:takt_desk/core/audio/hardware_sound.dart';
+import 'package:takt_desk/core/audio/sound_effect.dart';
 
 void main() {
   Future<List<bool>> pumpToggle(WidgetTester tester, bool value, {bool enabled = true}) async {
@@ -89,5 +91,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(changes, [true]);
     handle.dispose();
+  });
+
+  testWidgets('the switch clicks when the knob lands, once per throw', (tester) async {
+    final played = <SoundEffect>[];
+    HardwareSound.player = played.add;
+    addTearDown(() => HardwareSound.player = null);
+    await pumpToggle(tester, false);
+    await tester.tap(find.byKey(const ValueKey('toggle')));
+    await tester.pump(const Duration(milliseconds: 40));
+    expect(played, isEmpty, reason: 'not yet landed');
+    await tester.pumpAndSettle();
+    expect(played, [SoundEffect.toggleThrow]);
+    await tester.tap(find.byKey(const ValueKey('toggle')));
+    await tester.pumpAndSettle();
+    expect(played, [SoundEffect.toggleThrow, SoundEffect.toggleThrow]);
   });
 }

@@ -1,12 +1,17 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../app_visibility.dart';
+import 'hardware_sound.dart';
 import 'sound_effect.dart';
 
 final audioServiceProvider = Provider<AudioService>((ref) {
   final service = AudioService();
   service.init();
-  ref.onDispose(service.dispose);
+  HardwareSound.player = service.playFoley;
+  ref.onDispose(() {
+    if (HardwareSound.player == service.playFoley) HardwareSound.player = null;
+    service.dispose();
+  });
   return service;
 });
 

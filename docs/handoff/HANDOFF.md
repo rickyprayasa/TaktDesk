@@ -9,7 +9,7 @@
 - Website repo (separate): `/home/tuneeca/RSQUARE/Android/zykl.app` (Next.js on Cloudflare Worker).
 - Native Android code: `android/app/src/main/kotlin/com/zykl/app/` (MainActivity = audio/focus/widget channels,
   TimerForegroundService = background countdown + completion, MediaNotificationService = vinyl notification).
-- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (591 at last full run);
+- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (593 at last full run);
   Kotlin: `cd android && ./gradlew :app:compileDebugKotlin --offline -q`.
 - Run heavy jobs (build/render/test) one at a time with `nice`. Do NOT build APK/AAB unless the user asks —
   the user reviews on the Linux emulator first. Release outputs go to `build_outputs/` (git-ignored).
@@ -27,6 +27,19 @@
 - **Do not build APK/AAB unless the owner asks in that message** (owner reviews code changes on Linux first).
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
+
+## 2026-12-01 (b) — Hardware widgets play their own clicks; toggle gets a sound  (status: committed; tests 593 green; final sounds pending)
+- Owner: add a sound to the toggle and make the other button sounds more realistic. New
+  `lib/core/audio/hardware_sound.dart` (`HardwareSound.player`, registered by `audioServiceProvider`, null in tests;
+  FilmScene routes it into the film log). New SoundEffects: `keyPress` (HardwareKey tap), `buttonPress`
+  (HardwareRoundButton tap), `toggleThrow` (HardwareToggle, when the knob lands). Played with the haptic; a key with
+  `haptic: false` stays silent (its caller gives both).
+- Duplicates removed: `_selectInstrument` now plays keyPress instead of dialClick (keys + swipes); the analytics key's
+  own dialClick dropped; `setProfile(p, feedback: false)` from cassette / settings preset keys;
+  `engageLock(feedback: false)` from the Monastic key tap (resume-after-DND and the preflight dialog keep switchClick).
+- Native FOLEY_ASSETS map keyPress/buttonPress/toggleThrow to `foley_key_press.wav` / `foley_button_press.wav` /
+  `foley_toggle_throw.wav` — currently copies of switch/dial clicks (see CREDITS). Owner is picking Pixabay sounds;
+  swap the files (same names) when they arrive. compose.py FOLEY maps them for videos.
 
 ## 2026-12-01 — Latched keys keep their angle; 3D emergency unlatch bar  (status: committed; tests 591 green)
 - Owner: a pressed key looked like it "faced forward" instead of up. Cause: the cap was translated down inside a

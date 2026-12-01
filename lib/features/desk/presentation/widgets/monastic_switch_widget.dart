@@ -53,7 +53,7 @@ class _MonasticSwitchWidgetState extends ConsumerState<MonasticSwitchWidget> {
     try {
       final service = ref.read(focusLockServiceProvider);
       if (await service.isNotificationPolicyAccessGranted()) {
-        await ref.read(focusLockProvider.notifier).engageLock();
+        await ref.read(focusLockProvider.notifier).engageLock(feedback: false);
         return;
       }
       if (!mounted) return;

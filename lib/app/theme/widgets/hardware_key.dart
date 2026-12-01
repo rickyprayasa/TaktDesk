@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/material.dart';
 
+import '../../../core/audio/hardware_sound.dart';
+import '../../../core/audio/sound_effect.dart';
 import '../../../core/haptics/haptic_service.dart';
 import '../takt_colors.dart';
 import '../theme_controller.dart';
@@ -49,7 +51,7 @@ class HardwareKey extends StatefulWidget {
   /// The cap's material; the neutral settings-panel caps by default.
   final HardwareCapStyle? style;
 
-  /// False when [onPressed] gives its own haptic, so a press is felt once.
+  /// False when [onPressed] gives its own feedback (haptic and click), so a press is felt and heard once.
   final bool haptic;
 
   /// A small lamp above the label, lit when [selected]; for selector rows.
@@ -169,6 +171,7 @@ class _HardwareKeyState extends State<HardwareKey> {
         onTap: widget.onPressed,
         onLongPress: widget.onLongPress,
         haptic: widget.haptic,
+        sound: SoundEffect.keyPress,
         child: Opacity(
           // A latched key stays lit while the row is locked (e.g. the running profile).
           opacity: enabled || widget.selected ? 1 : 0.5,
@@ -254,6 +257,7 @@ class _HardwareRoundButtonState extends State<HardwareRoundButton> {
       child: _PressSensor(
         onPress: _press,
         onTap: widget.onPressed,
+        sound: SoundEffect.buttonPress,
         child: Opacity(
           opacity: enabled ? 1 : 0.4,
           child: SizedBox(
@@ -392,6 +396,9 @@ class _PressSensor extends StatefulWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final bool haptic;
+
+  /// Played with the haptic when tapped (unless [haptic] is false: then the caller gives both).
+  final SoundEffect? sound;
   final Widget child;
 
   const _PressSensor({
@@ -399,6 +406,7 @@ class _PressSensor extends StatefulWidget {
     required this.onTap,
     this.onLongPress,
     this.haptic = true,
+    this.sound,
     required this.child,
   });
 
@@ -433,7 +441,11 @@ class _PressSensorState extends State<_PressSensor> {
         onTap: onTap == null
             ? null
             : () {
-                if (widget.haptic) HapticService.selectionClick();
+                if (widget.haptic) {
+                  HapticService.selectionClick();
+                  final sound = widget.sound;
+                  if (sound != null) HardwareSound.play(sound);
+                }
                 onTap();
               },
         onLongPress: widget.onLongPress == null
