@@ -56,12 +56,26 @@ class AudioService {
     }
   }
 
+  /// When FOLEY CLICKS was switched off. The switch's own click lands a moment later (when its knob reaches the
+  /// detent), after foley is already off; that one click is still played, so the switch sounds the same both ways.
+  DateTime? _foleyOffAt;
+  static const _closingClickGrace = Duration(milliseconds: 500);
+
   void setFoleyEnabled(bool val) {
+    if (_foleyEnabled && !val) _foleyOffAt = DateTime.now();
     _foleyEnabled = val;
   }
 
+  bool _isClosingClick(SoundEffect effect) {
+    final off = _foleyOffAt;
+    if (effect != SoundEffect.toggleThrow || off == null) return false;
+    _foleyOffAt = null; // only that one click
+    return DateTime.now().difference(off) <= _closingClickGrace;
+  }
+
   void playFoley(SoundEffect effect) {
-    if (!_initialized || !_foleyEnabled || !appIsVisible) return;
+    if (!_initialized || !appIsVisible) return;
+    if (!_foleyEnabled && !_isClosingClick(effect)) return;
     if (!isMock) {
       channel.invokeMethod('playFoley', {'effect': effect.name}).catchError((_) {});
     }

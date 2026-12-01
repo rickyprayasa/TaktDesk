@@ -9,7 +9,7 @@
 - Website repo (separate): `/home/tuneeca/RSQUARE/Android/zykl.app` (Next.js on Cloudflare Worker).
 - Native Android code: `android/app/src/main/kotlin/com/zykl/app/` (MainActivity = audio/focus/widget channels,
   TimerForegroundService = background countdown + completion, MediaNotificationService = vinyl notification).
-- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (602 at last full run);
+- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (604 at last full run);
   Kotlin: `cd android && ./gradlew :app:compileDebugKotlin --offline -q`.
 - Run heavy jobs (build/render/test) one at a time with `nice`. Do NOT build APK/AAB unless the user asks —
   the user reviews on the Linux emulator first. Release outputs go to `build_outputs/` (git-ignored).
@@ -27,6 +27,12 @@
 - **Do not build APK/AAB unless the owner asks in that message** (owner reviews code changes on Linux first).
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
+
+## 2026-12-01 (f) — FOLEY CLICKS switch clicks when turned off too  (status: committed; tests 604 green)
+- Owner: the FOLEY CLICKS toggle only clicked when switched on. Its click plays when the knob lands (~150 ms after the
+  tap), by which time foley was already off. `AudioService.setFoleyEnabled(false)` now notes the moment; the next
+  `toggleThrow` within 500 ms still plays (once), so the switch sounds the same both ways; everything after stays
+  silent. Tests in `test/core/audio_service_test.dart` (mock channel).
 
 ## 2026-12-01 (e) — One toggle sound; 3D Focus Analytics and Hardware Editions gallery  (status: committed; tests 602 green)
 - Owner: "why don't the toggles all sound the same?" They picked one of two flip takes at random. Now a single take:
