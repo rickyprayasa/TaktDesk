@@ -33,6 +33,7 @@
   tap), by which time foley was already off. `AudioService.setFoleyEnabled(false)` now notes the moment; the next
   `toggleThrow` within 500 ms still plays (once), so the switch sounds the same both ways; everything after stays
   silent. Tests in `test/core/audio_service_test.dart` (mock channel).
+- dev-pro APK built 2026-12-01 from `78fdbc9` (com.zykl.app.devpro 1.0.11 vc 12).
 
 ## 2026-12-01 (e) — One toggle sound; 3D Focus Analytics and Hardware Editions gallery  (status: committed; tests 602 green)
 - Owner: "why don't the toggles all sound the same?" They picked one of two flip takes at random. Now a single take:
