@@ -96,5 +96,7 @@ flutter {
 
 dependencies {
     implementation("androidx.media:media:1.7.0")
+    // Google Play in-app updates (AppUpdateBridge.kt)
+    implementation("com.google.android.play:app-update:2.1.0")
 }
 

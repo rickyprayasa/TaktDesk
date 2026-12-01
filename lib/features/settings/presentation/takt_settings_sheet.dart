@@ -14,6 +14,7 @@ import '../../../core/config/app_security_config.dart';
 import '../../../core/focus/focus_lock_service.dart';
 import '../../../core/haptics/haptic_service.dart';
 import '../../../core/services/url_service.dart';
+import '../../../core/update/app_update_controller.dart';
 import '../../tasks/presentation/receipt_runner_controller.dart';
 import '../../timer/domain/alarm_chime.dart';
 import '../../timer/domain/pomodoro_profile.dart';
@@ -1313,6 +1314,8 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          _SoftwareUpdateRow(isDark: isDark, primaryTextColor: primaryTextColor, secondaryTextColor: secondaryTextColor),
           const SizedBox(height: 10),
           HardwareKey(
             key: const ValueKey('open_source_licenses_button'),
@@ -1543,6 +1546,63 @@ class _MinuteTickKey extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Settings' software-update row: the installed version, what Google Play says, and a key to check now (or to
+/// UPDATE / RESTART when there is something to do). The desk shows the same offer on its own notice plate.
+class _SoftwareUpdateRow extends ConsumerWidget {
+  final bool isDark;
+  final Color primaryTextColor;
+  final Color secondaryTextColor;
+
+  const _SoftwareUpdateRow({required this.isDark, required this.primaryTextColor, required this.secondaryTextColor});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final update = ref.watch(appUpdateProvider);
+    final controller = ref.read(appUpdateProvider.notifier);
+    final version = ref.watch(appVersionLabelProvider).valueOrNull;
+    final (status, action, onAction) = switch (update.phase) {
+      UpdatePhase.upToDate => ('UP TO DATE', 'CHECK', () => controller.check(manual: true)),
+      UpdatePhase.available => ('NEW VERSION ON GOOGLE PLAY', 'UPDATE', controller.update),
+      UpdatePhase.downloading => ('DOWNLOADING… ${(update.progress * 100).round()}%', null, null),
+      UpdatePhase.downloaded => ('READY · RESTART TO INSTALL', 'RESTART', controller.restart),
+      UpdatePhase.installing => ('INSTALLING…', null, null),
+      UpdatePhase.failed => ('DOWNLOAD FAILED', 'RETRY', controller.update),
+      UpdatePhase.unsupported => ('UPDATES COME FROM GOOGLE PLAY', 'CHECK', () => controller.check(manual: true)),
+      UpdatePhase.unknown => ('NOT CHECKED YET', 'CHECK', () => controller.check(manual: true)),
+    };
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'SOFTWARE UPDATE${version == null ? '' : ' · $version'}',
+                style: HardwareKey.labelStyle(color: primaryTextColor, fontSize: 9.5),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                status,
+                key: const ValueKey('software_update_status'),
+                style: TextStyle(fontFamily: 'monospace', fontSize: 8.5, color: secondaryTextColor),
+              ),
+            ],
+          ),
+        ),
+        if (action != null)
+          HardwareKey(
+            key: const ValueKey('software_update_button'),
+            isDark: isDark,
+            onPressed: onAction,
+            padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 12),
+            child: Text(action, style: HardwareKey.labelStyle(color: primaryTextColor, fontSize: 9)),
+          ),
+      ],
     );
   }
 }

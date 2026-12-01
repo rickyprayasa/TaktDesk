@@ -239,11 +239,15 @@ class MainActivity : FlutterActivity() {
         AppShortcuts.publish(this)
     }
 
+    /** Google Play in-app updates (com.zykl.app/update). */
+    private var updateBridge: AppUpdateBridge? = null
+
     override fun onResume() {
         super.onResume()
         activeInstance = this
         isInForeground = true
         notifyAllWidgets()
+        updateBridge?.onResume()
     }
 
     override fun onPause() {
@@ -254,6 +258,8 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         effectPlayer.preload(FOLEY_ASSETS.values.toSet() + FOLEY_VARIANTS.values.flatten() + ALARM_ASSETS.values)
         super.configureFlutterEngine(flutterEngine)
+        updateBridge?.dispose()
+        updateBridge = AppUpdateBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         if (initialWidgetAction == null) {
             initialWidgetAction = if (launchedAgain) null else externalFeature(intent) ?: AppShortcuts.action(this, intent)
         }
@@ -1030,6 +1036,10 @@ class MainActivity : FlutterActivity() {
     @Deprecated("FlutterActivity is not a ComponentActivity; the result API is not available here")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == AppUpdateBridge.REQUEST_UPDATE) {
+            updateBridge?.onFlowResult(resultCode)
+            return
+        }
         if (requestCode != REQUEST_SAVE_FILE && requestCode != REQUEST_OPEN_FILE) return
         val result = pendingFileResult
         if (result == null) {
@@ -1108,6 +1118,8 @@ class MainActivity : FlutterActivity() {
         if (activeInstance == this) {
             activeInstance = null
         }
+        updateBridge?.dispose()
+        updateBridge = null
         // The lockdown ends with this activity (its Flutter state goes with it), so its DND does too.
         restoreLockdownDnd()
         screenWakeHandler.removeCallbacksAndMessages(null)

@@ -14,6 +14,7 @@ import '../../../core/billing/pro_purchase_controller.dart';
 import '../../../core/focus/focus_lock_controller.dart';
 import '../../../core/haptics/haptic_service.dart';
 import '../../../core/sensors/parallax_controller.dart';
+import '../../../core/update/app_update_controller.dart';
 import '../../../core/services/app_widget_service.dart';
 import '../../../core/services/widget_theme_sync.dart';
 import '../../analytics/presentation/widgets/focus_analytics_dialog.dart';
@@ -34,6 +35,7 @@ import 'widgets/instrument_selector_keys.dart';
 import 'widgets/master_console_landscape_layout.dart';
 import 'widgets/settings_rivet_button.dart';
 import 'widgets/timer_status_led.dart';
+import 'widgets/update_notice_plate.dart';
 
 class DeskCanvasScreen extends ConsumerStatefulWidget {
   final Stream<GyroscopeEvent>? gyroscopeStream;
@@ -85,6 +87,10 @@ class _DeskCanvasScreenState extends ConsumerState<DeskCanvasScreen> {
     _initWidgetActions();
     // Starts the Google Play ownership check (no-op in simulation builds).
     ref.read(proPurchaseProvider);
+    // Asks Google Play (on the phone) whether a newer ZYKL is out; quiet when it isn't, or when not installed from Play.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(appUpdateProvider.notifier).check();
+    });
     ref.read(chronoDialProvider.notifier).importPendingNativeSessions();
     _surveySubscription = ref.read(surveyPrompterProvider).prompts.listen((kind) {
       if (!mounted) return;
@@ -503,6 +509,7 @@ class _DeskCanvasScreenState extends ConsumerState<DeskCanvasScreen> {
                                             crossAxisAlignment: CrossAxisAlignment.stretch,
                                             children: [
                                               EmergencyUnlatchWidget(),
+                                              UpdateNoticePlate(),
                                               Padding(
                                                 padding: EdgeInsets.only(top: 8.0),
                                                 child: DeskSpecPlateWidget(),

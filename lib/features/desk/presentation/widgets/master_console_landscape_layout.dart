@@ -14,6 +14,7 @@ import 'timer_status_led.dart';
 import '../../../../app/motion.dart';
 import '../../../../app/scaled_layout.dart';
 import 'instrument_selector_keys.dart';
+import 'update_notice_plate.dart';
 
 /// MasterConsoleLandscapeLayout renders an expansive dual-pane Braun Studio console
 /// on tablets and landscape displays.
@@ -241,7 +242,8 @@ class _MasterConsoleLandscapeLayoutState extends ConsumerState<MasterConsoleLand
                   ),
                 ),
 
-              // 3. Desk Spec Plate Footer
+              // 3. Software update notice (only when Google Play has one), then the Desk Spec Plate footer
+              const Center(child: SizedBox(width: 420, child: UpdateNoticePlate())),
               const Padding(
                 padding: EdgeInsets.only(top: 8.0),
                 child: Center(

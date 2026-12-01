@@ -9,7 +9,7 @@
 - Website repo (separate): `/home/tuneeca/RSQUARE/Android/zykl.app` (Next.js on Cloudflare Worker).
 - Native Android code: `android/app/src/main/kotlin/com/zykl/app/` (MainActivity = audio/focus/widget channels,
   TimerForegroundService = background countdown + completion, MediaNotificationService = vinyl notification).
-- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (593 at last full run);
+- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (602 at last full run);
   Kotlin: `cd android && ./gradlew :app:compileDebugKotlin --offline -q`.
 - Run heavy jobs (build/render/test) one at a time with `nice`. Do NOT build APK/AAB unless the user asks —
   the user reviews on the Linux emulator first. Release outputs go to `build_outputs/` (git-ignored).
@@ -27,6 +27,28 @@
 - **Do not build APK/AAB unless the owner asks in that message** (owner reviews code changes on Linux first).
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
+
+## 2026-12-01 (d) — In-app updates from Google Play (notice plate + Settings row)  (status: committed; tests 602 green; Kotlin compiles)
+- Owner: show an in-app UI that detects new versions from Google Play automatically. Uses Play's In-App Updates API
+  natively (no Flutter plugin): `android/.../AppUpdateBridge.kt` (dependency `com.google.android.play:app-update:2.1.0`,
+  channel `com.zykl.app/update`: check / start(immediate) / complete; pushes onInstallState, onResumeInfo,
+  onFlowResult; MainActivity forwards onResume / onActivityResult(3201) / onDestroy). Play on the phone does the
+  network part; ZYKL still has no server.
+- Dart: `lib/core/update/app_update_service.dart` (degrades to "unsupported" when the channel is missing: tests, the
+  sideloaded devpro APK, no Play services) and `app_update_controller.dart` (`appUpdateProvider`, phases unknown /
+  upToDate / available / downloading / downloaded / installing / failed / unsupported). Checked once when the desk
+  opens (post-frame) and on every resume (native onResumeInfo). Flexible by default; priority >= 4 + immediateAllowed
+  opens Play's full-screen update, never while the timer runs or the desk is locked, never from a manual check.
+- UI: `UpdateNoticePlate` in the desk dock (portrait above the spec plate, landscape above it, 420 wide): pilot lamp,
+  "SOFTWARE UPDATE" + state, light pipe while downloading, keys LATER + UPDATE / RESTART / RETRY; hidden while
+  running/locked; LATER hides it until something new (download finished) or the next start. Settings (legal card,
+  above OPEN SOURCE LICENSES): "SOFTWARE UPDATE · vX (BUILD n)" + status + CHECK / UPDATE / RESTART key.
+  Preview `build_outputs/preview_update_notice.png`.
+- Testing for real needs a Play-installed build: internal app sharing or the internal testing track with a higher
+  versionCode. Only installs that already contain this code (1.0.12+) can detect the next one. Update priority is set
+  per release through the Play Developer API (inAppUpdatePriority), not in the Console UI; default 0 = flexible plate.
+- Tests: `test/core/update/` (controller with a scripted fake Play), `test/features/desk/update_notice_plate_test.dart`
+  (states, lockdown hides it, LATER, fits 360 px).
 
 ## 2026-12-01 (c) — Real recordings for keys, round buttons and toggles  (status: committed; Kotlin compiles; tests green)
 - Owner picked three Pixabay sounds. Cut sample-accurately from the decoded audio (as for the wheel), high-pass 120 Hz,
