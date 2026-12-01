@@ -49,6 +49,8 @@
   per release through the Play Developer API (inAppUpdatePriority), not in the Console UI; default 0 = flexible plate.
 - Tests: `test/core/update/` (controller with a scripted fake Play), `test/features/desk/update_notice_plate_test.dart`
   (states, lockdown hides it, LATER, fits 360 px).
+- dev-pro APK built 2026-12-01 08:10 from `f1d3711` (com.zykl.app.devpro 1.0.11 vc 12, 64.5 MB; contains the 9 new
+  hardware/wheel sound files). The update plate stays silent on it (not installed from Play).
 
 ## 2026-12-01 (c) — Real recordings for keys, round buttons and toggles  (status: committed; Kotlin compiles; tests green)
 - Owner picked three Pixabay sounds. Cut sample-accurately from the decoded audio (as for the wheel), high-pass 120 Hz,
