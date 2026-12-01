@@ -28,6 +28,17 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-01 — Latched keys keep their angle; 3D emergency unlatch bar  (status: committed; tests 591 green)
+- Owner: a pressed key looked like it "faced forward" instead of up. Cause: the cap was translated down inside a
+  fixed skirt box, so a dark band opened above it and the front face vanished. `HardwareKey` now moves the whole key
+  (AnimatedPadding top = sink) and shortens the front-face band under it (bottom padding = travel - sink); footprint
+  constant, top-lit face unchanged (only 3-6% darker), the key's shadow shrinks as it goes down. Latched 2.4 / held 2.6
+  of 3 px.
+- `EmergencyUnlatchWidget` ("HOLD 5s TO UNLATCH") is now a release bar in a milled bed (height 50): cap from the
+  edition plate, knurled grip pads at both ends (`_KnurlPainter`), printed label + ochre power icon, and a light pipe
+  that fills with amber from the left while held (the only thing that lights); the bar is pressed down while held.
+  Behaviour (Listener, 5 s hold, ticks, completeUnlock) unchanged. Preview `build_outputs/preview_unlatch_and_keys.png`.
+
 ## 2026-11-30 (o) — Thumbwheel click: a camera shutter-speed dial (replaces crownWind on the wheels)  (status: committed; tests 591 green; dev-pro APK built from this commit)
 - Owner: crownWind didn't suit the wheel; picked Pixabay "Fujifilm X-H2S shutter speed dial single" by grezze.
   Three clean clicks (1.174 / 2.180 / 4.856 s; the 3.895 s one has a long tail) cut sample-accurately from the

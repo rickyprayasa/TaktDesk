@@ -107,14 +107,15 @@ class _HardwareKeyState extends State<HardwareKey> {
     final lit = widget.selected;
     final radius = BorderRadius.circular(5);
 
-    // Held down, the cap sits a little out of the light.
-    final top = lit ? Color.lerp(cap.top, Colors.black, widget.isDark ? 0.12 : 0.06)! : cap.top;
-    final bottom = lit ? Color.lerp(cap.bottom, Colors.black, widget.isDark ? 0.08 : 0.04)! : cap.bottom;
+    // Held down, the cap sits a touch lower in the bed and a little out of the light. It is still seen from the same
+    // angle: the whole key (cap and the strip of its front face below it) moves down, the front face shortens as it
+    // sinks into the bed, and nothing dark opens up above the cap.
+    final top = lit ? Color.lerp(cap.top, Colors.black, widget.isDark ? 0.06 : 0.035)! : cap.top;
+    final bottom = lit ? Color.lerp(cap.bottom, Colors.black, widget.isDark ? 0.05 : 0.03)! : cap.bottom;
+    final skirt = _travel - sink; // how much of the key's front face still shows
+    const motion = Duration(milliseconds: 70);
 
-    Widget face = AnimatedContainer(
-      duration: const Duration(milliseconds: 70),
-      curve: Curves.easeOut,
-      transform: Matrix4.translationValues(0, sink, 0),
+    final face = Container(
       decoration: BoxDecoration(
         borderRadius: radius,
         gradient: LinearGradient(
@@ -171,22 +172,34 @@ class _HardwareKeyState extends State<HardwareKey> {
         child: Opacity(
           // A latched key stays lit while the row is locked (e.g. the running profile).
           opacity: enabled || widget.selected ? 1 : 0.5,
-          child: Container(
+          child: SizedBox(
+            // Always the same footprint (cap + full travel), so a latching key never moves its neighbours.
             height: widget.height == null ? null : widget.height! + _travel,
-            padding: const EdgeInsets.only(bottom: _travel),
-            decoration: BoxDecoration(
-              // The skirt: the key's body below the cap, seen as a dark band under it, with its own shadow.
-              borderRadius: radius,
-              color: cap.skirt,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: widget.isDark ? 0.45 : 0.18),
-                  offset: const Offset(0, 1.5),
-                  blurRadius: 2.5,
+            child: AnimatedPadding(
+              duration: motion,
+              curve: Curves.easeOut,
+              padding: EdgeInsets.only(top: sink),
+              child: AnimatedContainer(
+                duration: motion,
+                curve: Curves.easeOut,
+                padding: EdgeInsets.only(bottom: skirt),
+                decoration: BoxDecoration(
+                  // The key's front face, seen as a band under the cap, with the key's shadow on the bed: both
+                  // shrink as the key goes down.
+                  borderRadius: radius,
+                  color: cap.skirt,
+                  boxShadow: [
+                    BoxShadow(
+                      color:
+                          Colors.black.withValues(alpha: (widget.isDark ? 0.45 : 0.18) * (0.4 + 0.6 * skirt / _travel)),
+                      offset: Offset(0, 0.5 + skirt / _travel),
+                      blurRadius: 1.0 + 1.5 * skirt / _travel,
+                    ),
+                  ],
                 ),
-              ],
+                child: face,
+              ),
             ),
-            child: face,
           ),
         ),
       ),
