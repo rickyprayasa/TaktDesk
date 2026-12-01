@@ -43,6 +43,7 @@
   with slots, engraved tier tag, enamel colour buttons); the action is a HardwareKey cut from that plate (EQUIP /
   EQUIPPED latched with a lamp, no amber border any more / LOCKED // PREVIEW with a lock). Card tap = GestureDetector
   (no ripple). Preview `build_outputs/preview_3d_analytics_editions.png`.
+- dev-pro APK built 2026-12-01 08:46 from `2289459` (com.zykl.app.devpro 1.0.11 vc 12, 64.5 MB, one toggle sound).
 
 ## 2026-12-01 (d) — In-app updates from Google Play (notice plate + Settings row)  (status: committed; tests 602 green; Kotlin compiles)
 - Owner: show an in-app UI that detects new versions from Google Play automatically. Uses Play's In-App Updates API
