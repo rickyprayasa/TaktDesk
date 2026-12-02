@@ -9,6 +9,7 @@ import 'package:takt_desk/app/theme/widgets/material_chassis_box.dart';
 import 'package:takt_desk/core/audio/audio_service.dart';
 import 'package:takt_desk/core/audio/sound_effect.dart';
 import 'package:takt_desk/features/settings/presentation/settings_controller.dart';
+import 'package:takt_desk/features/vinyl/domain/vinyl_track.dart';
 import 'package:takt_desk/features/vinyl/presentation/vinyl_controller.dart';
 import 'package:takt_desk/features/vinyl/presentation/vinyl_deck_painter.dart';
 import 'package:takt_desk/features/vinyl/presentation/vinyl_player_widget.dart';
@@ -583,7 +584,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('passes dynamic accent labelColor, tonearm metallurgy gradient, and pivot border to VinylDeckPainter',
+    testWidgets('the record wears its own label colour; the tonearm and pivot follow the edition',
         (tester) async {
       final container = ProviderContainer();
       addTearDown(container.dispose);
@@ -611,8 +612,9 @@ void main() {
       var customPaint = tester.widget<CustomPaint>(painterFinder);
       var painter = customPaint.painter as VinylDeckPainter;
 
-      // Braun Classic defaults (the label colour lives on the spinning disc layer)
-      expect(_discPainter(tester).labelColor, equals(HardwareEdition.braunClassic.accentColor));
+      // The label colour lives on the spinning disc layer: the loaded record's own.
+      Color loadedLabel() => container.read(vinylProvider).currentTrack.labelColor;
+      expect(_discPainter(tester).labelColor, equals(loadedLabel()));
       expect(painter.tonearmGradient, equals(HardwareEdition.braunClassic.plateGradientDark));
       expect(painter.armPivotBorderColor, equals(HardwareEdition.braunClassic.darkBorder));
 
@@ -623,9 +625,16 @@ void main() {
       customPaint = tester.widget<CustomPaint>(painterFinder);
       painter = customPaint.painter as VinylDeckPainter;
 
-      expect(_discPainter(tester).labelColor, equals(HardwareEdition.bauhausHeritage.accentColor));
+      expect(_discPainter(tester).labelColor, equals(loadedLabel()), reason: 'the edition does not repaint the record');
       expect(painter.tonearmGradient, equals(HardwareEdition.bauhausHeritage.plateGradientDark));
       expect(painter.armPivotBorderColor, equals(HardwareEdition.bauhausHeritage.darkBorder));
+
+      // Another record from the drawer: its label goes round on the platter.
+      final other = VinylTrack.presets.firstWhere(
+          (t) => !t.isPremium && t.labelColor != loadedLabel());
+      container.read(vinylProvider.notifier).selectTrack(other.index);
+      await tester.pump();
+      expect(_discPainter(tester).labelColor, equals(other.labelColor));
 
       await tester.pumpWidget(const SizedBox());
     });

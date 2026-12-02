@@ -28,6 +28,14 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-02 (d) — Record label in the track's colour; quicker tonearm  (status: committed; vinyl tests green)
+- Owner: every record on the platter had the same green label (the edition's accent) whatever was chosen in the
+  drawer; and the needle was too slow, the sound should come when it touches the record.
+- `VinylPlayerWidget` paints the disc label with `state.currentTrack.labelColor` (same colour as its sleeve).
+- `VinylController.armTravel` 1400 → 900 ms (lift 0.18, swing 0.64, lower 0.18). The stylus click and the record
+  still start at the end of it, the moment the needle touches down.
+- Test `vinyl_player_widget_test`: the label follows the loaded record (not the edition) and changes on selectTrack.
+
 ## 2026-12-02 (c) — 3D hardware: vinyl deck, tasks dispenser, dial touch-ups  (status: committed; tests 612 green, run with -j 1)
 - Owner: the record level thumbwheel (3D) did not sit well with the flat turntable. Asked to bring the three
   instruments to the same 3D look.
@@ -54,7 +62,7 @@
   - **Tonearm motion**: it was drawn to a point lerped between rest and record, so it grew from ~55 to ~95 px. Now a
     rigid arm of fixed length turning on its pivot (rest post moved to that radius, a little left of straight down),
     moved like a cue lever: lift 0-0.18, swing 0.18-0.82 (easeInOutCubic), lower 0.82-1; shadows follow the height.
-    `VinylController.armTravel` = 1400 ms drives the player's controller (linear; the painter eases each stage).
+    `VinylController.armTravel` (now 900 ms, see (d)) drives the player's controller (linear; the painter eases each stage).
   - **Needle sound in sync**: `VinylController(audio, media, needleLanding)`; the provider passes `armTravel`, so the
     stylus click and the record start when the arm lands (immediately when the app is not visible, e.g. the media
     notification's play). Lifting before it landed cancels it (no stylus-stop click). Tests construct it without a

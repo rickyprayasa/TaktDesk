@@ -220,7 +220,8 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
                                   layer: VinylDeckLayer.disc,
                                   rotationAngle: 0,
                                   needleOnRecord: state.needleOnRecord,
-                                  labelColor: themeState.accentColor,
+                                  // The record on the platter wears its own label, as its sleeve in the drawer.
+                                  labelColor: state.currentTrack.labelColor,
                                   isDark: themeState.isDarkMode,
                                 ),
                               ),

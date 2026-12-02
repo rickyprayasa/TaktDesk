@@ -59,8 +59,9 @@ class VinylController extends StateNotifier<VinylState> {
   final AudioService? _audioService;
   final MediaNotificationService? _mediaNotificationService;
 
-  /// How long the deck's tonearm takes from its rest post to the record (lift, swing, lower) and back.
-  static const armTravel = Duration(milliseconds: 1400);
+  /// How long the deck's tonearm takes from its rest post to the record (lift, swing, lower) and back. The stylus
+  /// is heard, and the record starts, at the end of it: the moment the needle touches the record.
+  static const armTravel = Duration(milliseconds: 900);
 
   /// How long after DROP NEEDLE the stylus touches the record: the click of the stylus and the music wait for the
   /// arm to get there. [armTravel] in the app; zero by default (no arm to wait for).
