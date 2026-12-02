@@ -31,7 +31,7 @@ class TimerForegroundService : Service() {
         const val NOTIFICATION_ID = 1001
         const val ALERT_NOTIFICATION_ID = 1002
 
-        /** How long the service and CPU stay up for the finish chime: longest chime (zen gong, 4.2 s) plus MediaPlayer
+        /** How long the service and CPU stay up for the finish chime: longest chime (zen gong, 4.7 s) plus MediaPlayer
          *  prepare time and a margin. The chime's completion listener ends it earlier for the short ones. */
         private const val COMPLETION_HOLD_MS = 6500L
 
@@ -388,7 +388,7 @@ class TimerForegroundService : Service() {
             TaktAppWidgetProvider.updateAllWidgets(this)
         } catch (_: Throwable) {}
 
-        // 1. Keep the CPU awake for the whole chime (the longest, zen gong, is 4.2 s)
+        // 1. Keep the CPU awake for the whole chime (the longest, zen gong, is 4.7 s)
         acquireTransientWakeLock()
 
         // 2. Trigger dual-tap mechanical haptics

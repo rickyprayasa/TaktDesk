@@ -36,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -99,6 +99,16 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 17) {
             await m.addColumn(deskPreferences, deskPreferences.recordLevel);
+          }
+          if (from < 18) {
+            await m.addColumn(deskPreferences, deskPreferences.activeProfile);
+            await m.addColumn(deskPreferences, deskPreferences.customFocusMinutes);
+            await m.addColumn(deskPreferences, deskPreferences.customShortBreakMinutes);
+            await m.addColumn(deskPreferences, deskPreferences.customLongBreakMinutes);
+            await m.addColumn(deskPreferences, deskPreferences.customLongBreakInterval);
+            await m.addColumn(deskPreferences, deskPreferences.autoStartMode);
+            // "Auto-start next phase" on meant breaks and focus both.
+            await customStatement('UPDATE desk_preferences SET auto_start_mode = 2 WHERE auto_start_next_phase = 1');
           }
         },
       );
@@ -276,6 +286,12 @@ class AppDatabase extends _$AppDatabase {
     bool? weekStartsOnSunday,
     int? minuteTickInterval,
     double? recordLevel,
+    String? activeProfile,
+    int? customFocusMinutes,
+    int? customShortBreakMinutes,
+    int? customLongBreakMinutes,
+    int? customLongBreakInterval,
+    int? autoStartMode,
   }) {
     return transaction(() async {
       final existing = await (select(deskPreferences)..limit(1)).getSingleOrNull();
@@ -298,6 +314,14 @@ class AppDatabase extends _$AppDatabase {
         weekStartsOnSunday: weekStartsOnSunday != null ? Value(weekStartsOnSunday) : const Value.absent(),
         minuteTickInterval: minuteTickInterval != null ? Value(minuteTickInterval) : const Value.absent(),
         recordLevel: recordLevel != null ? Value(recordLevel) : const Value.absent(),
+        activeProfile: activeProfile != null ? Value(activeProfile) : const Value.absent(),
+        customFocusMinutes: customFocusMinutes != null ? Value(customFocusMinutes) : const Value.absent(),
+        customShortBreakMinutes:
+            customShortBreakMinutes != null ? Value(customShortBreakMinutes) : const Value.absent(),
+        customLongBreakMinutes: customLongBreakMinutes != null ? Value(customLongBreakMinutes) : const Value.absent(),
+        customLongBreakInterval:
+            customLongBreakInterval != null ? Value(customLongBreakInterval) : const Value.absent(),
+        autoStartMode: autoStartMode != null ? Value(autoStartMode) : const Value.absent(),
       );
 
       if (existing == null) {
@@ -405,6 +429,12 @@ class AppDatabase extends _$AppDatabase {
     bool? weekStartsOnSunday,
     int? minuteTickInterval,
     double? recordLevel,
+    String? activeProfile,
+    int? customFocusMinutes,
+    int? customShortBreakMinutes,
+    int? customLongBreakMinutes,
+    int? customLongBreakInterval,
+    int? autoStartMode,
   }) =>
       updateDeskPreferences(
         soundVolume: soundVolume,
@@ -424,6 +454,12 @@ class AppDatabase extends _$AppDatabase {
         weekStartsOnSunday: weekStartsOnSunday,
         minuteTickInterval: minuteTickInterval,
         recordLevel: recordLevel,
+        activeProfile: activeProfile,
+        customFocusMinutes: customFocusMinutes,
+        customShortBreakMinutes: customShortBreakMinutes,
+        customLongBreakMinutes: customLongBreakMinutes,
+        customLongBreakInterval: customLongBreakInterval,
+        autoStartMode: autoStartMode,
       );
 }
 

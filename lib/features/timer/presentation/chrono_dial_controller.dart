@@ -53,7 +53,77 @@ class ChronoDialController extends StateNotifier<TimerState> {
           remainingSeconds: 25 * 60.0,
           isRunning: false,
           lastTickMinute: 25,
-        ));
+        )) {
+    addListener(_persistProfile, fireImmediately: false);
+  }
+
+  /// The rhythm last written to the database; nothing is written before [restoreProfile] has run, or the default
+  /// 25/5 of a fresh start would overwrite the saved one.
+  ({PomodoroProfileType type, PomodoroProfile custom})? _savedProfile;
+  bool _profileRestored = false;
+
+  void _persistProfile(TimerState s) {
+    final db = _database;
+    if (!_profileRestored || db == null) return;
+    final now = (type: s.profile.type, custom: s.customProfile);
+    if (_savedProfile == now) return;
+    _savedProfile = now;
+    db
+        .updatePreferences(
+          activeProfile: now.type.name,
+          customFocusMinutes: now.custom.focusMinutes,
+          customShortBreakMinutes: now.custom.shortBreakMinutes,
+          customLongBreakMinutes: now.custom.longBreakMinutes,
+          customLongBreakInterval: now.custom.longBreakInterval,
+        )
+        .catchError((Object e) => debugPrint('ZYKL: profile not saved: $e'));
+  }
+
+  /// Puts the dial back on the rhythm it was last set to (a CUSTOM one with its own minutes), as the app starts.
+  /// Leaves a timer that is already running, paused or being set alone.
+  Future<void> restoreProfile() async {
+    try {
+      final row = await _database?.getDeskPreferences();
+      if (!mounted) return;
+      if (row != null) {
+        final custom = PomodoroProfile.custom(
+          focusMinutes: row.customFocusMinutes,
+          shortBreakMinutes: row.customShortBreakMinutes,
+          longBreakMinutes: row.customLongBreakMinutes,
+          longBreakInterval: row.customLongBreakInterval,
+        );
+        final profile = switch (row.activeProfile) {
+          'monastic' => PomodoroProfile.monastic,
+          'sprint' => PomodoroProfile.sprint,
+          'custom' => custom,
+          _ => PomodoroProfile.classic,
+        };
+        _savedProfile = (type: profile.type, custom: custom);
+        final untouched = !state.isRunning &&
+            !state.setupStage.isActive &&
+            state.phase == PomodoroPhase.focus &&
+            state.remainingSeconds == state.targetMinutes * 60.0 &&
+            state.profile == PomodoroProfile.classic;
+        if (untouched) {
+          state = state.copyWith(
+            profile: profile,
+            customProfile: custom,
+            targetMinutes: profile.focusMinutes,
+            remainingSeconds: profile.focusMinutes * 60.0,
+            lastTickMinute: profile.focusMinutes,
+          );
+        } else {
+          // A countdown already under way keeps its time; the rhythm it belongs to is still the saved one.
+          state = state.copyWith(profile: profile, customProfile: custom);
+        }
+      }
+    } catch (e) {
+      debugPrint('ZYKL: profile not restored: $e');
+    } finally {
+      _profileRestored = true;
+      if (mounted) _persistProfile(state);
+    }
+  }
 
   /// [feedback] false when a hardware key made the change: the key already gave its own click and haptic.
   void setProfile(PomodoroProfile profile, {bool feedback = true}) {
@@ -311,12 +381,17 @@ class ChronoDialController extends StateNotifier<TimerState> {
       cycleCount: state.cycleCount,
       profileName: state.profile.label,
       alarmChimeId: _preferencesController?.state.alarmChimeId ?? 'braunBell',
-      autoStartNext: _autoStartNext,
+      autoStartNext: _autoStartsAfter(state.phase),
       sessionId: _nativeSessionId,
     );
   }
 
-  bool get _autoStartNext => _preferencesController?.state.autoStartNextPhase ?? false;
+  /// Whether the phase after [phase] starts by itself (Settings > AUTO-START): every phase with ALL, only a break
+  /// (the phase after a focus session) with BREAKS ONLY.
+  bool _autoStartsAfter(PomodoroPhase phase) {
+    final mode = _preferencesController?.state.autoStartMode ?? autoStartOff;
+    return mode == autoStartAll || (mode == autoStartBreaks && phase == PomodoroPhase.focus);
+  }
 
   /// The minute click (sound + haptic) on the owner's interval, counted on the minutes left: every 5 = 20, 15, 10, 5.
   bool _ticksAt(int minutesLeft) {
@@ -565,6 +640,7 @@ class ChronoDialController extends StateNotifier<TimerState> {
         }
       }
 
+      final autoNext = _autoStartsAfter(state.phase);
       final next = _nextPhaseAndCycle();
       final nextPhase = next.phase;
       final nextCycle = next.cycleCount;
@@ -579,10 +655,10 @@ class ChronoDialController extends StateNotifier<TimerState> {
         isRunning: false,
       );
       _stopClock();
-      if (!ringAlarm && !_autoStartNext) {
+      if (!ringAlarm && !autoNext) {
         // Native ended this phase (and is ringing its chime): it stops itself once the chime is done. Stopping it
         // here released the chime player mid-ring.
-      } else if (_autoStartNext) {
+      } else if (autoNext) {
         // Straight into the next phase. start() restarts the native countdown in place instead of stop + start, so
         // the service never leaves the foreground (a backgrounded app may not bring it back).
         start(auto: true);
@@ -716,6 +792,7 @@ final chronoDialProvider = StateNotifierProvider<ChronoDialController, TimerStat
     backgroundService,
   );
   focusLockController.isTimerRunning = () => controller.mounted && controller.isCountingDown;
+  controller.restoreProfile();
   return controller;
 });
 

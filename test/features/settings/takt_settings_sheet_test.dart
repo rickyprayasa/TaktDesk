@@ -249,12 +249,19 @@ void main() {
       );
       await tester.pump();
 
-      final finder = find.byKey(const ValueKey('auto_start_next_phase_switch'));
-      await tester.scrollUntilVisible(finder, 200, scrollable: find.byType(Scrollable).first);
-      expect(container.read(deskPreferencesControllerProvider).autoStartNextPhase, isFalse);
-      await tester.tap(finder);
+      final breaks = find.byKey(const ValueKey('auto_start_breaks'));
+      await tester.scrollUntilVisible(breaks, 200, scrollable: find.byType(Scrollable).first);
+      expect(container.read(deskPreferencesControllerProvider).autoStartMode, autoStartOff);
+      await tester.tap(breaks);
       await tester.pump();
-      expect(container.read(deskPreferencesControllerProvider).autoStartNextPhase, isTrue);
+      expect(container.read(deskPreferencesControllerProvider).autoStartMode, autoStartBreaks);
+      expect(find.text('A break starts on its own after the chime; focus waits for you.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('auto_start_all')));
+      await tester.pump();
+      expect(container.read(deskPreferencesControllerProvider).autoStartMode, autoStartAll);
+      await tester.tap(find.byKey(const ValueKey('auto_start_off')));
+      await tester.pump();
+      expect(container.read(deskPreferencesControllerProvider).autoStartMode, autoStartOff);
     });
 
     testWidgets('Day start stepper stays within 00:00..06:00; the Sunday switch flips the week', (tester) async {

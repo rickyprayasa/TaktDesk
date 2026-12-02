@@ -77,8 +77,8 @@ void main() {
     expect(background.autoFlags, [false]);
   });
 
-  test('on: the break starts right after the focus, in place, without a button sound', () async {
-    await prefs.setAutoStartNextPhase(true);
+  test('all: the break starts right after the focus, in place, without a button sound', () async {
+    await prefs.setAutoStartMode(autoStartAll);
     controller.start();
     audio.foley.clear();
     controller.tick(25 * 60);
@@ -98,8 +98,8 @@ void main() {
     expect(controller.state.isRunning, isTrue);
   });
 
-  test('on: a phase the native alarm finished while Dart slept also rolls into the next one', () async {
-    await prefs.setAutoStartNextPhase(true);
+  test('all: a phase the native alarm finished while Dart slept also rolls into the next one', () async {
+    await prefs.setAutoStartMode(autoStartAll);
     controller.start();
     background.next = const NativeTimerStatus(remainingSeconds: -2, running: false);
     await controller.resyncWithNative();
@@ -118,7 +118,7 @@ void main() {
   });
 
   test('a late status about the previous phase does not end the phase that just started', () async {
-    await prefs.setAutoStartNextPhase(true);
+    await prefs.setAutoStartMode(autoStartAll);
     controller.start();
     final focusSession = background.lastSessionId;
     controller.tick(25 * 60); // Dart's own clock ends focus first and auto-starts the break
@@ -131,5 +131,20 @@ void main() {
     expect(controller.state.phase, PomodoroPhase.shortBreak, reason: 'the break must not be skipped');
     expect(controller.state.isRunning, isTrue);
     expect(controller.state.remainingSeconds, closeTo(5 * 60, 1));
+  });
+
+  test('breaks only: the break starts by itself, the next focus waits for START', () async {
+    await prefs.setAutoStartMode(autoStartBreaks);
+    controller.start();
+    controller.tick(25 * 60);
+    expect(controller.state.phase, PomodoroPhase.shortBreak);
+    expect(controller.state.isRunning, isTrue, reason: 'the break rolls on');
+
+    controller.tick(5 * 60);
+    expect(controller.state.phase, PomodoroPhase.focus);
+    expect(controller.state.cycleCount, 2);
+    expect(controller.state.isRunning, isFalse, reason: 'focus waits for the owner');
+    expect(background.autoFlags, [true, false], reason: 'native is told per phase: after focus yes, after a break no');
+    expect(background.calls.last, 'stop');
   });
 }

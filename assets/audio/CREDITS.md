@@ -27,4 +27,9 @@ sample-accurately from the decoded audio, high-passed at 120 Hz, faded out, peak
   https://pixabay.com/sound-effects/film-special-effects-simple-switch-flip-81196/ ; the flip at 0.567 s (the one
   at 1.542 s clipped in the source). One take for every toggle, so they all sound alike.
 
+Alarm chime tails (2026-12-02): `alarm_tibetan_bowl.wav`, `alarm_tubular_chime.wav` and `alarm_zen_gong.wav` used to
+stop while still ringing (-25 to -29 dB below their peak). Each got its last second of ring crossfaded onto itself
+(0.5 s overlap, levelled by the measured decay so there is no swell; +0.5 s) and a 1.6 s fade to silence. The bells
+already decayed to silence and are untouched.
+
 CC0 needs no attribution; it is kept here so the source of every sound is known.

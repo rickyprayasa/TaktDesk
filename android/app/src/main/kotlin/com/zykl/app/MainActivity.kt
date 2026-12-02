@@ -142,7 +142,8 @@ class MainActivity : FlutterActivity() {
     private val WIDGET_CHANNEL = "com.takt.desk/app_widget"
     private var widgetChannel: MethodChannel? = null
     private var initialWidgetAction: String? = null
-    private var soundscapePlayer: MediaPlayer? = null
+    /** The vinyl soundscape, looped without a seam (CrossfadeLooper). */
+    private val soundscape by lazy { CrossfadeLooper(this) }
     private var masterVolume: Float = 0.8f
     /** The record's own level from the wheel on the vinyl deck; the soundscape plays at master x this. */
     private var recordLevel: Float = 1f
@@ -222,7 +223,7 @@ class MainActivity : FlutterActivity() {
     private fun updateVolume() {
         val vol = (masterVolume * recordLevel).coerceIn(0f, 1f)
         try {
-            soundscapePlayer?.setVolume(vol, vol)
+            soundscape.setVolume(vol)
         } catch (_: Exception) {}
     }
 
@@ -519,23 +520,8 @@ class MainActivity : FlutterActivity() {
                             }
                         }
 
-                        // Primary Soundscape Player
-                        safeStopAndReset(soundscapePlayer)
-                        val pPlayer = soundscapePlayer ?: MediaPlayer().also { soundscapePlayer = it }
-                        val fd = try {
-                            context.assets.openFd(assetPath)
-                        } catch (_: Exception) {
-                            context.assets.openFd(assetPath.removePrefix("flutter_assets/"))
-                        }
-                        fd.use {
-                            pPlayer.setDataSource(it.fileDescriptor, it.startOffset, it.length)
-                            pPlayer.isLooping = true
-                            pPlayer.prepare()
-                        }
-
-                        updateVolume()
-
-                        pPlayer.start()
+                        // Primary soundscape: two players crossing over at the loop point, so it never jumps.
+                        soundscape.start(assetPath, (masterVolume * recordLevel).coerceIn(0f, 1f))
 
                         result.success(true)
                     } catch (e: Exception) {
@@ -544,7 +530,7 @@ class MainActivity : FlutterActivity() {
                 }
                 "stopAmbient" -> {
                     try {
-                        safeStopAndReset(soundscapePlayer)
+                        soundscape.stop()
                         result.success(true)
                     } catch (e: Exception) {
                         result.success(false)
@@ -595,7 +581,7 @@ class MainActivity : FlutterActivity() {
                             result.success(true)
                             return@setMethodCallHandler
                         }
-                        // Held in a field: a local MediaPlayer can be garbage-collected mid-ring (zen gong is 4.2 s).
+                        // Held in a field: a local MediaPlayer can be garbage-collected mid-ring (zen gong is 4.7 s).
                         alarmPlayer?.release()
                         alarmPlayer = null
                         context.assets.openFd(chimeAsset).use { fd ->
@@ -1124,8 +1110,7 @@ class MainActivity : FlutterActivity() {
         restoreLockdownDnd()
         screenWakeHandler.removeCallbacksAndMessages(null)
         MediaNotificationService.mediaControlListener = null
-        safeRelease(soundscapePlayer)
-        soundscapePlayer = null
+        soundscape.release()
         // The soundscape lives in this activity, so its media notification goes too (before, on Android 7-11 back-exit
         // left a "playing" notification with dead buttons, still holding audio focus).
         try {

@@ -62,7 +62,19 @@ class LifetimeFocusStats {
   int get hashCode => totalSessions.hashCode ^ totalHours.hashCode;
 }
 
+/// Nothing starts by itself when a phase ends.
+const int autoStartOff = 0;
+
+/// A break starts by itself after a focus session; the next focus waits for the owner.
+const int autoStartBreaks = 1;
+
+/// Every phase starts by itself.
+const int autoStartAll = 2;
+
 class DeskPreferencesState {
+  /// Auto-start modes.
+  static const autoStartModes = [autoStartOff, autoStartBreaks, autoStartAll];
+
   final double soundVolume;
   final bool foleyEnabled;
   final bool hapticsEnabled;
@@ -79,7 +91,8 @@ class DeskPreferencesState {
   final bool deskClockMode;
 
   /// Start the next phase on its own when one ends.
-  final bool autoStartNextPhase;
+  /// What starts by itself when a phase ends: [autoStartOff], [autoStartBreaks] or [autoStartAll].
+  final int autoStartMode;
 
   /// Hour (0..6) a new day starts at for stats, streaks and analytics.
   final int dayStartHour;
@@ -109,7 +122,7 @@ class DeskPreferencesState {
     this.autoUnlockMonastic = false,
     this.dailyGoalCycles = 4,
     this.deskClockMode = false,
-    this.autoStartNextPhase = false,
+    this.autoStartMode = autoStartOff,
     this.dayStartHour = 0,
     this.weekStartsOnSunday = false,
     this.minuteTickInterval = 1,
@@ -128,7 +141,7 @@ class DeskPreferencesState {
     bool? autoUnlockMonastic,
     int? dailyGoalCycles,
     bool? deskClockMode,
-    bool? autoStartNextPhase,
+    int? autoStartMode,
     int? dayStartHour,
     bool? weekStartsOnSunday,
     int? minuteTickInterval,
@@ -146,7 +159,7 @@ class DeskPreferencesState {
       autoUnlockMonastic: autoUnlockMonastic ?? this.autoUnlockMonastic,
       dailyGoalCycles: dailyGoalCycles ?? this.dailyGoalCycles,
       deskClockMode: deskClockMode ?? this.deskClockMode,
-      autoStartNextPhase: autoStartNextPhase ?? this.autoStartNextPhase,
+      autoStartMode: autoStartMode ?? this.autoStartMode,
       dayStartHour: dayStartHour ?? this.dayStartHour,
       weekStartsOnSunday: weekStartsOnSunday ?? this.weekStartsOnSunday,
       minuteTickInterval: minuteTickInterval ?? this.minuteTickInterval,
@@ -170,7 +183,7 @@ class DeskPreferencesState {
           autoUnlockMonastic == other.autoUnlockMonastic &&
           dailyGoalCycles == other.dailyGoalCycles &&
           deskClockMode == other.deskClockMode &&
-          autoStartNextPhase == other.autoStartNextPhase &&
+          autoStartMode == other.autoStartMode &&
           dayStartHour == other.dayStartHour &&
           weekStartsOnSunday == other.weekStartsOnSunday &&
           minuteTickInterval == other.minuteTickInterval &&
@@ -189,7 +202,7 @@ class DeskPreferencesState {
       autoUnlockMonastic.hashCode ^
       dailyGoalCycles.hashCode ^
       deskClockMode.hashCode ^
-      autoStartNextPhase.hashCode ^
+      autoStartMode.hashCode ^
       dayStartHour.hashCode ^
       weekStartsOnSunday.hashCode ^
       minuteTickInterval.hashCode ^
@@ -254,7 +267,7 @@ class DeskPreferencesController extends StateNotifier<DeskPreferencesState> {
         autoUnlockMonastic: pref.autoUnlockMonastic,
         dailyGoalCycles: pref.dailyGoalCycles,
         deskClockMode: pref.deskClockMode,
-        autoStartNextPhase: pref.autoStartNextPhase,
+        autoStartMode: pref.autoStartMode,
         dayStartHour: pref.dayStartHour,
         weekStartsOnSunday: pref.weekStartsOnSunday,
         minuteTickInterval: DeskPreferencesState.minuteTickChoices.contains(pref.minuteTickInterval)
@@ -393,9 +406,12 @@ class DeskPreferencesController extends StateNotifier<DeskPreferencesState> {
     await _database?.updatePreferences(weekStartsOnSunday: value);
   }
 
-  Future<void> setAutoStartNextPhase(bool value) async {
-    state = state.copyWith(autoStartNextPhase: value);
-    await _database?.updatePreferences(autoStartNextPhase: value);
+  /// OFF / BREAKS ONLY / ALL (Settings > Interval engine).
+  Future<void> setAutoStartMode(int mode) async {
+    if (!DeskPreferencesState.autoStartModes.contains(mode)) return;
+    state = state.copyWith(autoStartMode: mode);
+    // The old flag kept for a downgrade: it meant "everything starts by itself".
+    await _database?.updatePreferences(autoStartMode: mode, autoStartNextPhase: mode == autoStartAll);
   }
 
   Future<void> setMinuteTickInterval(int minutes) async {

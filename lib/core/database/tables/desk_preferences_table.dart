@@ -48,4 +48,18 @@ class DeskPreferences extends Table {
 
   /// The record's level from the wheel on the vinyl deck, 0..1 of the master volume (schema v17).
   RealColumn get recordLevel => real().withDefault(const Constant(1.0))();
+
+  /// The Pomodoro profile the dial was last set to: classic / monastic / sprint / custom; null = never chosen
+  /// (schema v18). Restored when the app starts, so a CUSTOM rhythm survives a restart.
+  TextColumn get activeProfile => text().nullable()();
+
+  /// The CUSTOM rhythm's own minutes and long-break interval, kept even while a preset is active (schema v18).
+  IntColumn get customFocusMinutes => integer().withDefault(const Constant(25))();
+  IntColumn get customShortBreakMinutes => integer().withDefault(const Constant(5))();
+  IntColumn get customLongBreakMinutes => integer().withDefault(const Constant(15))();
+  IntColumn get customLongBreakInterval => integer().withDefault(const Constant(4))();
+
+  /// What starts by itself when a phase ends: 0 nothing, 1 breaks only, 2 breaks and focus (schema v18). Replaces
+  /// autoStartNextPhase (true became 2), which is kept in sync for older code paths.
+  IntColumn get autoStartMode => integer().withDefault(const Constant(0))();
 }

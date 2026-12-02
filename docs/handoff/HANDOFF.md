@@ -9,7 +9,7 @@
 - Website repo (separate): `/home/tuneeca/RSQUARE/Android/zykl.app` (Next.js on Cloudflare Worker).
 - Native Android code: `android/app/src/main/kotlin/com/zykl/app/` (MainActivity = audio/focus/widget channels,
   TimerForegroundService = background countdown + completion, MediaNotificationService = vinyl notification).
-- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (604 at last full run);
+- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (609 at last full run);
   Kotlin: `cd android && ./gradlew :app:compileDebugKotlin --offline -q`.
 - Run heavy jobs (build/render/test) one at a time with `nice`. Do NOT build APK/AAB unless the user asks —
   the user reviews on the Linux emulator first. Release outputs go to `build_outputs/` (git-ignored).
@@ -27,6 +27,28 @@
 - **Do not build APK/AAB unless the owner asks in that message** (owner reviews code changes on Linux first).
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
+
+## 2026-12-02 — Tester list: #15 profile survives restart, #11 auto-start breaks only, #14 chime tails, #4 seamless vinyl loop  (status: committed; tests 609 green; Kotlin compiles; needs a device check for #4/#14)
+- Source: the WhatsApp tester's 15-item list (owner picked #15, #4, #14, #11 first; others await details/decisions:
+  #1 quick tile, #2/#3 reliability, #5 "lever only lock", #6 second hand, #7/#8 ticking sound, #13 purge vs analytics;
+  #9/#10/#12 already done). The tester wants credit (changelog + in-app "with thanks to"); owner to ask his name.
+- Schema v18 (desk_preferences): activeProfile (text, null = never chosen), customFocusMinutes / customShortBreakMinutes /
+  customLongBreakMinutes / customLongBreakInterval, autoStartMode (0 off, 1 breaks only, 2 all; migration sets 2
+  where auto_start_next_phase was on; the old bool is still written as mode == 2 for a downgrade).
+- #15: no profile was ever saved (every restart came back on 25/5, CUSTOM lost its minutes). ChronoDialController
+  persists (type + custom profile) through a state listener, only after `restoreProfile()` ran (called by
+  chronoDialProvider) so a fresh start never overwrites the saved rhythm; restore applies durations only to an
+  untouched dial, otherwise just the profile. Tests: `test/features/timer/profile_persistence_test.dart`.
+- #11: DeskPreferencesState.autoStartMode (+ top-level autoStartOff/Breaks/All, setAutoStartMode) replaces
+  autoStartNextPhase. ChronoDialController._autoStartsAfter(phase): ALL always, BREAKS only after a focus; native gets
+  the per-phase flag at each start (native never chains on its own, it hands off to Dart). Settings: three LED keys
+  OFF / BREAKS ONLY / ALL (`auto_start_off|breaks|all`) with a caption per mode.
+- #14: tibetan bowl, tubular chime and zen gong stopped while still ringing (-25..-29 dB). Last second of ring
+  crossfaded onto itself (0.5 s overlap, levelled by the measured decay) + 1.6 s linear fade: +0.5 s each (gong 4.7 s,
+  still inside COMPLETION_HOLD_MS 6.5 s); comments updated; CREDITS notes it. Bells untouched (already decay).
+- #4: soundscapes used MediaPlayer.isLooping (a hard jump at the loop point). New `CrossfadeLooper.kt`: two
+  MediaPlayers take turns on the file, the next prepared 2 s ahead and crossed in over the last 3 s (≤ a third of the
+  file) with an equal-power fade; volume follows master × record level. MainActivity uses it for start/stop/volume.
 
 ## 2026-12-01 (f) — FOLEY CLICKS switch clicks when turned off too  (status: committed; tests 604 green)
 - Owner: the FOLEY CLICKS toggle only clicked when switched on. Its click plays when the knob lands (~150 ms after the

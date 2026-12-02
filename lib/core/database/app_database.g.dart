@@ -1084,6 +1084,52 @@ class $DeskPreferencesTable extends DeskPreferences
       type: DriftSqlType.double,
       requiredDuringInsert: false,
       defaultValue: const Constant(1.0));
+  static const VerificationMeta _activeProfileMeta =
+      const VerificationMeta('activeProfile');
+  @override
+  late final GeneratedColumn<String> activeProfile = GeneratedColumn<String>(
+      'active_profile', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _customFocusMinutesMeta =
+      const VerificationMeta('customFocusMinutes');
+  @override
+  late final GeneratedColumn<int> customFocusMinutes = GeneratedColumn<int>(
+      'custom_focus_minutes', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(25));
+  static const VerificationMeta _customShortBreakMinutesMeta =
+      const VerificationMeta('customShortBreakMinutes');
+  @override
+  late final GeneratedColumn<int> customShortBreakMinutes =
+      GeneratedColumn<int>('custom_short_break_minutes', aliasedName, false,
+          type: DriftSqlType.int,
+          requiredDuringInsert: false,
+          defaultValue: const Constant(5));
+  static const VerificationMeta _customLongBreakMinutesMeta =
+      const VerificationMeta('customLongBreakMinutes');
+  @override
+  late final GeneratedColumn<int> customLongBreakMinutes = GeneratedColumn<int>(
+      'custom_long_break_minutes', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(15));
+  static const VerificationMeta _customLongBreakIntervalMeta =
+      const VerificationMeta('customLongBreakInterval');
+  @override
+  late final GeneratedColumn<int> customLongBreakInterval =
+      GeneratedColumn<int>('custom_long_break_interval', aliasedName, false,
+          type: DriftSqlType.int,
+          requiredDuringInsert: false,
+          defaultValue: const Constant(4));
+  static const VerificationMeta _autoStartModeMeta =
+      const VerificationMeta('autoStartMode');
+  @override
+  late final GeneratedColumn<int> autoStartMode = GeneratedColumn<int>(
+      'auto_start_mode', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -1108,7 +1154,13 @@ class $DeskPreferencesTable extends DeskPreferences
         proSurveyAskedAt,
         freeSurveyAskedAt,
         minuteTickInterval,
-        recordLevel
+        recordLevel,
+        activeProfile,
+        customFocusMinutes,
+        customShortBreakMinutes,
+        customLongBreakMinutes,
+        customLongBreakInterval,
+        autoStartMode
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1256,6 +1308,44 @@ class $DeskPreferencesTable extends DeskPreferences
           recordLevel.isAcceptableOrUnknown(
               data['record_level']!, _recordLevelMeta));
     }
+    if (data.containsKey('active_profile')) {
+      context.handle(
+          _activeProfileMeta,
+          activeProfile.isAcceptableOrUnknown(
+              data['active_profile']!, _activeProfileMeta));
+    }
+    if (data.containsKey('custom_focus_minutes')) {
+      context.handle(
+          _customFocusMinutesMeta,
+          customFocusMinutes.isAcceptableOrUnknown(
+              data['custom_focus_minutes']!, _customFocusMinutesMeta));
+    }
+    if (data.containsKey('custom_short_break_minutes')) {
+      context.handle(
+          _customShortBreakMinutesMeta,
+          customShortBreakMinutes.isAcceptableOrUnknown(
+              data['custom_short_break_minutes']!,
+              _customShortBreakMinutesMeta));
+    }
+    if (data.containsKey('custom_long_break_minutes')) {
+      context.handle(
+          _customLongBreakMinutesMeta,
+          customLongBreakMinutes.isAcceptableOrUnknown(
+              data['custom_long_break_minutes']!, _customLongBreakMinutesMeta));
+    }
+    if (data.containsKey('custom_long_break_interval')) {
+      context.handle(
+          _customLongBreakIntervalMeta,
+          customLongBreakInterval.isAcceptableOrUnknown(
+              data['custom_long_break_interval']!,
+              _customLongBreakIntervalMeta));
+    }
+    if (data.containsKey('auto_start_mode')) {
+      context.handle(
+          _autoStartModeMeta,
+          autoStartMode.isAcceptableOrUnknown(
+              data['auto_start_mode']!, _autoStartModeMeta));
+    }
     return context;
   }
 
@@ -1313,6 +1403,21 @@ class $DeskPreferencesTable extends DeskPreferences
           DriftSqlType.int, data['${effectivePrefix}minute_tick_interval'])!,
       recordLevel: attachedDatabase.typeMapping
           .read(DriftSqlType.double, data['${effectivePrefix}record_level'])!,
+      activeProfile: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}active_profile']),
+      customFocusMinutes: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}custom_focus_minutes'])!,
+      customShortBreakMinutes: attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}custom_short_break_minutes'])!,
+      customLongBreakMinutes: attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}custom_long_break_minutes'])!,
+      customLongBreakInterval: attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}custom_long_break_interval'])!,
+      autoStartMode: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}auto_start_mode'])!,
     );
   }
 
@@ -1370,6 +1475,20 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
 
   /// The record's level from the wheel on the vinyl deck, 0..1 of the master volume (schema v17).
   final double recordLevel;
+
+  /// The Pomodoro profile the dial was last set to: classic / monastic / sprint / custom; null = never chosen
+  /// (schema v18). Restored when the app starts, so a CUSTOM rhythm survives a restart.
+  final String? activeProfile;
+
+  /// The CUSTOM rhythm's own minutes and long-break interval, kept even while a preset is active (schema v18).
+  final int customFocusMinutes;
+  final int customShortBreakMinutes;
+  final int customLongBreakMinutes;
+  final int customLongBreakInterval;
+
+  /// What starts by itself when a phase ends: 0 nothing, 1 breaks only, 2 breaks and focus (schema v18). Replaces
+  /// autoStartNextPhase (true became 2), which is kept in sync for older code paths.
+  final int autoStartMode;
   const DeskPreference(
       {required this.id,
       required this.soundVolume,
@@ -1393,7 +1512,13 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
       this.proSurveyAskedAt,
       this.freeSurveyAskedAt,
       required this.minuteTickInterval,
-      required this.recordLevel});
+      required this.recordLevel,
+      this.activeProfile,
+      required this.customFocusMinutes,
+      required this.customShortBreakMinutes,
+      required this.customLongBreakMinutes,
+      required this.customLongBreakInterval,
+      required this.autoStartMode});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1428,6 +1553,14 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
     }
     map['minute_tick_interval'] = Variable<int>(minuteTickInterval);
     map['record_level'] = Variable<double>(recordLevel);
+    if (!nullToAbsent || activeProfile != null) {
+      map['active_profile'] = Variable<String>(activeProfile);
+    }
+    map['custom_focus_minutes'] = Variable<int>(customFocusMinutes);
+    map['custom_short_break_minutes'] = Variable<int>(customShortBreakMinutes);
+    map['custom_long_break_minutes'] = Variable<int>(customLongBreakMinutes);
+    map['custom_long_break_interval'] = Variable<int>(customLongBreakInterval);
+    map['auto_start_mode'] = Variable<int>(autoStartMode);
     return map;
   }
 
@@ -1464,6 +1597,14 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
           : Value(freeSurveyAskedAt),
       minuteTickInterval: Value(minuteTickInterval),
       recordLevel: Value(recordLevel),
+      activeProfile: activeProfile == null && nullToAbsent
+          ? const Value.absent()
+          : Value(activeProfile),
+      customFocusMinutes: Value(customFocusMinutes),
+      customShortBreakMinutes: Value(customShortBreakMinutes),
+      customLongBreakMinutes: Value(customLongBreakMinutes),
+      customLongBreakInterval: Value(customLongBreakInterval),
+      autoStartMode: Value(autoStartMode),
     );
   }
 
@@ -1497,6 +1638,15 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
           serializer.fromJson<DateTime?>(json['freeSurveyAskedAt']),
       minuteTickInterval: serializer.fromJson<int>(json['minuteTickInterval']),
       recordLevel: serializer.fromJson<double>(json['recordLevel']),
+      activeProfile: serializer.fromJson<String?>(json['activeProfile']),
+      customFocusMinutes: serializer.fromJson<int>(json['customFocusMinutes']),
+      customShortBreakMinutes:
+          serializer.fromJson<int>(json['customShortBreakMinutes']),
+      customLongBreakMinutes:
+          serializer.fromJson<int>(json['customLongBreakMinutes']),
+      customLongBreakInterval:
+          serializer.fromJson<int>(json['customLongBreakInterval']),
+      autoStartMode: serializer.fromJson<int>(json['autoStartMode']),
     );
   }
   @override
@@ -1527,6 +1677,14 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
       'freeSurveyAskedAt': serializer.toJson<DateTime?>(freeSurveyAskedAt),
       'minuteTickInterval': serializer.toJson<int>(minuteTickInterval),
       'recordLevel': serializer.toJson<double>(recordLevel),
+      'activeProfile': serializer.toJson<String?>(activeProfile),
+      'customFocusMinutes': serializer.toJson<int>(customFocusMinutes),
+      'customShortBreakMinutes':
+          serializer.toJson<int>(customShortBreakMinutes),
+      'customLongBreakMinutes': serializer.toJson<int>(customLongBreakMinutes),
+      'customLongBreakInterval':
+          serializer.toJson<int>(customLongBreakInterval),
+      'autoStartMode': serializer.toJson<int>(autoStartMode),
     };
   }
 
@@ -1553,7 +1711,13 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
           Value<DateTime?> proSurveyAskedAt = const Value.absent(),
           Value<DateTime?> freeSurveyAskedAt = const Value.absent(),
           int? minuteTickInterval,
-          double? recordLevel}) =>
+          double? recordLevel,
+          Value<String?> activeProfile = const Value.absent(),
+          int? customFocusMinutes,
+          int? customShortBreakMinutes,
+          int? customLongBreakMinutes,
+          int? customLongBreakInterval,
+          int? autoStartMode}) =>
       DeskPreference(
         id: id ?? this.id,
         soundVolume: soundVolume ?? this.soundVolume,
@@ -1584,6 +1748,16 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
             : this.freeSurveyAskedAt,
         minuteTickInterval: minuteTickInterval ?? this.minuteTickInterval,
         recordLevel: recordLevel ?? this.recordLevel,
+        activeProfile:
+            activeProfile.present ? activeProfile.value : this.activeProfile,
+        customFocusMinutes: customFocusMinutes ?? this.customFocusMinutes,
+        customShortBreakMinutes:
+            customShortBreakMinutes ?? this.customShortBreakMinutes,
+        customLongBreakMinutes:
+            customLongBreakMinutes ?? this.customLongBreakMinutes,
+        customLongBreakInterval:
+            customLongBreakInterval ?? this.customLongBreakInterval,
+        autoStartMode: autoStartMode ?? this.autoStartMode,
       );
   DeskPreference copyWithCompanion(DeskPreferencesCompanion data) {
     return DeskPreference(
@@ -1649,6 +1823,24 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
           : this.minuteTickInterval,
       recordLevel:
           data.recordLevel.present ? data.recordLevel.value : this.recordLevel,
+      activeProfile: data.activeProfile.present
+          ? data.activeProfile.value
+          : this.activeProfile,
+      customFocusMinutes: data.customFocusMinutes.present
+          ? data.customFocusMinutes.value
+          : this.customFocusMinutes,
+      customShortBreakMinutes: data.customShortBreakMinutes.present
+          ? data.customShortBreakMinutes.value
+          : this.customShortBreakMinutes,
+      customLongBreakMinutes: data.customLongBreakMinutes.present
+          ? data.customLongBreakMinutes.value
+          : this.customLongBreakMinutes,
+      customLongBreakInterval: data.customLongBreakInterval.present
+          ? data.customLongBreakInterval.value
+          : this.customLongBreakInterval,
+      autoStartMode: data.autoStartMode.present
+          ? data.autoStartMode.value
+          : this.autoStartMode,
     );
   }
 
@@ -1677,7 +1869,13 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
           ..write('proSurveyAskedAt: $proSurveyAskedAt, ')
           ..write('freeSurveyAskedAt: $freeSurveyAskedAt, ')
           ..write('minuteTickInterval: $minuteTickInterval, ')
-          ..write('recordLevel: $recordLevel')
+          ..write('recordLevel: $recordLevel, ')
+          ..write('activeProfile: $activeProfile, ')
+          ..write('customFocusMinutes: $customFocusMinutes, ')
+          ..write('customShortBreakMinutes: $customShortBreakMinutes, ')
+          ..write('customLongBreakMinutes: $customLongBreakMinutes, ')
+          ..write('customLongBreakInterval: $customLongBreakInterval, ')
+          ..write('autoStartMode: $autoStartMode')
           ..write(')'))
         .toString();
   }
@@ -1706,7 +1904,13 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
         proSurveyAskedAt,
         freeSurveyAskedAt,
         minuteTickInterval,
-        recordLevel
+        recordLevel,
+        activeProfile,
+        customFocusMinutes,
+        customShortBreakMinutes,
+        customLongBreakMinutes,
+        customLongBreakInterval,
+        autoStartMode
       ]);
   @override
   bool operator ==(Object other) =>
@@ -1734,7 +1938,13 @@ class DeskPreference extends DataClass implements Insertable<DeskPreference> {
           other.proSurveyAskedAt == this.proSurveyAskedAt &&
           other.freeSurveyAskedAt == this.freeSurveyAskedAt &&
           other.minuteTickInterval == this.minuteTickInterval &&
-          other.recordLevel == this.recordLevel);
+          other.recordLevel == this.recordLevel &&
+          other.activeProfile == this.activeProfile &&
+          other.customFocusMinutes == this.customFocusMinutes &&
+          other.customShortBreakMinutes == this.customShortBreakMinutes &&
+          other.customLongBreakMinutes == this.customLongBreakMinutes &&
+          other.customLongBreakInterval == this.customLongBreakInterval &&
+          other.autoStartMode == this.autoStartMode);
 }
 
 class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
@@ -1761,6 +1971,12 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
   final Value<DateTime?> freeSurveyAskedAt;
   final Value<int> minuteTickInterval;
   final Value<double> recordLevel;
+  final Value<String?> activeProfile;
+  final Value<int> customFocusMinutes;
+  final Value<int> customShortBreakMinutes;
+  final Value<int> customLongBreakMinutes;
+  final Value<int> customLongBreakInterval;
+  final Value<int> autoStartMode;
   const DeskPreferencesCompanion({
     this.id = const Value.absent(),
     this.soundVolume = const Value.absent(),
@@ -1785,6 +2001,12 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
     this.freeSurveyAskedAt = const Value.absent(),
     this.minuteTickInterval = const Value.absent(),
     this.recordLevel = const Value.absent(),
+    this.activeProfile = const Value.absent(),
+    this.customFocusMinutes = const Value.absent(),
+    this.customShortBreakMinutes = const Value.absent(),
+    this.customLongBreakMinutes = const Value.absent(),
+    this.customLongBreakInterval = const Value.absent(),
+    this.autoStartMode = const Value.absent(),
   });
   DeskPreferencesCompanion.insert({
     this.id = const Value.absent(),
@@ -1810,6 +2032,12 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
     this.freeSurveyAskedAt = const Value.absent(),
     this.minuteTickInterval = const Value.absent(),
     this.recordLevel = const Value.absent(),
+    this.activeProfile = const Value.absent(),
+    this.customFocusMinutes = const Value.absent(),
+    this.customShortBreakMinutes = const Value.absent(),
+    this.customLongBreakMinutes = const Value.absent(),
+    this.customLongBreakInterval = const Value.absent(),
+    this.autoStartMode = const Value.absent(),
   });
   static Insertable<DeskPreference> custom({
     Expression<int>? id,
@@ -1835,6 +2063,12 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
     Expression<DateTime>? freeSurveyAskedAt,
     Expression<int>? minuteTickInterval,
     Expression<double>? recordLevel,
+    Expression<String>? activeProfile,
+    Expression<int>? customFocusMinutes,
+    Expression<int>? customShortBreakMinutes,
+    Expression<int>? customLongBreakMinutes,
+    Expression<int>? customLongBreakInterval,
+    Expression<int>? autoStartMode,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1865,6 +2099,16 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
       if (minuteTickInterval != null)
         'minute_tick_interval': minuteTickInterval,
       if (recordLevel != null) 'record_level': recordLevel,
+      if (activeProfile != null) 'active_profile': activeProfile,
+      if (customFocusMinutes != null)
+        'custom_focus_minutes': customFocusMinutes,
+      if (customShortBreakMinutes != null)
+        'custom_short_break_minutes': customShortBreakMinutes,
+      if (customLongBreakMinutes != null)
+        'custom_long_break_minutes': customLongBreakMinutes,
+      if (customLongBreakInterval != null)
+        'custom_long_break_interval': customLongBreakInterval,
+      if (autoStartMode != null) 'auto_start_mode': autoStartMode,
     });
   }
 
@@ -1891,7 +2135,13 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
       Value<DateTime?>? proSurveyAskedAt,
       Value<DateTime?>? freeSurveyAskedAt,
       Value<int>? minuteTickInterval,
-      Value<double>? recordLevel}) {
+      Value<double>? recordLevel,
+      Value<String?>? activeProfile,
+      Value<int>? customFocusMinutes,
+      Value<int>? customShortBreakMinutes,
+      Value<int>? customLongBreakMinutes,
+      Value<int>? customLongBreakInterval,
+      Value<int>? autoStartMode}) {
     return DeskPreferencesCompanion(
       id: id ?? this.id,
       soundVolume: soundVolume ?? this.soundVolume,
@@ -1917,6 +2167,15 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
       freeSurveyAskedAt: freeSurveyAskedAt ?? this.freeSurveyAskedAt,
       minuteTickInterval: minuteTickInterval ?? this.minuteTickInterval,
       recordLevel: recordLevel ?? this.recordLevel,
+      activeProfile: activeProfile ?? this.activeProfile,
+      customFocusMinutes: customFocusMinutes ?? this.customFocusMinutes,
+      customShortBreakMinutes:
+          customShortBreakMinutes ?? this.customShortBreakMinutes,
+      customLongBreakMinutes:
+          customLongBreakMinutes ?? this.customLongBreakMinutes,
+      customLongBreakInterval:
+          customLongBreakInterval ?? this.customLongBreakInterval,
+      autoStartMode: autoStartMode ?? this.autoStartMode,
     );
   }
 
@@ -1993,6 +2252,27 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
     if (recordLevel.present) {
       map['record_level'] = Variable<double>(recordLevel.value);
     }
+    if (activeProfile.present) {
+      map['active_profile'] = Variable<String>(activeProfile.value);
+    }
+    if (customFocusMinutes.present) {
+      map['custom_focus_minutes'] = Variable<int>(customFocusMinutes.value);
+    }
+    if (customShortBreakMinutes.present) {
+      map['custom_short_break_minutes'] =
+          Variable<int>(customShortBreakMinutes.value);
+    }
+    if (customLongBreakMinutes.present) {
+      map['custom_long_break_minutes'] =
+          Variable<int>(customLongBreakMinutes.value);
+    }
+    if (customLongBreakInterval.present) {
+      map['custom_long_break_interval'] =
+          Variable<int>(customLongBreakInterval.value);
+    }
+    if (autoStartMode.present) {
+      map['auto_start_mode'] = Variable<int>(autoStartMode.value);
+    }
     return map;
   }
 
@@ -2021,7 +2301,13 @@ class DeskPreferencesCompanion extends UpdateCompanion<DeskPreference> {
           ..write('proSurveyAskedAt: $proSurveyAskedAt, ')
           ..write('freeSurveyAskedAt: $freeSurveyAskedAt, ')
           ..write('minuteTickInterval: $minuteTickInterval, ')
-          ..write('recordLevel: $recordLevel')
+          ..write('recordLevel: $recordLevel, ')
+          ..write('activeProfile: $activeProfile, ')
+          ..write('customFocusMinutes: $customFocusMinutes, ')
+          ..write('customShortBreakMinutes: $customShortBreakMinutes, ')
+          ..write('customLongBreakMinutes: $customLongBreakMinutes, ')
+          ..write('customLongBreakInterval: $customLongBreakInterval, ')
+          ..write('autoStartMode: $autoStartMode')
           ..write(')'))
         .toString();
   }
@@ -2496,6 +2782,12 @@ typedef $$DeskPreferencesTableCreateCompanionBuilder = DeskPreferencesCompanion
   Value<DateTime?> freeSurveyAskedAt,
   Value<int> minuteTickInterval,
   Value<double> recordLevel,
+  Value<String?> activeProfile,
+  Value<int> customFocusMinutes,
+  Value<int> customShortBreakMinutes,
+  Value<int> customLongBreakMinutes,
+  Value<int> customLongBreakInterval,
+  Value<int> autoStartMode,
 });
 typedef $$DeskPreferencesTableUpdateCompanionBuilder = DeskPreferencesCompanion
     Function({
@@ -2522,6 +2814,12 @@ typedef $$DeskPreferencesTableUpdateCompanionBuilder = DeskPreferencesCompanion
   Value<DateTime?> freeSurveyAskedAt,
   Value<int> minuteTickInterval,
   Value<double> recordLevel,
+  Value<String?> activeProfile,
+  Value<int> customFocusMinutes,
+  Value<int> customShortBreakMinutes,
+  Value<int> customLongBreakMinutes,
+  Value<int> customLongBreakInterval,
+  Value<int> autoStartMode,
 });
 
 class $$DeskPreferencesTableFilterComposer
@@ -2614,6 +2912,28 @@ class $$DeskPreferencesTableFilterComposer
 
   ColumnFilters<double> get recordLevel => $composableBuilder(
       column: $table.recordLevel, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get activeProfile => $composableBuilder(
+      column: $table.activeProfile, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get customFocusMinutes => $composableBuilder(
+      column: $table.customFocusMinutes,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get customShortBreakMinutes => $composableBuilder(
+      column: $table.customShortBreakMinutes,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get customLongBreakMinutes => $composableBuilder(
+      column: $table.customLongBreakMinutes,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get customLongBreakInterval => $composableBuilder(
+      column: $table.customLongBreakInterval,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get autoStartMode => $composableBuilder(
+      column: $table.autoStartMode, builder: (column) => ColumnFilters(column));
 }
 
 class $$DeskPreferencesTableOrderingComposer
@@ -2711,6 +3031,30 @@ class $$DeskPreferencesTableOrderingComposer
 
   ColumnOrderings<double> get recordLevel => $composableBuilder(
       column: $table.recordLevel, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get activeProfile => $composableBuilder(
+      column: $table.activeProfile,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get customFocusMinutes => $composableBuilder(
+      column: $table.customFocusMinutes,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get customShortBreakMinutes => $composableBuilder(
+      column: $table.customShortBreakMinutes,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get customLongBreakMinutes => $composableBuilder(
+      column: $table.customLongBreakMinutes,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get customLongBreakInterval => $composableBuilder(
+      column: $table.customLongBreakInterval,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get autoStartMode => $composableBuilder(
+      column: $table.autoStartMode,
+      builder: (column) => ColumnOrderings(column));
 }
 
 class $$DeskPreferencesTableAnnotationComposer
@@ -2790,6 +3134,24 @@ class $$DeskPreferencesTableAnnotationComposer
 
   GeneratedColumn<double> get recordLevel => $composableBuilder(
       column: $table.recordLevel, builder: (column) => column);
+
+  GeneratedColumn<String> get activeProfile => $composableBuilder(
+      column: $table.activeProfile, builder: (column) => column);
+
+  GeneratedColumn<int> get customFocusMinutes => $composableBuilder(
+      column: $table.customFocusMinutes, builder: (column) => column);
+
+  GeneratedColumn<int> get customShortBreakMinutes => $composableBuilder(
+      column: $table.customShortBreakMinutes, builder: (column) => column);
+
+  GeneratedColumn<int> get customLongBreakMinutes => $composableBuilder(
+      column: $table.customLongBreakMinutes, builder: (column) => column);
+
+  GeneratedColumn<int> get customLongBreakInterval => $composableBuilder(
+      column: $table.customLongBreakInterval, builder: (column) => column);
+
+  GeneratedColumn<int> get autoStartMode => $composableBuilder(
+      column: $table.autoStartMode, builder: (column) => column);
 }
 
 class $$DeskPreferencesTableTableManager extends RootTableManager<
@@ -2842,6 +3204,12 @@ class $$DeskPreferencesTableTableManager extends RootTableManager<
             Value<DateTime?> freeSurveyAskedAt = const Value.absent(),
             Value<int> minuteTickInterval = const Value.absent(),
             Value<double> recordLevel = const Value.absent(),
+            Value<String?> activeProfile = const Value.absent(),
+            Value<int> customFocusMinutes = const Value.absent(),
+            Value<int> customShortBreakMinutes = const Value.absent(),
+            Value<int> customLongBreakMinutes = const Value.absent(),
+            Value<int> customLongBreakInterval = const Value.absent(),
+            Value<int> autoStartMode = const Value.absent(),
           }) =>
               DeskPreferencesCompanion(
             id: id,
@@ -2867,6 +3235,12 @@ class $$DeskPreferencesTableTableManager extends RootTableManager<
             freeSurveyAskedAt: freeSurveyAskedAt,
             minuteTickInterval: minuteTickInterval,
             recordLevel: recordLevel,
+            activeProfile: activeProfile,
+            customFocusMinutes: customFocusMinutes,
+            customShortBreakMinutes: customShortBreakMinutes,
+            customLongBreakMinutes: customLongBreakMinutes,
+            customLongBreakInterval: customLongBreakInterval,
+            autoStartMode: autoStartMode,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -2892,6 +3266,12 @@ class $$DeskPreferencesTableTableManager extends RootTableManager<
             Value<DateTime?> freeSurveyAskedAt = const Value.absent(),
             Value<int> minuteTickInterval = const Value.absent(),
             Value<double> recordLevel = const Value.absent(),
+            Value<String?> activeProfile = const Value.absent(),
+            Value<int> customFocusMinutes = const Value.absent(),
+            Value<int> customShortBreakMinutes = const Value.absent(),
+            Value<int> customLongBreakMinutes = const Value.absent(),
+            Value<int> customLongBreakInterval = const Value.absent(),
+            Value<int> autoStartMode = const Value.absent(),
           }) =>
               DeskPreferencesCompanion.insert(
             id: id,
@@ -2917,6 +3297,12 @@ class $$DeskPreferencesTableTableManager extends RootTableManager<
             freeSurveyAskedAt: freeSurveyAskedAt,
             minuteTickInterval: minuteTickInterval,
             recordLevel: recordLevel,
+            activeProfile: activeProfile,
+            customFocusMinutes: customFocusMinutes,
+            customShortBreakMinutes: customShortBreakMinutes,
+            customLongBreakMinutes: customLongBreakMinutes,
+            customLongBreakInterval: customLongBreakInterval,
+            autoStartMode: autoStartMode,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (

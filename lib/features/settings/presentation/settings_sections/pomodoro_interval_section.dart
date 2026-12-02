@@ -25,7 +25,7 @@ class _PomodoroIntervalEngineSection extends ConsumerWidget {
     final customProfile = timerState.customProfile;
     final isRunning = timerState.isRunning;
     final prefsGoal = ref.watch(deskPreferencesControllerProvider.select((p) => p.dailyGoalCycles));
-    final autoStart = ref.watch(deskPreferencesControllerProvider.select((p) => p.autoStartNextPhase));
+    final autoStart = ref.watch(deskPreferencesControllerProvider.select((p) => p.autoStartMode));
     final dayStart = ref.watch(deskPreferencesControllerProvider.select((p) => p.dayStartHour));
     final weekSunday = ref.watch(deskPreferencesControllerProvider.select((p) => p.weekStartsOnSunday));
 
@@ -287,43 +287,49 @@ class _PomodoroIntervalEngineSection extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
 
-              // Auto-start: the break follows the focus (and the focus the break) without pressing START.
+              // Auto-start: OFF, breaks only (the break follows a focus session, the next focus waits for START), or
+              // every phase.
+              Text(
+                'AUTO-START NEXT PHASE',
+                style: TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.0,
+                  color: primaryTextColor,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                switch (autoStart) {
+                  autoStartBreaks => 'A break starts on its own after the chime; focus waits for you.',
+                  autoStartAll => 'When a phase ends, the next one starts on its own after the chime.',
+                  _ => 'Every phase waits for you to start it.',
+                },
+                key: const ValueKey('auto_start_caption'),
+                style: TextStyle(fontFamily: 'monospace', fontSize: 9.0, color: secondaryTextColor),
+              ),
+              const SizedBox(height: 8),
               Row(
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'AUTO-START NEXT PHASE',
-                          style: TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 1.0,
-                            color: primaryTextColor,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'When a phase ends, the next one starts on its own after the chime.',
-                          style: TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 9.0,
-                            color: secondaryTextColor,
-                          ),
-                        ),
-                      ],
+                  for (final (mode, label, key) in const [
+                    (autoStartOff, 'OFF', 'auto_start_off'),
+                    (autoStartBreaks, 'BREAKS ONLY', 'auto_start_breaks'),
+                    (autoStartAll, 'ALL', 'auto_start_all'),
+                  ]) ...[
+                    if (mode != autoStartOff) const SizedBox(width: 6),
+                    Expanded(
+                      child: _MinuteTickKey(
+                        key: ValueKey(key),
+                        label: label,
+                        selected: autoStart == mode,
+                        isDark: isDark,
+                        borderColor: borderColor,
+                        secondaryTextColor: secondaryTextColor,
+                        onTap: () => ref.read(deskPreferencesControllerProvider.notifier).setAutoStartMode(mode),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  HardwareToggle(
-                    key: const ValueKey('auto_start_next_phase_switch'),
-                    value: autoStart,
-                    isDark: isDark,
-                    onChanged: (val) =>
-                        ref.read(deskPreferencesControllerProvider.notifier).setAutoStartNextPhase(val),
-                  ),
+                  ],
                 ],
               ),
             ],
