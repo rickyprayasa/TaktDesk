@@ -486,9 +486,10 @@ class _CompactRecordSleeveCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // The sleeve and its record (an empty sleeve takes only its own width).
+          // The sleeve and its record. Always the same width, so the title beside it stays put whether the record is
+          // in its sleeve or on the platter.
           SizedBox(
-            width: isSelected ? 104 : 140,
+            width: 140,
             height: 104,
             child: Stack(
               children: [

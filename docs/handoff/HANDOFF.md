@@ -28,6 +28,11 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-02 (f) — Record gallery: the title no longer jumps when a record is loaded  (status: committed)
+- Owner: loading a record moved its title/subtitle/key left. The empty sleeve's box was narrowed (140 → 104 px) while
+  its record was on the platter. The box is now always 140 px; the empty space is where the record was.
+- `vinyl_disc_drawer_widget_test`: the title's position is the same before and after LOAD TO PLATTER.
+
 ## 2026-12-02 (e) — Vinyl: level wheel overflowed on a narrow desk  (status: committed; vinyl tests green)
 - Owner (window ~370 px wide): the thumbwheel was gone, replaced by a "RIGHT OVERFLOWED BY 14 PIXELS" stripe. The deck
   row was fixed-width (280 deck + 4 + 29 plate = 313) and the chassis had ~299 px there.

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:takt_desk/core/audio/audio_service.dart';
 import 'package:takt_desk/core/audio/sound_effect.dart';
 import 'package:takt_desk/features/settings/presentation/settings_controller.dart';
+import 'package:takt_desk/features/vinyl/domain/vinyl_track.dart';
 import 'package:takt_desk/features/vinyl/presentation/vinyl_controller.dart';
 import 'package:takt_desk/features/vinyl/presentation/widgets/vinyl_disc_drawer_widget.dart';
 
@@ -225,12 +226,16 @@ void main() {
 
       final loadButton = find.byKey(const ValueKey('load_track_button_1'));
       expect(loadButton, findsOneWidget);
+      final title = find.text(VinylTrack.presets[1].name.toUpperCase());
+      final titleBefore = tester.getTopLeft(title);
       await tester.tap(loadButton);
       await tester.pumpAndSettle();
 
       // Track 1 is now on platter
       expect(find.text('ON PLATTER'), findsOneWidget);
       expect(find.byKey(const ValueKey('load_track_button_1')), findsNothing);
+      // Its sleeve is empty now, but the title beside it stays where it was.
+      expect(tester.getTopLeft(title), titleBefore);
     });
 
     testWidgets('Drawer 2 provides free tracks 10 to 13 (Harmonics), and premium track 14 triggers Studio Pro dialog', (tester) async {
