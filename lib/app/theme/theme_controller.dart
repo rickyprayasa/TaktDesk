@@ -33,6 +33,9 @@ class ChassisThemeState {
   List<Color> get plateGradient =>
       isDarkMode ? edition.plateGradientDark : edition.plateGradientLight;
 
+  /// The edition's turned hardware metal (dial bezel, crown, tonearm); see [HardwareEditionMetal].
+  List<Color> get hardwareMetal => edition.hardwareMetal(isDarkMode);
+
   Color get rivetColor =>
       isDarkMode ? edition.rivetDark : edition.rivetLight;
 

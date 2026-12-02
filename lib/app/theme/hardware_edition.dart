@@ -423,3 +423,24 @@ extension HardwareEditionDial on HardwareEdition {
     }
   }
 }
+
+/// The metal of an edition's turned hardware: dial bezel, crown, tonearm. Most editions use their plate's own
+/// finish; the two named for a metal show it, polished, so their hardware reads as brass and copper.
+extension HardwareEditionMetal on HardwareEdition {
+  List<Color> hardwareMetal(bool dark) => switch (type) {
+        HardwareEditionType.rawBrassPatina => dark
+            ? const [Color(0xFFB99652), Color(0xFF86672F), Color(0xFF55411D)]
+            : const [Color(0xFFE9D08E), Color(0xFFC8A55A), Color(0xFF9A7A3B)],
+        HardwareEditionType.copperHearthAsh => dark
+            ? const [Color(0xFFC27C56), Color(0xFF8C4D31), Color(0xFF5A2F1F)]
+            : const [Color(0xFFEBAE8B), Color(0xFFC97F5A), Color(0xFF9A5A3B)],
+        _ => dark ? plateGradientDark : plateGradientLight,
+      };
+
+  /// Editions whose surface has a strong figure (wood grain, carbon flakes, zinc spangles): their keys, drawer fronts
+  /// and plates carry it too, so they look cut from the same material as the panel.
+  bool get hasFiguredSurface =>
+      textureType == HardwareTextureType.organicWalnut ||
+      textureType == HardwareTextureType.forgedCarbon ||
+      textureType == HardwareTextureType.galvanizedSpangle;
+}

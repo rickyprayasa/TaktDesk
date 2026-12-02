@@ -192,7 +192,7 @@ class _ChronoDialWidgetState extends ConsumerState<ChronoDialWidget> {
                                   isRunning: state.isRunning,
                                   needleColor: effectiveNeedleColor,
                                   filamentColor: effectiveFilamentColor,
-                                  outerBezelGradient: themeState.plateGradient,
+                                  outerBezelGradient: themeState.hardwareMetal,
                                   innerBezelColor: themeState.borderColor,
                                   textureType: themeState.textureType,
                                   isDark: themeState.isDarkMode,
@@ -257,7 +257,7 @@ class _ChronoDialWidgetState extends ConsumerState<ChronoDialWidget> {
                         ref.read(chronoDialProvider.notifier).cancelCalibration();
                       }
                     },
-                    gradientColors: themeState.plateGradient,
+                    gradientColors: themeState.hardwareMetal,
                     borderColor: themeState.borderColor,
                     stemColor: themeState.moduleChassisColor,
                   ),

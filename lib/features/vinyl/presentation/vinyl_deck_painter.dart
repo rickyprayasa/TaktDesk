@@ -300,7 +300,12 @@ class VinylDeckPainter extends CustomPainter {
     // On the post the arm lies higher than on the record.
     final tipHeight = 3.5 - 2.0 * swing + lift;
 
-    final metal = tonearmGradient ?? const [Color(0xFFF0ECE3), Color(0xFFBDC3CC), Color(0xFF8E95A0)];
+    // On the darkest editions the plate's own metal is nearly the plinth's colour and the tube vanished into it:
+    // a very dark metal is drawn as satin steel tinted by it, so the arm always reads against the deck.
+    final metal = [
+      for (final c in tonearmGradient ?? const [Color(0xFFF0ECE3), Color(0xFFBDC3CC), Color(0xFF8E95A0)])
+        isDark && c.computeLuminance() < 0.06 ? Color.lerp(c, const Color(0xFF9DA3AC), 0.42)! : c,
+    ];
     final tubeHi = Color.lerp(metal.first, Colors.white, isDark ? 0.35 : 0.2)!;
     final tubeMid = Color.lerp(metal.first, metal.last, 0.35)!;
     final tubeLo = Color.lerp(metal.last, Colors.black, isDark ? 0.45 : 0.3)!;

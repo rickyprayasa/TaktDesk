@@ -7,6 +7,7 @@ import 'vinyl_controller.dart';
 import 'vinyl_deck_painter.dart';
 import '../../../app/theme/takt_typography.dart';
 import '../../../app/theme/theme_controller.dart';
+import '../../../app/theme/widgets/hardware_key.dart';
 import '../../../app/theme/widgets/hardware_parts.dart';
 import '../../../app/theme/widgets/material_chassis_box.dart';
 import '../../../app/theme/widgets/thumb_wheel.dart';
@@ -240,7 +241,7 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
                                 rotationAngle: 0,
                                 needleOnRecord: state.needleOnRecord,
                                 armProgress: _armAnimation.value,
-                                tonearmGradient: themeState.plateGradient,
+                                tonearmGradient: themeState.hardwareMetal,
                                 armPivotBorderColor: themeState.borderColor,
                                 isDark: themeState.isDarkMode,
                               ),
@@ -266,6 +267,7 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
                     plate: themeState.plateGradient,
                     border: themeState.borderColor,
                     screwColor: themeState.rivetColor,
+                    figure: HardwareCapStyle.fromChassis(themeState),
                     child: ThumbWheel(
                     key: const ValueKey('vinyl_record_level_wheel'),
                     axis: Axis.vertical,

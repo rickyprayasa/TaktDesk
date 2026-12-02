@@ -206,6 +206,9 @@ class HardwareEscutcheon extends StatelessWidget {
   final Color screwColor;
   final EdgeInsets padding;
 
+  /// The edition's surface figure on the plate (see [HardwareCapStyle.texture]), or null.
+  final HardwareCapStyle? figure;
+
   const HardwareEscutcheon({
     super.key,
     required this.child,
@@ -214,7 +217,10 @@ class HardwareEscutcheon extends StatelessWidget {
     required this.border,
     required this.screwColor,
     this.padding = const EdgeInsets.fromLTRB(4, 12, 4, 12),
+    this.figure,
   });
+
+  Widget _figured(Widget face, BorderRadius radius) => figure?.figured(face, radius) ?? face;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -232,7 +238,7 @@ class HardwareEscutcheon extends StatelessWidget {
             ...slabEdge(plate.last, dark: isDark, thickness: 2.0),
           ],
         ),
-        child: Stack(
+        child: _figured(Stack(
           children: [
             // the chamfer catching the light along the top
             Positioned(
@@ -255,6 +261,6 @@ class HardwareEscutcheon extends StatelessWidget {
               child: Center(child: HardwareScrew(color: screwColor, slotAngle: -0.15)),
             ),
           ],
-        ),
+        ), BorderRadius.circular(6)),
       );
 }

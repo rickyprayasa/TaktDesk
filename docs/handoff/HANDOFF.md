@@ -28,6 +28,20 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-02 (k) — Editions polished for the 3D hardware  (status: committed; full suite 613 green, -j 1)
+- Contact sheet of all 12 editions × DIAL/TASKS/VINYL (`film_capture/stills_test.dart` "grid <edition> <module>";
+  sheets built with a PIL script in the session scratchpad). Three things to polish, all done:
+  1. **Brass & Copper hardware metal.** `HardwareEditionMetal.hardwareMetal(dark)` (hardware_edition.dart) gives
+     polished brass / copper for those two editions, the plate for the rest; `ChassisThemeState.hardwareMetal`.
+     Used for the dial bezel and crown (desk and opening) and the vinyl tonearm.
+  2. **Figured surfaces on the 3D parts.** `HardwareEditionMetal.hasFiguredSurface` (walnut, forged carbon,
+     galvanized steel). `HardwareCapStyle` carries `texture`/`textureDark` (set by `fromChassis`) and
+     `figured(child, radius)` paints the edition's `MaterialTexturePainter` under the content (walnut and spangle
+     drawn twice: tuned for the big panel, too faint on a cap). Applied to every `HardwareKey` (so drawer fronts too),
+     `HardwareEscutcheon` (`figure:`) and `PaperSlot`.
+  3. **Tonearm contrast.** Very dark metals (luminance < 0.06) are drawn as satin steel tinted by them in dark mode.
+- Test updated: `chrono_dial_widget_test` brass edition expects the brass hardware metal.
+
 ## 2026-12-02 (j) — Dial and crown made realistic; the opening draws the desk's own dial  (status: committed; 206 timer/opening/app/tool tests green)
 - Owner: the opening's crown (drum) and the desk crown differed; the desk dial itself was the least realistic
   hardware left, so matching only the crown would not fit. Agreed: raise the dial and the crown together, and make

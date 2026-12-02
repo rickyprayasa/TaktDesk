@@ -100,7 +100,6 @@ class PaperSlot extends ConsumerWidget {
     return Container(
       height: 14,
       margin: const EdgeInsets.only(bottom: 5),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(4),
         gradient: LinearGradient(
@@ -118,7 +117,11 @@ class PaperSlot extends ConsumerWidget {
           ...slabEdge(themeState.plateGradient.last, dark: themeState.isDarkMode, thickness: 1.8),
         ],
       ),
-      child: Row(
+      // the bezel carries the edition's surface figure, like the keys
+      child: HardwareCapStyle.fromChassis(themeState).figured(
+        Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        child: Row(
         children: [
           HardwareScrew(color: themeState.rivetColor, size: 4, slotAngle: 0.5),
           const SizedBox(width: 6),
@@ -145,6 +148,9 @@ class PaperSlot extends ConsumerWidget {
           const SizedBox(width: 6),
           HardwareScrew(color: themeState.rivetColor, size: 4, slotAngle: -0.4),
         ],
+        ),
+        ),
+        BorderRadius.circular(4),
       ),
     );
   }

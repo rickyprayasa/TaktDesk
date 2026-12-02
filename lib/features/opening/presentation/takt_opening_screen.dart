@@ -394,7 +394,7 @@ class _OpeningDial extends StatelessWidget {
                     isRunning: needleTurns > 0,
                     needleColor: theme.needleColor,
                     filamentColor: theme.filamentColor,
-                    outerBezelGradient: theme.plateGradient,
+                    outerBezelGradient: theme.hardwareMetal,
                     innerBezelColor: theme.borderColor,
                     textureType: theme.textureType,
                     isDark: dark,
@@ -431,7 +431,7 @@ class _OpeningDial extends StatelessWidget {
             child: CrownPushButton(
               isPressed: false,
               onTap: () {},
-              gradientColors: theme.plateGradient,
+              gradientColors: theme.hardwareMetal,
               borderColor: theme.borderColor,
               stemColor: theme.moduleChassisColor,
             ),

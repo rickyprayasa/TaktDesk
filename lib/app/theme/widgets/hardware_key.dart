@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import '../../../core/audio/hardware_sound.dart';
 import '../../../core/audio/sound_effect.dart';
 import '../../../core/haptics/haptic_service.dart';
+import '../hardware_edition.dart';
 import '../takt_colors.dart';
 import '../theme_controller.dart';
+import 'material_texture_painter.dart';
 
 /// The keycap material for [HardwareKey] and [HardwareRoundButton]: the cap's face from [top] to [bottom], the
 /// [skirt] (the key's body seen below the cap) and the [edge] round the cap.
@@ -15,7 +17,19 @@ class HardwareCapStyle {
   final Color skirt;
   final Color edge;
 
-  const HardwareCapStyle({required this.top, required this.bottom, required this.skirt, required this.edge});
+  /// The edition's surface figure carried onto the cap (walnut grain, carbon flakes, zinc spangles), or null for a
+  /// plain cap; [textureDark] picks its dark-mode rendering.
+  final HardwareTextureType? texture;
+  final bool textureDark;
+
+  const HardwareCapStyle({
+    required this.top,
+    required this.bottom,
+    required this.skirt,
+    required this.edge,
+    this.texture,
+    this.textureDark = true,
+  });
 
   /// The settings panel's neutral keys.
   factory HardwareCapStyle.neutral(bool isDark) => isDark
@@ -30,6 +44,8 @@ class HardwareCapStyle {
         canvas: theme.canvasColor,
         border: theme.borderColor,
         dark: theme.hasDarkChassis,
+        texture: theme.edition.hasFiguredSurface ? theme.textureType : null,
+        textureDark: theme.isDarkMode,
       );
 
   /// Keys cut from any edition's plate (e.g. on that edition's card in the gallery).
@@ -38,13 +54,35 @@ class HardwareCapStyle {
     required Color canvas,
     required Color border,
     required bool dark,
+    HardwareTextureType? texture,
+    bool textureDark = true,
   }) =>
       HardwareCapStyle(
         top: Color.lerp(plate.first, Colors.white, dark ? 0.07 : 0.3)!,
         bottom: plate.last,
         skirt: Color.lerp(canvas, Colors.black, dark ? 0.55 : 0.35)!,
         edge: border,
+        texture: texture,
+        textureDark: textureDark,
       );
+
+  /// [child] on this cap's surface figure, when it has one.
+  Widget figured(Widget child, BorderRadius radius) {
+    final t = texture;
+    if (t == null) return child;
+    final figure = MaterialTexturePainter(textureType: t, isDark: textureDark, chassisColor: bottom);
+    // Wood grain and zinc spangles are tuned for the big panel and fade out on a small cap: drawn twice there.
+    final twice = t == HardwareTextureType.organicWalnut || t == HardwareTextureType.galvanizedSpangle;
+    return ClipRRect(
+      borderRadius: radius,
+      child: RepaintBoundary(
+        child: CustomPaint(
+          painter: figure,
+          child: twice ? CustomPaint(painter: figure, child: child) : child,
+        ),
+      ),
+    );
+  }
 }
 
 /// A raised push key, like the keys on a tape deck: a cap standing on its skirt that sinks when pressed.
@@ -146,8 +184,7 @@ class _HardwareKeyState extends State<HardwareKey> {
           ),
         ],
       ),
-      padding: widget.padding,
-      child: Column(
+      child: cap.figured(Padding(padding: widget.padding, child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -169,7 +206,7 @@ class _HardwareKeyState extends State<HardwareKey> {
             ),
           widget.child,
         ],
-      ),
+      )), radius),
     );
 
     return Semantics(

@@ -416,12 +416,14 @@ void main() {
     // Verify ChronoDialPainter configured with brass plate gradient and border color
     customPaint = tester.widget<CustomPaint>(dialFinder);
     painter = customPaint.painter as ChronoDialPainter;
-    expect(painter.outerBezelGradient, equals(HardwareEdition.rawBrassPatina.plateGradientDark));
+    // The bezel and crown are turned brass (the edition's hardware metal), not the dark plate.
+    expect(painter.outerBezelGradient, equals(HardwareEdition.rawBrassPatina.hardwareMetal(true)));
+    expect(painter.outerBezelGradient, isNot(equals(HardwareEdition.rawBrassPatina.plateGradientDark)));
     expect(painter.innerBezelColor, equals(HardwareEdition.rawBrassPatina.darkBorder));
 
     // Verify CrownPushButton adapts to rawBrassPatina
     crownWidget = tester.widget<CrownPushButton>(find.byType(CrownPushButton));
-    expect(crownWidget.gradientColors, equals(HardwareEdition.rawBrassPatina.plateGradientDark));
+    expect(crownWidget.gradientColors, equals(HardwareEdition.rawBrassPatina.hardwareMetal(true)));
     expect(crownWidget.borderColor, equals(HardwareEdition.rawBrassPatina.darkBorder));
     expect(crownWidget.stemColor, equals(HardwareEdition.rawBrassPatina.darkModuleBg));
 
