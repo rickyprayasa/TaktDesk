@@ -205,6 +205,32 @@ void main() {
     expect(row.taskId, 7);
   });
 
+  test('schema v19: purging the archive clears the drawer, keeps focused slips for analytics', () async {
+    final focused = await db.addTask('Draft chapter 3');
+    final idle = await db.addTask('Never started');
+    final other = await db.addTask('Still in the drawer');
+    for (final id in [focused, idle, other]) {
+      await db.archiveTask(id);
+    }
+    await db.recordTimerSession(targetMinutes: 25, elapsedSeconds: 1500, startedAt: DateTime(2026, 12, 2, 9), taskId: focused);
+    await db.recordTimerSession(targetMinutes: 25, elapsedSeconds: 1500, startedAt: DateTime(2026, 12, 2, 10), taskId: other);
+
+    await db.purgeArchivedTasks([focused, idle]);
+    expect((await db.watchArchivedTasks().first).map((t) => t.title), ['Still in the drawer']);
+    final rows = {for (final t in await db.select(db.tasks).get()) t.title: t.isPurged};
+    expect(rows, {'Draft chapter 3': true, 'Still in the drawer': false},
+        reason: 'the focused slip is kept (hidden), the one that never took focus is gone');
+
+    await db.clearArchivedTasks();
+    expect(await db.watchArchivedTasks().first, isEmpty);
+    expect((await db.select(db.tasks).get()).every((t) => t.isPurged), isTrue);
+    expect(await db.watchActiveTasks().first, isEmpty, reason: 'purged slips never come back to the dispenser');
+
+    // PURGE SESSION LOGS: the history goes, and the slips only kept for it with it.
+    await db.clearTimerSessions();
+    expect(await db.select(db.tasks).get(), isEmpty);
+  });
+
   test('schema v14: a new install has not seen the walkthrough; finishing it is remembered', () async {
     expect(await db.isOnboardingDone(), isFalse);
     await db.markOnboardingDone();

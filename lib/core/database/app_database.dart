@@ -36,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 19;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -82,9 +82,12 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(deskPreferences, deskPreferences.onboardingDone);
             // Anyone updating already knows the app: no walkthrough for them.
             await customStatement('UPDATE desk_preferences SET onboarding_done = 1');
-            final hasPrefs = await (select(deskPreferences)..limit(1)).getSingleOrNull() != null;
-            final hasHistory = await (select(timerSessions)..limit(1)).getSingleOrNull() != null ||
-                await (select(tasks)..limit(1)).getSingleOrNull() != null;
+            // Raw checks: a typed select reads every column of today's schema, and the ones added after v14 are
+            // not there yet at this step.
+            Future<bool> hasRows(String table) async =>
+                (await customSelect('SELECT 1 FROM $table LIMIT 1').get()).isNotEmpty;
+            final hasPrefs = await hasRows('desk_preferences');
+            final hasHistory = await hasRows('timer_sessions') || await hasRows('tasks');
             if (!hasPrefs && hasHistory) {
               await into(deskPreferences).insert(const DeskPreferencesCompanion(onboardingDone: Value(true)));
             }
@@ -109,6 +112,9 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(deskPreferences, deskPreferences.autoStartMode);
             // "Auto-start next phase" on meant breaks and focus both.
             await customStatement('UPDATE desk_preferences SET auto_start_mode = 2 WHERE auto_start_next_phase = 1');
+          }
+          if (from < 19) {
+            await m.addColumn(tasks, tasks.isPurged);
           }
         },
       );
@@ -199,7 +205,7 @@ class AppDatabase extends _$AppDatabase {
 
   Stream<List<Task>> watchArchivedTasks() {
     return (select(tasks)
-          ..where((t) => t.isArchived.equals(true))
+          ..where((t) => t.isArchived.equals(true) & t.isPurged.equals(false))
           ..orderBy([
             (t) => OrderingTerm(expression: t.completedAt, mode: OrderingMode.desc),
             (t) => OrderingTerm(expression: t.id, mode: OrderingMode.desc),
@@ -211,8 +217,26 @@ class AppDatabase extends _$AppDatabase {
     return (delete(tasks)..where((t) => t.id.equals(id))).go();
   }
 
-  Future<void> clearArchivedTasks() {
-    return (delete(tasks)..where((t) => t.isArchived.equals(true))).go();
+  /// Empties the whole archive drawer (see [purgeArchivedTasks]).
+  Future<void> clearArchivedTasks() => purgeArchivedTasks();
+
+  /// Takes archived slips out of the archive drawer: all of them, or those in [ids]. Purging clears the list, not the
+  /// history: a slip that focus sessions counted for stays in the database, hidden, so Focus Analytics still shows it
+  /// by name in TOP SLIPS. A slip that never took any focus is deleted outright.
+  Future<void> purgeArchivedTasks([Iterable<int>? ids]) {
+    final only = ids?.toList();
+    if (only != null && only.isEmpty) return Future.value();
+    Expression<bool> inDrawer($TasksTable t) =>
+        only == null ? t.isArchived.equals(true) : t.isArchived.equals(true) & t.id.isIn(only);
+    Expression<bool> focused($TasksTable t) => t.id.isInQuery(
+          selectOnly(timerSessions)
+            ..addColumns([timerSessions.taskId])
+            ..where(timerSessions.taskId.isNotNull()),
+        );
+    return transaction(() async {
+      await (update(tasks)..where((t) => inDrawer(t) & focused(t))).write(const TasksCompanion(isPurged: Value(true)));
+      await (delete(tasks)..where((t) => inDrawer(t) & focused(t).not())).go();
+    });
   }
 
   Future<int> recordTimerSession({
@@ -256,9 +280,11 @@ class AppDatabase extends _$AppDatabase {
         .watch();
   }
 
-  Future<void> clearTimerSessions() {
-    return delete(timerSessions).go();
-  }
+  /// PURGE SESSION LOGS: the focus history goes, and with it the purged slips that were only kept for it.
+  Future<void> clearTimerSessions() => transaction(() async {
+        await delete(timerSessions).go();
+        await (delete(tasks)..where((t) => t.isPurged.equals(true))).go();
+      });
 
   Future<DeskPreference?> getDeskPreferences() {
     return (select(deskPreferences)..limit(1)).getSingleOrNull();

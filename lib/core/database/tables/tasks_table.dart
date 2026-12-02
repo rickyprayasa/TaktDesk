@@ -11,4 +11,8 @@ class Tasks extends Table {
 
   /// Focus time spent on this slip: each focus session counts for the top open slip when it started (schema v11).
   IntColumn get focusSeconds => integer().withDefault(const Constant(0))();
+
+  /// Purged from the archive drawer but kept, hidden, because focus sessions counted for it: Focus Analytics (TOP
+  /// SLIPS) still shows its name (schema v19). A slip that never took any focus is deleted outright instead.
+  BoolColumn get isPurged => boolean().withDefault(const Constant(false))();
 }

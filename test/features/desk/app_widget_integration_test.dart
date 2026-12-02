@@ -431,6 +431,7 @@ void main() {
         sortOrder: 0,
         createdAt: DateTime(2026, 9, 15),
         focusSeconds: 0,
+        isPurged: false,
       ),
       Task(
         id: 11,
@@ -440,6 +441,7 @@ void main() {
         sortOrder: 1,
         createdAt: DateTime(2026, 9, 15),
         focusSeconds: 0,
+        isPurged: false,
       ),
     ]);
     await tester.pump();

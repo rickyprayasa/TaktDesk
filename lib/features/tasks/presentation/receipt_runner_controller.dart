@@ -89,7 +89,7 @@ class ReceiptRunnerController extends StateNotifier<ReceiptRunnerState> {
     if (db == null) return;
     try {
       final archived = await (db.select(db.tasks)
-            ..where((t) => t.isArchived.equals(true))
+            ..where((t) => t.isArchived.equals(true) & t.isPurged.equals(false))
             ..orderBy([
               (t) => OrderingTerm(expression: t.completedAt, mode: OrderingMode.desc),
               (t) => OrderingTerm(expression: t.id, mode: OrderingMode.desc),
@@ -249,7 +249,7 @@ class ReceiptRunnerController extends StateNotifier<ReceiptRunnerState> {
     if (db != null) {
       final intId = int.tryParse(id);
       if (intId != null) {
-        await db.deleteTask(intId).catchError(_logDbError);
+        await db.purgeArchivedTasks([intId]).catchError(_logDbError);
       }
     }
   }
@@ -264,12 +264,8 @@ class ReceiptRunnerController extends StateNotifier<ReceiptRunnerState> {
     );
     final db = _database;
     if (db != null) {
-      for (final task in tasksToPurge) {
-        final intId = int.tryParse(task.id);
-        if (intId != null) {
-          await db.deleteTask(intId).catchError(_logDbError);
-        }
-      }
+      final ids = tasksToPurge.map((t) => int.tryParse(t.id)).whereType<int>();
+      await db.purgeArchivedTasks(ids).catchError(_logDbError);
     }
   }
 

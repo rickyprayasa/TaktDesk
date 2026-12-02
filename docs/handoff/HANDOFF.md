@@ -9,7 +9,7 @@
 - Website repo (separate): `/home/tuneeca/RSQUARE/Android/zykl.app` (Next.js on Cloudflare Worker).
 - Native Android code: `android/app/src/main/kotlin/com/zykl/app/` (MainActivity = audio/focus/widget channels,
   TimerForegroundService = background countdown + completion, MediaNotificationService = vinyl notification).
-- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (609 at last full run);
+- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (612 at last full run);
   Kotlin: `cd android && ./gradlew :app:compileDebugKotlin --offline -q`.
 - Run heavy jobs (build/render/test) one at a time with `nice`. Do NOT build APK/AAB unless the user asks —
   the user reviews on the Linux emulator first. Release outputs go to `build_outputs/` (git-ignored).
@@ -27,6 +27,21 @@
 - **Do not build APK/AAB unless the owner asks in that message** (owner reviews code changes on Linux first).
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
+
+## 2026-12-02 (b) — Tester #13: purging the slip archive keeps the slips in analytics  (status: committed; tests 612 green)
+- Tester: "The Purge slip should only clear list but should show in analytics". PURGE THIS BATCH and the row ✕ in
+  the archive drawer deleted the task rows, so TOP SLIPS in Focus Analytics pooled their time as "DELETED SLIPS".
+- Schema **v19**: `tasks.is_purged` (bool, default false). `AppDatabase.purgeArchivedTasks([ids])` (also behind
+  `clearArchivedTasks()`): an archived slip that any timer session points at is only marked purged (hidden); one
+  that never took focus is deleted outright. The drawer (`loadArchivedTasks`, `watchArchivedTasks`) leaves purged
+  slips out; analytics reads all task titles, so the names stay. `ReceiptRunnerController.deleteArchivedTask` /
+  `purgeTasks` use it.
+- PURGE SESSION LOGS (`clearTimerSessions`) now also deletes the purged slips (nothing points at them any more).
+- Backup JSON writes `isPurged: true` for those slips; restore keeps it (only for archived slips).
+- Migration safety: the v14 step's "has rows" checks are raw `SELECT 1 ... LIMIT 1` now. A typed `select(...)` maps
+  every column of today's schema, so on an upgrade from before v14 it would fail on columns added later (v15+).
+- Tests: `database_test` (v19 purge), `focus_analytics_controller_test` (name kept), `history_backup_test`
+  (round trip). Full suite 612 green, analyze clean.
 
 ## 2026-12-02 — Tester list: #15 profile survives restart, #11 auto-start breaks only, #14 chime tails, #4 seamless vinyl loop  (status: committed; tests 609 green; Kotlin compiles; needs a device check for #4/#14)
 - Source: the WhatsApp tester's 15-item list (owner picked #15, #4, #14, #11 first; others await details/decisions:

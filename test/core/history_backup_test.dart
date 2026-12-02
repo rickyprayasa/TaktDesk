@@ -169,6 +169,19 @@ void main() {
     expect(((json['sessions'] as List).last as Map).containsKey('task'), isFalse);
   });
 
+  test('a slip purged from the archive drawer stays purged through a backup, its sessions linked', () async {
+    final slip = await source.addTask('Draft chapter 3');
+    await source.recordTimerSession(targetMinutes: 25, elapsedSeconds: 1500, startedAt: start, taskId: slip);
+    await source.archiveTask(slip);
+    await source.purgeArchivedTasks([slip]);
+    final result = await HistoryBackup(target).restoreJson(await HistoryBackup(source).buildJson());
+    expect(result.tasksAdded, 1);
+    final task = (await target.select(target.tasks).get()).single;
+    expect(task.isPurged, isTrue);
+    expect(await target.watchArchivedTasks().first, isEmpty);
+    expect((await target.select(target.timerSessions).get()).single.taskId, task.id);
+  });
+
   test('a session pointing at a slip the backup did not restore stays unlinked', () async {
     final json = jsonEncode({
       'app': 'ZYKL',

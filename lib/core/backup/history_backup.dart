@@ -91,6 +91,8 @@ class HistoryBackup {
             'createdAt': _iso(t.createdAt),
             'completedAt': t.completedAt == null ? null : _iso(t.completedAt),
             'focusSeconds': t.focusSeconds,
+            // Purged from the archive drawer, kept for Focus Analytics.
+            if (t.isPurged) 'isPurged': true,
           },
       ],
     });
@@ -183,6 +185,7 @@ class HistoryBackup {
               focusSeconds: Value(raw['focusSeconds'] is int && (raw['focusSeconds'] as int) > 0
                   ? raw['focusSeconds'] as int
                   : 0),
+              isPurged: Value(archived && raw['isPurged'] == true),
             ));
         if (!archived) activeCount++;
         tasksAdded++;

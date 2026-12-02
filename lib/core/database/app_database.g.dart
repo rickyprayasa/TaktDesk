@@ -75,6 +75,16 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(0));
+  static const VerificationMeta _isPurgedMeta =
+      const VerificationMeta('isPurged');
+  @override
+  late final GeneratedColumn<bool> isPurged = GeneratedColumn<bool>(
+      'is_purged', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_purged" IN (0, 1))'),
+      defaultValue: const Constant(false));
   @override
   List<GeneratedColumn> get $columns => [
         id,
@@ -84,7 +94,8 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         sortOrder,
         createdAt,
         completedAt,
-        focusSeconds
+        focusSeconds,
+        isPurged
       ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -137,6 +148,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
           focusSeconds.isAcceptableOrUnknown(
               data['focus_seconds']!, _focusSecondsMeta));
     }
+    if (data.containsKey('is_purged')) {
+      context.handle(_isPurgedMeta,
+          isPurged.isAcceptableOrUnknown(data['is_purged']!, _isPurgedMeta));
+    }
     return context;
   }
 
@@ -162,6 +177,8 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
           .read(DriftSqlType.dateTime, data['${effectivePrefix}completed_at']),
       focusSeconds: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}focus_seconds'])!,
+      isPurged: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_purged'])!,
     );
   }
 
@@ -182,6 +199,10 @@ class Task extends DataClass implements Insertable<Task> {
 
   /// Focus time spent on this slip: each focus session counts for the top open slip when it started (schema v11).
   final int focusSeconds;
+
+  /// Purged from the archive drawer but kept, hidden, because focus sessions counted for it: Focus Analytics (TOP
+  /// SLIPS) still shows its name (schema v19). A slip that never took any focus is deleted outright instead.
+  final bool isPurged;
   const Task(
       {required this.id,
       required this.title,
@@ -190,7 +211,8 @@ class Task extends DataClass implements Insertable<Task> {
       required this.sortOrder,
       required this.createdAt,
       this.completedAt,
-      required this.focusSeconds});
+      required this.focusSeconds,
+      required this.isPurged});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -204,6 +226,7 @@ class Task extends DataClass implements Insertable<Task> {
       map['completed_at'] = Variable<DateTime>(completedAt);
     }
     map['focus_seconds'] = Variable<int>(focusSeconds);
+    map['is_purged'] = Variable<bool>(isPurged);
     return map;
   }
 
@@ -219,6 +242,7 @@ class Task extends DataClass implements Insertable<Task> {
           ? const Value.absent()
           : Value(completedAt),
       focusSeconds: Value(focusSeconds),
+      isPurged: Value(isPurged),
     );
   }
 
@@ -234,6 +258,7 @@ class Task extends DataClass implements Insertable<Task> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
       focusSeconds: serializer.fromJson<int>(json['focusSeconds']),
+      isPurged: serializer.fromJson<bool>(json['isPurged']),
     );
   }
   @override
@@ -248,6 +273,7 @@ class Task extends DataClass implements Insertable<Task> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'completedAt': serializer.toJson<DateTime?>(completedAt),
       'focusSeconds': serializer.toJson<int>(focusSeconds),
+      'isPurged': serializer.toJson<bool>(isPurged),
     };
   }
 
@@ -259,7 +285,8 @@ class Task extends DataClass implements Insertable<Task> {
           int? sortOrder,
           DateTime? createdAt,
           Value<DateTime?> completedAt = const Value.absent(),
-          int? focusSeconds}) =>
+          int? focusSeconds,
+          bool? isPurged}) =>
       Task(
         id: id ?? this.id,
         title: title ?? this.title,
@@ -269,6 +296,7 @@ class Task extends DataClass implements Insertable<Task> {
         createdAt: createdAt ?? this.createdAt,
         completedAt: completedAt.present ? completedAt.value : this.completedAt,
         focusSeconds: focusSeconds ?? this.focusSeconds,
+        isPurged: isPurged ?? this.isPurged,
       );
   Task copyWithCompanion(TasksCompanion data) {
     return Task(
@@ -285,6 +313,7 @@ class Task extends DataClass implements Insertable<Task> {
       focusSeconds: data.focusSeconds.present
           ? data.focusSeconds.value
           : this.focusSeconds,
+      isPurged: data.isPurged.present ? data.isPurged.value : this.isPurged,
     );
   }
 
@@ -298,14 +327,15 @@ class Task extends DataClass implements Insertable<Task> {
           ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt, ')
           ..write('completedAt: $completedAt, ')
-          ..write('focusSeconds: $focusSeconds')
+          ..write('focusSeconds: $focusSeconds, ')
+          ..write('isPurged: $isPurged')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(id, title, isCompleted, isArchived, sortOrder,
-      createdAt, completedAt, focusSeconds);
+      createdAt, completedAt, focusSeconds, isPurged);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -317,7 +347,8 @@ class Task extends DataClass implements Insertable<Task> {
           other.sortOrder == this.sortOrder &&
           other.createdAt == this.createdAt &&
           other.completedAt == this.completedAt &&
-          other.focusSeconds == this.focusSeconds);
+          other.focusSeconds == this.focusSeconds &&
+          other.isPurged == this.isPurged);
 }
 
 class TasksCompanion extends UpdateCompanion<Task> {
@@ -329,6 +360,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<DateTime> createdAt;
   final Value<DateTime?> completedAt;
   final Value<int> focusSeconds;
+  final Value<bool> isPurged;
   const TasksCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -338,6 +370,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.createdAt = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.focusSeconds = const Value.absent(),
+    this.isPurged = const Value.absent(),
   });
   TasksCompanion.insert({
     this.id = const Value.absent(),
@@ -348,6 +381,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.createdAt = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.focusSeconds = const Value.absent(),
+    this.isPurged = const Value.absent(),
   }) : title = Value(title);
   static Insertable<Task> custom({
     Expression<int>? id,
@@ -358,6 +392,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Expression<DateTime>? createdAt,
     Expression<DateTime>? completedAt,
     Expression<int>? focusSeconds,
+    Expression<bool>? isPurged,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -368,6 +403,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       if (createdAt != null) 'created_at': createdAt,
       if (completedAt != null) 'completed_at': completedAt,
       if (focusSeconds != null) 'focus_seconds': focusSeconds,
+      if (isPurged != null) 'is_purged': isPurged,
     });
   }
 
@@ -379,7 +415,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
       Value<int>? sortOrder,
       Value<DateTime>? createdAt,
       Value<DateTime?>? completedAt,
-      Value<int>? focusSeconds}) {
+      Value<int>? focusSeconds,
+      Value<bool>? isPurged}) {
     return TasksCompanion(
       id: id ?? this.id,
       title: title ?? this.title,
@@ -389,6 +426,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       createdAt: createdAt ?? this.createdAt,
       completedAt: completedAt ?? this.completedAt,
       focusSeconds: focusSeconds ?? this.focusSeconds,
+      isPurged: isPurged ?? this.isPurged,
     );
   }
 
@@ -419,6 +457,9 @@ class TasksCompanion extends UpdateCompanion<Task> {
     if (focusSeconds.present) {
       map['focus_seconds'] = Variable<int>(focusSeconds.value);
     }
+    if (isPurged.present) {
+      map['is_purged'] = Variable<bool>(isPurged.value);
+    }
     return map;
   }
 
@@ -432,7 +473,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
           ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt, ')
           ..write('completedAt: $completedAt, ')
-          ..write('focusSeconds: $focusSeconds')
+          ..write('focusSeconds: $focusSeconds, ')
+          ..write('isPurged: $isPurged')
           ..write(')'))
         .toString();
   }
@@ -2337,6 +2379,7 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   Value<DateTime> createdAt,
   Value<DateTime?> completedAt,
   Value<int> focusSeconds,
+  Value<bool> isPurged,
 });
 typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<int> id,
@@ -2347,6 +2390,7 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<DateTime> createdAt,
   Value<DateTime?> completedAt,
   Value<int> focusSeconds,
+  Value<bool> isPurged,
 });
 
 class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
@@ -2380,6 +2424,9 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<int> get focusSeconds => $composableBuilder(
       column: $table.focusSeconds, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isPurged => $composableBuilder(
+      column: $table.isPurged, builder: (column) => ColumnFilters(column));
 }
 
 class $$TasksTableOrderingComposer
@@ -2415,6 +2462,9 @@ class $$TasksTableOrderingComposer
   ColumnOrderings<int> get focusSeconds => $composableBuilder(
       column: $table.focusSeconds,
       builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isPurged => $composableBuilder(
+      column: $table.isPurged, builder: (column) => ColumnOrderings(column));
 }
 
 class $$TasksTableAnnotationComposer
@@ -2449,6 +2499,9 @@ class $$TasksTableAnnotationComposer
 
   GeneratedColumn<int> get focusSeconds => $composableBuilder(
       column: $table.focusSeconds, builder: (column) => column);
+
+  GeneratedColumn<bool> get isPurged =>
+      $composableBuilder(column: $table.isPurged, builder: (column) => column);
 }
 
 class $$TasksTableTableManager extends RootTableManager<
@@ -2482,6 +2535,7 @@ class $$TasksTableTableManager extends RootTableManager<
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime?> completedAt = const Value.absent(),
             Value<int> focusSeconds = const Value.absent(),
+            Value<bool> isPurged = const Value.absent(),
           }) =>
               TasksCompanion(
             id: id,
@@ -2492,6 +2546,7 @@ class $$TasksTableTableManager extends RootTableManager<
             createdAt: createdAt,
             completedAt: completedAt,
             focusSeconds: focusSeconds,
+            isPurged: isPurged,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -2502,6 +2557,7 @@ class $$TasksTableTableManager extends RootTableManager<
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime?> completedAt = const Value.absent(),
             Value<int> focusSeconds = const Value.absent(),
+            Value<bool> isPurged = const Value.absent(),
           }) =>
               TasksCompanion.insert(
             id: id,
@@ -2512,6 +2568,7 @@ class $$TasksTableTableManager extends RootTableManager<
             createdAt: createdAt,
             completedAt: completedAt,
             focusSeconds: focusSeconds,
+            isPurged: isPurged,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (

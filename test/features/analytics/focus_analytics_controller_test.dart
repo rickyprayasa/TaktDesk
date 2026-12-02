@@ -147,6 +147,27 @@ void main() {
     expect(container.read(focusAnalyticsControllerProvider).topSlips, isEmpty);
   });
 
+  test('TOP SLIPS keeps the name of a slip purged from the archive drawer', () async {
+    final notifier = container.read(focusAnalyticsControllerProvider.notifier);
+    final today = DateTime.now();
+    final slip = await db.addTask('Draft chapter 3');
+    await db.recordTimerSession(
+        targetMinutes: 25,
+        elapsedSeconds: 1500,
+        isFinished: true,
+        startedAt: DateTime(today.year, today.month, today.day, 9),
+        taskId: slip);
+    await db.archiveTask(slip);
+    await db.purgeArchivedTasks([slip]);
+    await notifier.reloadSlipTitles();
+    await pumpEventQueue();
+
+    notifier.setPeriod(FocusAnalyticsPeriod.day);
+    expect(container.read(focusAnalyticsControllerProvider).topSlips, const [
+      FocusSlipShare(title: 'Draft chapter 3', minutes: 25),
+    ]);
+  });
+
   test('FocusAnalyticsController handles day and month period switching and navigation', () async {
     final notifier = container.read(focusAnalyticsControllerProvider.notifier);
 
