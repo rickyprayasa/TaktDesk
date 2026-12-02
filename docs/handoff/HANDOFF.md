@@ -28,6 +28,24 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-02 (j) — Dial and crown made realistic; the opening draws the desk's own dial  (status: committed; 206 timer/opening/app/tool tests green)
+- Owner: the opening's crown (drum) and the desk crown differed; the desk dial itself was the least realistic
+  hardware left, so matching only the crown would not fit. Agreed: raise the dial and the crown together, and make
+  the opening use the desk's dial code so the two can never drift apart again.
+- `ChronoDialPainter` (all 12 editions): stronger lathe lobes on the bezel; a knurled outer edge of raised ridges (lit
+  towards the top left, shaded away); a rounded rim highlight; a polished inner chamfer down to the glass; a rehaut
+  (sloping ring, 10 px) carrying the minute marks; applied batons at the five-minute marks (shadow, bar, light
+  facet); numerals moved in to `dialRadius - 28`. New params for the opening: `tickReveal`, `bezelSweep`,
+  `showAperture`, `accentMinute`; `ChronoDialPainter.lightFaceFor(type)` replaces the switch in the dial widget.
+- `ChronoDialHandPainter`: `isDark`; the crystal glare shows on light faces too, plus a refraction line at the glass
+  edge.
+- Crown: `CrownDrumPainter` (in `crown_push_button.dart`) draws the cap as a knurled metal drum in the edition's plate
+  metal; keys, sizes and the press/pull animations are unchanged.
+- Opening: `_OpeningDialPainter` is gone. `_OpeningDial` stacks the desk's `ChronoDialPainter` (with the opening's
+  reveal/sweep/accent 25), the `MechanicalCounterDisplay` at 25:00, `ChronoDialHandPainter` (turns × 3600 s) and an
+  `IgnorePointer`ed `CrownPushButton`, in the edition's colours.
+- Stills: `opening classic dark|light`, `opening mid classic dark`.
+
 ## 2026-12-02 (i) — Next: 1.0.12 visuals, after the owner's phone test  (status: waiting on owner)
 - The owner tests the 13:48 dev-pro APK on the phone first. Then, for 1.0.12: re-render the promo trailer, the Play
   Store screenshots + feature graphic, the website's app visuals and the Threads posts from the new 3D UI

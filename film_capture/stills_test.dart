@@ -179,6 +179,13 @@ void main() {
       await _shoot(s, name);
     }));
   }
+  // ...and half way through the boot: ticks drawing in, the light going round the bezel, the hand winding.
+  testWidgets('still opening mid classic dark', (t) => FilmScene.run(t, out: '$_dir/_frames/opening mid', dark: true,
+      edition: HardwareEditionType.braunClassic, home: () => const TaktOpeningScreen(autoNavigate: false),
+      script: (s) async {
+    await s.settle(1.25);
+    await _shoot(s, 'opening mid classic dark');
+  }));
   _still('tasks walnut dark', HardwareEditionType.midCenturyWalnut, true, _tasks);
   _still('vinyl walnut dark', HardwareEditionType.midCenturyWalnut, true, _vinyl);
   _still('vinyl bauhaus light', HardwareEditionType.bauhausHeritage, false, _vinyl);

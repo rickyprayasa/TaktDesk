@@ -42,9 +42,42 @@ class ChronoDialPainter extends CustomPainter {
     this.dialFaceColor,
     this.darkDialFaceColor,
     this.drawHand = true,
+    this.tickReveal = 1.0,
+    this.bezelSweep = 0.0,
+    this.showAperture = true,
+    this.accentMinute,
   });
 
   final bool drawHand;
+
+  /// The opening draws the ticks in clockwise from 12 (0..1) and runs a band of light once round the bezel (0..1).
+  final double tickReveal;
+  final double bezelSweep;
+
+  /// The counter's window at 6 o'clock.
+  final bool showAperture;
+
+  /// A minute numeral picked out in the filament colour (the opening's 25).
+  final int? accentMinute;
+
+  /// The light dial face of each edition (dark faces come from [HardwareEdition.darkDialFace]).
+  static Color lightFaceFor(HardwareEditionType type) => switch (type) {
+        HardwareEditionType.braunClassic => const Color(0xFFEAE6DC),
+        HardwareEditionType.braunAtelierCream => const Color(0xFFDDD9CE),
+        HardwareEditionType.bauhausHeritage => const Color(0xFFF0EDE4),
+        HardwareEditionType.industrialMonoSteel => const Color(0xFFD4D7DB),
+        HardwareEditionType.titaniumStealth => const Color(0xFFD3D8E0),
+        HardwareEditionType.rawBrassPatina => const Color(0xFFE2DCB8),
+        HardwareEditionType.midCenturyWalnut => const Color(0xFFEFEBE2),
+        HardwareEditionType.forgedCarbon => const Color(0xFFE5E8EC),
+        HardwareEditionType.obsidianCeramic => const Color(0xFFE4E5E8),
+        HardwareEditionType.copperHearthAsh => const Color(0xFFE8E0D7),
+        HardwareEditionType.britishRacingGreen => const Color(0xFFDBE5DF),
+        HardwareEditionType.indigoAstronomical => const Color(0xFFD4DCEB),
+      };
+
+  /// Towards the light (top left), in the canvas's angle convention.
+  static const double _lightAngle = -math.pi * 3 / 4;
 
   Color get activeDialFaceColor =>
       isDark ? (darkDialFaceColor ?? const Color(0xFF16181B)) : (dialFaceColor ?? const Color(0xFFEBE8DF));
@@ -155,7 +188,7 @@ class ChronoDialPainter extends CustomPainter {
     // 2a'. Turned-metal sheen: alternating light/dark lobes around the ring read
     // as a lathe-turned bezel instead of a flat radial ring
     final bezelRect = Rect.fromCircle(center: center, radius: outerRadius);
-    final lobe = isDark ? 0.10 : 0.22;
+    final lobe = isDark ? 0.15 : 0.28;
     canvas.drawCircle(
       center,
       outerRadius,
@@ -173,22 +206,39 @@ class ChronoDialPainter extends CustomPainter {
         ).createShader(bezelRect),
     );
 
-    // 2b. Diamond Knurling Pattern on Outer Rim
-    final knurlPaint = Paint()
-      ..color = knurlColor
-      ..strokeWidth = 1.0;
-    for (int i = 0; i < 90; i++) {
-      final angle = (i * 4) * math.pi / 180.0;
-      final p1 = Offset(
-        center.dx + (outerRadius - 4) * math.cos(angle),
-        center.dy + (outerRadius - 4) * math.sin(angle),
-      );
-      final p2 = Offset(
-        center.dx + outerRadius * math.cos(angle),
-        center.dy + outerRadius * math.sin(angle),
-      );
-      canvas.drawLine(p1, p2, knurlPaint);
+    // 2b. Knurled outer edge: raised ridges, each lit on the side towards the light and shaded on the other; the
+    // ones facing the light catch it most.
+    final ridgeLit = Paint()..strokeWidth = 0.7;
+    final ridgeShade = Paint()..strokeWidth = 0.9;
+    for (int i = 0; i < 120; i++) {
+      final angle = i * 3 * math.pi / 180.0;
+      final facing = math.cos(angle - _lightAngle); // 1 towards the light, -1 away
+      final dirv = Offset(math.cos(angle), math.sin(angle));
+      final side = Offset(-dirv.dy, dirv.dx) * 0.5;
+      final a0 = center + dirv * (outerRadius - 4.5);
+      final a1 = center + dirv * (outerRadius - 0.6);
+      ridgeShade.color = Colors.black.withValues(alpha: (hasDarkDialFace ? 0.5 : 0.22) * (0.75 - 0.25 * facing));
+      ridgeLit.color = Colors.white.withValues(alpha: _knurlAlpha * (isDark ? 1.6 : 3.2) * (0.55 + 0.45 * facing));
+      canvas.drawLine(a0 + side, a1 + side, ridgeShade);
+      canvas.drawLine(a0 - side, a1 - side, ridgeLit);
     }
+    // The bezel's rounded outer rim: bright where it faces the light, dark where it turns away.
+    canvas.drawCircle(
+      center,
+      outerRadius - 0.6,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: isDark ? 0.32 : 0.85),
+            Colors.transparent,
+            Colors.black.withValues(alpha: isDark ? 0.55 : 0.25),
+          ],
+        ).createShader(bezelRect),
+    );
 
     // 2c. Inner Bezel Stepped Border
     final innerBezelStroke = Paint()
@@ -196,6 +246,45 @@ class ChronoDialPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
     canvas.drawCircle(center, dialRadius + 2, innerBezelStroke);
+    // ...and the polished chamfer stepping down from the bezel towards the glass: it slopes inwards, so it is lit on
+    // the far (lower right) side and in shade on the near one.
+    canvas.drawCircle(
+      center,
+      dialRadius + 4.6,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.0
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.black.withValues(alpha: isDark ? 0.45 : 0.18),
+            Colors.transparent,
+            Colors.white.withValues(alpha: isDark ? 0.2 : 0.75),
+          ],
+        ).createShader(bezelRect),
+    );
+
+    // 2d. The opening's band of light, travelling once round the bezel as the instrument powers up.
+    if (bezelSweep > 0 && bezelSweep < 1) {
+      final start = -math.pi / 2 + bezelSweep * 2 * math.pi;
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: outerRadius - 6),
+        start - 0.5,
+        0.5,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 7
+          ..strokeCap = StrokeCap.round
+          ..shader = SweepGradient(
+            startAngle: start - 0.5,
+            endAngle: start,
+            colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: isDark ? 0.55 : 0.9)],
+          ).createShader(bezelRect)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.0),
+      );
+    }
 
     // 3. Dial Face (Matte Deep Charcoal)
     final dialFacePaint = Paint()..color = activeDialFaceColor;
@@ -210,6 +299,35 @@ class ChronoDialPainter extends CustomPainter {
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0);
     canvas.drawCircle(center, dialRadius - 2, dishShadowPaint);
 
+    // 3b. The rehaut: a ring sloping down from the bezel to the flat of the face, carrying the minute marks. It
+    // slopes inwards, so its far (lower right) side faces the light.
+    const rehautWidth = 10.0;
+    final rehautRect = Rect.fromCircle(center: center, radius: dialRadius);
+    canvas.drawCircle(
+      center,
+      dialRadius - rehautWidth / 2,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = rehautWidth
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.black.withValues(alpha: hasDarkDialFace ? 0.28 : 0.1),
+            Colors.transparent,
+            Colors.white.withValues(alpha: hasDarkDialFace ? 0.06 : 0.4),
+          ],
+        ).createShader(rehautRect),
+    );
+    canvas.drawCircle(
+      center,
+      dialRadius - rehautWidth,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.7
+        ..color = Colors.black.withValues(alpha: hasDarkDialFace ? 0.4 : 0.14),
+    );
+
     // 4. Amber Halo Ring (if running)
     if (isRunning) {
       final haloPaint = Paint()
@@ -220,80 +338,113 @@ class ChronoDialPainter extends CustomPainter {
       canvas.drawCircle(center, dialRadius - 6, haloPaint);
     }
 
-    // 5. Precision Tick Marks & Numeric Indices (60 ticks)
-    final majorTickPaint = Paint()
-      ..color = majorTickColor
-      ..strokeWidth = 2.2
-      ..strokeCap = StrokeCap.round;
+    // 5. Minute marks printed on the rehaut, applied batons at the five-minute marks, numerals printed on the face.
     final minorTickPaint = Paint()
       ..color = minorTickColor
       ..strokeWidth = 1.0;
+    final batonShadow = Paint()
+      ..color = Colors.black.withValues(alpha: hasDarkDialFace ? 0.6 : 0.28)
+      ..strokeWidth = 3.0
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.8);
+    final baton = Paint()
+      ..color = majorTickColor
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round;
+    final batonFacet = Paint()
+      ..color = Colors.white.withValues(alpha: hasDarkDialFace ? 0.5 : 0.38)
+      ..strokeWidth = 0.7
+      ..strokeCap = StrokeCap.round;
 
-    for (int i = 0; i < 60; i++) {
+    final visibleTicks = (tickReveal.clamp(0.0, 1.0) * 60).ceil();
+    for (int i = 0; i < visibleTicks; i++) {
       final angle = (i * 6) * math.pi / 180.0 - math.pi / 2;
+      final dirv = Offset(math.cos(angle), math.sin(angle));
       final isMajor = i % 5 == 0;
-      final tickLength = isMajor ? 8.0 : 4.0;
 
-      final start = Offset(
-        center.dx + (dialRadius - 6 - tickLength) * math.cos(angle),
-        center.dy + (dialRadius - 6 - tickLength) * math.sin(angle),
-      );
-      final end = Offset(
-        center.dx + (dialRadius - 6) * math.cos(angle),
-        center.dy + (dialRadius - 6) * math.sin(angle),
-      );
-      canvas.drawLine(start, end, isMajor ? majorTickPaint : minorTickPaint);
+      if (!isMajor) {
+        canvas.drawLine(center + dirv * (dialRadius - 8.5), center + dirv * (dialRadius - 4), minorTickPaint);
+        continue;
+      }
+      // A baton set on the face: its shadow, the bar, and the facet facing the light.
+      final b0 = center + dirv * (dialRadius - 19);
+      final b1 = center + dirv * (dialRadius - 11.5);
+      var facet = Offset(-dirv.dy, dirv.dx);
+      if (facet.dx + facet.dy > 0) facet = -facet;
+      canvas.drawLine(b0 + const Offset(0.7, 1.1), b1 + const Offset(0.7, 1.1), batonShadow);
+      canvas.drawLine(b0, b1, baton);
+      canvas.drawLine(b0 + facet * 0.65, b1 + facet * 0.65, batonFacet);
+      // and the minute mark above it, on the rehaut
+      canvas.drawLine(center + dirv * (dialRadius - 9), center + dirv * (dialRadius - 3.5), minorTickPaint..strokeWidth = 1.4);
+      minorTickPaint.strokeWidth = 1.0;
 
-      // Draw numbers for every 5-minute major interval
-      if (isMajor) {
-        final minuteVal = (i == 0) ? 60 : i;
-        final tp = _numberPainters.putIfAbsent(
+      final minuteVal = (i == 0) ? 60 : i;
+      final TextPainter tp;
+      if (minuteVal == accentMinute) {
+        tp = TextPainter(
+          text: TextSpan(
+            text: minuteVal.toString().padLeft(2, '0'),
+            style: TextStyle(
+              fontFamily: 'monospace',
+              fontWeight: FontWeight.w800,
+              fontSize: 8.5,
+              color: filamentColor,
+              letterSpacing: 0.5,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+      } else {
+        tp = _numberPainters.putIfAbsent(
           (minuteVal, hasDarkDialFace),
           () => getTextPainter(minuteVal.toString().padLeft(2, '0'), isDark: hasDarkDialFace),
         );
-        final numRadius = dialRadius - 22;
-        final numOffset = Offset(
-          center.dx + numRadius * math.cos(angle) - tp.width / 2,
-          center.dy + numRadius * math.sin(angle) - tp.height / 2,
-        );
-        tp.paint(canvas, numOffset);
       }
+      final numRadius = dialRadius - 28;
+      tp.paint(
+        canvas,
+        Offset(center.dx + numRadius * math.cos(angle) - tp.width / 2,
+            center.dy + numRadius * math.sin(angle) - tp.height / 2),
+      );
     }
 
-    // 5b. Recessed Odometer Aperture Bezel Window Bed (6 o'clock position)
-    final apertureRect = Rect.fromCenter(
-      center: Offset(center.dx, center.dy + 40.0),
-      width: 62.0,
-      height: 22.0,
-    );
-    final apertureRRect = RRect.fromRectAndRadius(apertureRect, const Radius.circular(3.5));
+    if (showAperture) {
+      // 5b. Recessed Odometer Aperture Bezel Window Bed (6 o'clock position)
+      final apertureRect = Rect.fromCenter(
+        center: Offset(center.dx, center.dy + 40.0),
+        width: 62.0,
+        height: 22.0,
+      );
+      final apertureRRect = RRect.fromRectAndRadius(apertureRect, const Radius.circular(3.5));
 
-    // The window's chamfer, cut down into the face: the upper slope faces away from the light, the lower one
-    // catches it.
-    final chamfer = apertureRRect.inflate(2.2);
-    canvas.drawRRect(
-      chamfer,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: hasDarkDialFace
-              ? const [Color(0xFF040506), Color(0xFF15171A), Color(0xFF3C4048)]
-              : const [Color(0xFF7E796F), Color(0xFFB9B4A9), Color(0xFFF6F3EC)],
-          stops: const [0.0, 0.55, 1.0],
-        ).createShader(chamfer.outerRect),
-    );
+      // The window's chamfer, cut down into the face: the upper slope faces away from the light, the lower one
+      // catches it.
+      final chamfer = apertureRRect.inflate(2.2);
+      canvas.drawRRect(
+        chamfer,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: hasDarkDialFace
+                ? const [Color(0xFF040506), Color(0xFF15171A), Color(0xFF3C4048)]
+                : const [Color(0xFF7E796F), Color(0xFFB9B4A9), Color(0xFFF6F3EC)],
+            stops: const [0.0, 0.55, 1.0],
+          ).createShader(chamfer.outerRect),
+      );
 
-    final apertureBedPaint = Paint()..color = const Color(0xFF0C0E10);
-    canvas.drawRRect(apertureRRect, apertureBedPaint);
+      final apertureBedPaint = Paint()..color = const Color(0xFF0C0E10);
+      canvas.drawRRect(apertureRRect, apertureBedPaint);
 
-    final apertureBorderPaint = Paint()
-      ..color = hasDarkDialFace
-          ? const Color(0xFF2A2D34)
-          : const Color(0xFFB5B0A4)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8;
-    canvas.drawRRect(apertureRRect, apertureBorderPaint);
+      final apertureBorderPaint = Paint()
+        ..color = hasDarkDialFace
+            ? const Color(0xFF2A2D34)
+            : const Color(0xFFB5B0A4)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8;
+      canvas.drawRRect(apertureRRect, apertureBorderPaint);
+
+    }
 
     if (!drawHand) {
       return;
@@ -451,7 +602,11 @@ class ChronoDialPainter extends CustomPainter {
         oldDelegate.textureType != textureType ||
         oldDelegate.isDark != isDark ||
         oldDelegate.dialFaceColor != dialFaceColor ||
-        oldDelegate.drawHand != drawHand;
+        oldDelegate.drawHand != drawHand ||
+        oldDelegate.tickReveal != tickReveal ||
+        oldDelegate.bezelSweep != bezelSweep ||
+        oldDelegate.showAperture != showAperture ||
+        oldDelegate.accentMinute != accentMinute;
   }
 }
 
@@ -470,12 +625,16 @@ class ChronoDialHandPainter extends CustomPainter {
   /// Faint domed-crystal reflection over the dial.
   final bool glare;
 
+  /// The glass shows more on a light face than on a dark one.
+  final bool isDark;
+
   ChronoDialHandPainter({
     double remainingSeconds = 0.0,
     this.remaining,
     required this.needleColor,
     required this.hubCapColor,
     this.glare = true,
+    this.isDark = true,
   })  : _fixedSeconds = remainingSeconds,
         super(repaint: remaining);
 
@@ -570,10 +729,10 @@ class ChronoDialHandPainter extends CustomPainter {
         false,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 7
+          ..strokeWidth = 8
           ..strokeCap = StrokeCap.round
-          ..color = Colors.white.withValues(alpha: 0.09)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+          ..color = Colors.white.withValues(alpha: isDark ? 0.12 : 0.38)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.5),
       );
       // The crystal's curve also catches a thin line of light along its far, lower-right edge.
       canvas.drawArc(
@@ -585,8 +744,17 @@ class ChronoDialHandPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.6
           ..strokeCap = StrokeCap.round
-          ..color = Colors.white.withValues(alpha: 0.07)
+          ..color = Colors.white.withValues(alpha: isDark ? 0.09 : 0.45)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1),
+      );
+      // The edge of the glass where it sits in the bezel: a thin dark line of refraction all round.
+      canvas.drawCircle(
+        center,
+        dialRadius + 0.8,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
       );
     }
   }
@@ -597,7 +765,8 @@ class ChronoDialHandPainter extends CustomPainter {
         oldDelegate.remainingSeconds != remainingSeconds ||
         oldDelegate.needleColor != needleColor ||
         oldDelegate.hubCapColor != hubCapColor ||
-        oldDelegate.glare != glare;
+        oldDelegate.glare != glare ||
+        oldDelegate.isDark != isDark;
   }
 }
 

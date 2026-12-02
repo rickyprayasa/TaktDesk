@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../../../app/theme/takt_colors.dart';
 
@@ -271,44 +273,21 @@ class _CrownPushButtonState extends State<CrownPushButton>
                   width: 32,
                   height: 12,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: widget.gradientColors ??
-                          const [
-                            Color(0xFF424750),
-                            Color(0xFF2A2D33),
-                            Color(0xFF1E2125),
-                          ],
-                    ),
-                    borderRadius:
-                        const BorderRadius.vertical(top: Radius.circular(4)),
-                    border: Border.all(
-                      color: widget.borderColor ?? TaktColors.slateBorder,
-                      width: 1.0,
-                    ),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(4), bottom: Radius.circular(1.5)),
                     boxShadow: [
                       BoxShadow(
-                        color: isLightFinish
-                            ? const Color(0x38000000)
-                            : const Color(0x25000000),
-                        offset: const Offset(0, 1.5),
+                        color: isLightFinish ? const Color(0x44000000) : const Color(0x55000000),
+                        offset: const Offset(1, 2),
                         blurRadius: isLightFinish ? 2.5 : 2.0,
                       ),
                     ],
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: List.generate(
-                      5,
-                      (index) => Container(
-                        width: 1.5,
-                        height: 8,
-                        // Knurl grooves: dark cuts on light metal, light on dark
-                        color: isLightFinish
-                            ? Colors.black.withValues(alpha: 0.16)
-                            : Colors.white.withValues(alpha: 0.12),
-                      ),
+                  child: CustomPaint(
+                    painter: CrownDrumPainter(
+                      metal: widget.gradientColors ??
+                          const [Color(0xFF424750), Color(0xFF2A2D33), Color(0xFF1E2125)],
+                      edge: widget.borderColor ?? TaktColors.slateBorder,
+                      lightFinish: isLightFinish,
                     ),
                   ),
                 ),
@@ -318,5 +297,101 @@ class _CrownPushButtonState extends State<CrownPushButton>
         ),
       ),
     );
+  }
+}
+
+/// The crown's drum, seen from the side as it stands up from the case: a turned metal cylinder lit from the left,
+/// knurled with ridges that crowd together towards its sides as the surface turns away, its end catching the light.
+/// Shared by the desk's crown and the opening's.
+class CrownDrumPainter extends CustomPainter {
+  /// The edition's plate metal, light to dark.
+  final List<Color> metal;
+  final Color edge;
+  final bool lightFinish;
+
+  const CrownDrumPainter({required this.metal, required this.edge, required this.lightFinish});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final body = RRect.fromRectAndCorners(
+      rect,
+      topLeft: const Radius.circular(4),
+      topRight: const Radius.circular(4),
+      bottomLeft: const Radius.circular(1.5),
+      bottomRight: const Radius.circular(1.5),
+    );
+    final hi = Color.lerp(metal.first, Colors.white, lightFinish ? 0.55 : 0.4)!;
+    final mid = Color.lerp(metal.first, metal.last, 0.35)!;
+    final lo = Color.lerp(metal.last, Colors.black, lightFinish ? 0.35 : 0.5)!;
+
+    canvas.save();
+    canvas.clipRRect(body);
+    // The cylinder: a bright band left of centre, falling off where the surface turns away.
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          colors: [lo, hi, mid, lo],
+          stops: const [0.0, 0.3, 0.62, 1.0],
+        ).createShader(rect),
+    );
+    // Knurling: each ridge lit on its left, shaded on its right.
+    const ridges = 13;
+    for (var i = 0; i < ridges; i++) {
+      final t = (i + 0.5) / ridges * 2 - 1;
+      final x = rect.center.dx + math.sin(t * math.pi / 2) * (size.width / 2 - 1.2);
+      final facing = math.cos(t * math.pi / 2);
+      canvas.drawLine(
+        Offset(x + 0.5, 1.6),
+        Offset(x + 0.5, size.height - 1.2),
+        Paint()
+          ..strokeWidth = 0.6 + 0.5 * facing
+          ..color = Colors.black.withValues(alpha: (lightFinish ? 0.28 : 0.45) * (0.5 + 0.5 * facing)),
+      );
+      canvas.drawLine(
+        Offset(x - 0.4, 1.6),
+        Offset(x - 0.4, size.height - 1.2),
+        Paint()
+          ..strokeWidth = 0.4
+          ..color = Colors.white.withValues(alpha: (lightFinish ? 0.5 : 0.18) * facing),
+      );
+    }
+    // The end of the drum catches the light along its top; its foot is in the stem's shadow.
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: lightFinish ? 0.45 : 0.18),
+            Colors.transparent,
+            Colors.transparent,
+            Colors.black.withValues(alpha: lightFinish ? 0.2 : 0.35),
+          ],
+          stops: const [0.0, 0.18, 0.72, 1.0],
+        ).createShader(rect),
+    );
+    canvas.restore();
+    canvas.drawRRect(
+      body.deflate(0.4),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8
+        ..color = edge,
+    );
+  }
+
+  @override
+  bool shouldRepaint(CrownDrumPainter old) =>
+      old.lightFinish != lightFinish || old.edge != edge || !_same(old.metal, metal);
+
+  static bool _same(List<Color> a, List<Color> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 }
