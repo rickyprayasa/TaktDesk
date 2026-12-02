@@ -16,7 +16,7 @@ for c in "${STILLS[@]}"; do
   echo "=== $(date +%T) still $c"
   if systemd-run --user --scope --quiet -p MemoryMax=4000M -p MemorySwapMax=512M -p CPUQuota=200% \
        nice -n 19 flutter test film_capture/stills_test.dart --plain-name "still $c" \
-       --dart-define=FILM_DIR="$DIR" --dart-define=FILM_PR=$PR > "$DIR/log_${c// /_}.txt" 2>&1; then
+       --dart-define=FILM_DIR="$DIR" --dart-define=FILM_TOP_INSET=${FILM_TOP_INSET:-0} --dart-define=FILM_PR=$PR > "$DIR/log_${c// /_}.txt" 2>&1; then
     grep -h "STILL:" "$DIR/log_${c// /_}.txt"
   else
     fail=1; echo "!!! FAILED: $c"; grep -hE "Expected|Actual|reason|Exception|Error" "$DIR/log_${c// /_}.txt" | head -6

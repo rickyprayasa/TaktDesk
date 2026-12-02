@@ -49,10 +49,18 @@ Future<void> loadFilmFonts() async {
   await load('MaterialIcons', ['$material/MaterialIcons-Regular.otf']);
 }
 
+/// A status bar's height in logical px reserved at the top (the app lays out below it, as on a phone), for
+/// captures shown in a device frame that draws its own status bar: --dart-define=FILM_TOP_INSET=28. 0 by default.
+final double kTopInset = double.parse(const String.fromEnvironment('FILM_TOP_INSET', defaultValue: '0'));
+
 /// Sets the test view to the phone size at [kPixelRatio].
 void usePhoneView(WidgetTester tester) {
   tester.view.physicalSize = kPhoneLogical * kPixelRatio;
   tester.view.devicePixelRatio = kPixelRatio;
+  if (kTopInset > 0) {
+    tester.view.padding = FakeViewPadding(top: kTopInset * kPixelRatio);
+    tester.view.viewPadding = FakeViewPadding(top: kTopInset * kPixelRatio);
+  }
   addTearDown(tester.view.reset);
 }
 
