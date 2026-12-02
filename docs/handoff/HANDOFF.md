@@ -45,6 +45,8 @@
   reveal/sweep/accent 25), the `MechanicalCounterDisplay` at 25:00, `ChronoDialHandPainter` (turns × 3600 s) and an
   `IgnorePointer`ed `CrownPushButton`, in the edition's colours.
 - Stills: `opening classic dark|light`, `opening mid classic dark`.
+- dev-pro APK built 2026-12-02 14:25 from `9ebd940` (com.zykl.app.devpro 1.0.11 vc 12, 64.7 MB): everything of 12-02
+  including this dial/crown/opening change.
 
 ## 2026-12-02 (i) — Next: 1.0.12 visuals, after the owner's phone test  (status: waiting on owner)
 - The owner tests the 13:48 dev-pro APK on the phone first. Then, for 1.0.12: re-render the promo trailer, the Play
