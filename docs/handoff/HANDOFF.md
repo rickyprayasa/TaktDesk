@@ -9,7 +9,7 @@
 - Website repo (separate): `/home/tuneeca/RSQUARE/Android/zykl.app` (Next.js on Cloudflare Worker).
 - Native Android code: `android/app/src/main/kotlin/com/zykl/app/` (MainActivity = audio/focus/widget channels,
   TimerForegroundService = background countdown + completion, MediaNotificationService = vinyl notification).
-- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (612 at last full run);
+- Verify with: `flutter analyze` → 0 issues; `flutter test -j 1` → all pass (613 at last full run);
   Kotlin: `cd android && ./gradlew :app:compileDebugKotlin --offline -q`.
 - Run heavy jobs (build/render/test) one at a time with `nice`. Do NOT build APK/AAB unless the user asks —
   the user reviews on the Linux emulator first. Release outputs go to `build_outputs/` (git-ignored).
@@ -27,6 +27,19 @@
 - **Do not build APK/AAB unless the owner asks in that message** (owner reviews code changes on Linux first).
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
+
+## 2026-12-02 (l) — v1.1.0 (versionCode 13) AAB built  (status: built; waiting for the owner's upload; tag `v1.1.0`)
+- Owner chose 1.1.0 (not 1.0.12) for the 3D redesign + new features. `pubspec.yaml` 1.1.0+13.
+- Built 16:09: `build_outputs/zykl-playstore-release.aab` (63.6 MB), `com.zykl.app`, 1.1.0 / vc 13 (merged release
+  manifest), jarsigner verified, upload key `27:5B:8E:D7…`, obfuscated; Dart symbols
+  `build_outputs/symbols/1.1.0+13-aab/`. 1.0.11 AAB archived in `build_outputs/previous/2026-11-30-v1.0.11/`.
+- Contents: everything since 1.0.11 (11-30 3D hardware UI, sounds, in-app updates; 12-01/02 analytics + editions 3D,
+  tester fixes #4 #11 #13 #14 #15, print sheet, record sleeves, tonearm cue, realistic dial/crown, opening = desk dial,
+  edition polish). Schema v15..v19 migrate on first launch.
+- Suggested to the owner: turn on Play Console "Managed publishing" so the release and the new store graphics go live
+  together. Website changelog v1.1.0 drafted in the website repo (not pushed; push = production deploy, needs the
+  owner's go).
+- Next: Play Store screenshots + feature graphic, trailer, website visuals, Threads posts (see (i)).
 
 ## 2026-12-02 (k) — Editions polished for the 3D hardware  (status: committed; full suite 613 green, -j 1)
 - Contact sheet of all 12 editions × DIAL/TASKS/VINYL (`film_capture/stills_test.dart` "grid <edition> <module>";
