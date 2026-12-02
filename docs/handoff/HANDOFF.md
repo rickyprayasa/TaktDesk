@@ -28,6 +28,12 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-02 (e) — Vinyl: level wheel overflowed on a narrow desk  (status: committed; vinyl tests green)
+- Owner (window ~370 px wide): the thumbwheel was gone, replaced by a "RIGHT OVERFLOWED BY 14 PIXELS" stripe. The deck
+  row was fixed-width (280 deck + 4 + 29 plate = 313) and the chassis had ~299 px there.
+- The deck is now `Flexible` (280 at most; its painter draws to whatever size it gets), so the plate and wheel always
+  keep their room. Test: `on a narrow desk the deck gives way and the level wheel stays in view` (310 px).
+
 ## 2026-12-02 (d) — Record label in the track's colour; quicker tonearm  (status: committed; vinyl tests green)
 - Owner: every record on the platter had the same green label (the edition's accent) whatever was chosen in the
   drawer; and the needle was too slow, the sound should come when it touches the record.

@@ -181,7 +181,10 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Semantics(
+              // 280 wide where there is room; on a narrower desk the deck gives way (it is drawn to its size), never
+              // the level wheel beside it.
+              Flexible(
+                child: Semantics(
                 button: true,
                 label: state.needleOnRecord ? 'Lift tonearm' : 'Drop needle',
                 child: GestureDetector(
@@ -248,6 +251,7 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
                     ),
                   ),
                 ),
+              ),
               ),
               const SizedBox(width: 4),
               // The record's own level, on the deck beside the tonearm: up for more. Set in a plate screwed to the

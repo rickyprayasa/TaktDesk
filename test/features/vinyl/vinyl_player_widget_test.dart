@@ -54,6 +54,24 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
+  testWidgets('on a narrow desk the deck gives way and the level wheel stays in view', (tester) async {
+    final mockAudio = MockAudioService();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [audioServiceProvider.overrideWithValue(mockAudio)],
+        child: const MaterialApp(
+          home: Scaffold(body: Center(child: SizedBox(width: 310, child: VinylPlayerWidget()))),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), equals(null), reason: 'no overflow');
+    final wheel = tester.getRect(find.byKey(const ValueKey('vinyl_record_level_wheel')));
+    final deck = tester.getRect(find.byKey(const ValueKey('vinyl_player_deck_chassis')));
+    expect(wheel.width, greaterThan(15));
+    expect(wheel.right, lessThanOrEqualTo(deck.right));
+  });
+
   testWidgets('the wheel beside the tonearm sets the record level only, and never drops the needle', (tester) async {
     final mockAudio = MockAudioService();
     final prefs = DeskPreferencesController(null, mockAudio);
