@@ -37,6 +37,9 @@
   domed-crystal glare. The animation (bezel light sweep, ticks drawing in, wind-up to 25) is unchanged.
 - Stills: `film_capture/stills_test.dart` `opening classic dark|light` (4.0 s in, before the hand-off).
 - The Play Store opening clip (`film_capture/clips_test.dart` "clip opening") needs a re-render with 1.0.12.
+- dev-pro APK built 2026-12-02 13:48 from `68afd15` (com.zykl.app.devpro 1.0.11 vc 12, 64.7 MB): everything of
+  12-02 (profile persistence, auto-start modes, chime tails, vinyl crossfade, purge keeps analytics, 3D modules,
+  print sheet, record sleeves, tonearm cue, opening dial).
 
 ## 2026-12-02 (g) — Record gallery: neighbours peek in with their sleeves only  (status: committed)
 - Owner: the LOAD TO PLATTER / ON PLATTER key (and title) of the record beside showed at the drawer's left edge
