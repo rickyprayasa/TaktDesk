@@ -28,6 +28,35 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-02 (o) — Old 35 s film kept, only its phone screens swapped to the 1.1 UI  (status: dark 16:9 assembled; 9:16 next)
+- Owner: the rebuilt film (entry n) had different per-shot animation, so the score no longer fit. Keep the OLD film
+  (`zykl.app/promo/Video Film ZYKL/ZYKL_Film_16x9_v3.mp4`, its camera, phone, lines and audio) and replace only the
+  recording on the phone's screen. The S5 test ("Wind the crown") was approved ("Sudah oke").
+- Method (`zykl.app/promo/Video Film ZYKL 1.1/screen-swap/tools/swap2.py`, OpenCV from `/home/tuneeca/Clippers/.venv`):
+  per film frame an ECC homography from the OLD capture (`~/.cache/zykl-film/frames/<clip>_dark`, 2026-10) to the
+  film; the film's depth of field measured tile by tile (local NCC vs the sharp old capture) and fitted as a flat
+  screen's focus model sigma = sqrt((k * (d.p - t0))^2 + s0^2) (optional ceiling, `--clamp`); glass light as a
+  gain/offset field; both smoothed over time; then the NEW capture (status bar + punch hole drawn on) gets the same
+  warp, blur and light inside the rounded screen. S7's swipe lifts the content on a still phone (`--body`), S3 wakes
+  up from black (`--reverse`), S13 fades out (low-ECC frames borrow light), S11 tracks five small phones from 3x
+  enlarged crops (`--roi`) with references of other editions (`--mono-light`: only the sheen carries over).
+  S10 (dispenser): the old capture shows other slips than the film, so the local fits fail there; it uses
+  `--clamp --far-only` (blur only toward the far top) and `--global-light` (one gain/offset for the whole screen,
+  else dark smudges and a blue cast from the film's orange archive bar land on the new slips).
+- Timing per shot, read from the film and its audio onsets: crown wind starts 12.0 s (new crown frames 49-132);
+  Monastic engages 15.0 s (lock frame 33 at film 450); hold bar from 20.1 s (lock = film - 513); needle lands 24.34 s
+  (new vinyl stylusDrop 196 at film 730, the new arm swings ~1 s before); DONE stamp 25.74 s (disp = film - 644);
+  S3/S13 a still 25:00 dial (new crown 0020); S11 classic, cream, walnut, brass LIGHT, indigo.
+- `film_capture/stills_test.dart`: added the still `dial brass light` (the old film's fourth edition phone is light).
+- Old film's source project is not on this PC; its screens came from captures not kept (crown winds 25->50, the
+  dispenser shows "Outline chapter 2" / "Reply to Sam"), so references are the closest old frames, not exact.
+- Output: `Video Film ZYKL 1.1/renders/ZYKL_Film_16x9_v4_dark.mp4` (audio copied bit for bit). Shot frames, tools
+  and the 1.1 clip captures (1152x2400) are kept in `screen-swap/` for the 9:16 cut (`ZYKL_Film_9x16_v3.mp4`);
+  see its `README.md`. Rendered 2026-12-03 00:42 (1050 frames, 723 swapped) and sent to the owner for review.
+- Next (owner asked to continue tomorrow): the 9:16 dark cut with the same method (shot geometry and S11 ROIs
+  must be measured again on the vertical film); light versions on hold.
+- Disk is 99 % full (3.7 GB free on /): keep big intermediates out of /home or delete them after use.
+
 ## 2026-12-02 (n) — 1.1 product film rebuilt on a real 3D phone  (status: rendered; owner reviews)
 - The owner's 35 s film of 2026-10-26 (source project not on this PC) rebuilt for the 3D UI with HyperFrames
   0.10.8 (downloaded with the owner's OK) in `zykl.app/promo/Video Film ZYKL 1.1/` (git-ignored there): same 13 shots,

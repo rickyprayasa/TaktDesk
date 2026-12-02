@@ -190,6 +190,8 @@ void main() {
     _still('dial $key ${darkFirst ? 'dark' : 'light'}', e, darkFirst, _dial);
   });
   _still('dial classic light', HardwareEditionType.braunClassic, false, _dial);
+  // The 35 s film's editions row alternates dark and light; its fourth phone is Raw Brass in light.
+  _still('dial brass light', HardwareEditionType.rawBrassPatina, false, _dial);
 
   for (final dark in [true, false]) {
     final th = dark ? 'dark' : 'light';
