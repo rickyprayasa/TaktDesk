@@ -4,7 +4,7 @@
 #   --smoke  1x resolution into ~/.cache/zykl-film/smoke (fast check of every step)
 set -uo pipefail
 cd "$(dirname "$0")/.."
-PR=3; DIR="$HOME/.cache/zykl-film/frames"
+PR="${FILM_PR:-3}"; DIR="${FILM_DIR:-$HOME/.cache/zykl-film/frames}"
 if [ "${1:-}" = "--smoke" ]; then PR=1; DIR="$HOME/.cache/zykl-film/smoke"; shift; fi
 ALL=("opening dark" "opening light" "pomo dark" "pomo light" "crown dark" "crown light" "lock dark" "lock light"
      "disp dark" "disp light" "vinyl dark" "vinyl light" "presets dark" "presets light" "anal dark" "anal light"

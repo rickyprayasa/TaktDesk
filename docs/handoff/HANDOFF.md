@@ -28,6 +28,19 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-02 (n) — 1.1 product film rebuilt on a real 3D phone  (status: rendered; owner reviews)
+- The owner's 35 s film of 2026-10-26 (source project not on this PC) rebuilt for the 3D UI with HyperFrames
+  0.10.8 (downloaded with the owner's OK) in `zykl.app/promo/Video Film ZYKL 1.1/` (git-ignored there): same 13 shots,
+  copy, beat timing and the old film's own audio track; a Three.js phone (`assets/lib/phone.js`: copper frame 8.4 mm
+  deep, buttons, glass, status bar, punch-hole) carrying real app captures; lines in HTML/GSAP. `SPEC.md`,
+  `REVIEW.md` there. Renders: `renders/ZYKL_Film_1.1_{16x9,9x16}_{dark,light}.mp4`.
+- Captures: `film_capture` clips pomo/crown/lock/disp/vinyl dark+light and five edition dials, with the new
+  `FILM_TOP_INSET=28` (the app lays out under a status bar) at FILM_PR=3; `run_clips.sh` now takes FILM_DIR/FILM_PR.
+- Owner feedback the same day: the first 1.1.0 store images (thin CSS phone) looked unrealistic; redo them with this
+  3D phone in the style of the WLLT-e Play images (`/home/tuneeca/RSQUARE/Android/WLLT/branding/play/en/`). Pending.
+- Website: when 1.1.0 is live, swap `public/video/zykl-promo-*.mp4` (+ posters) for 720p web encodes of these renders
+  and bump FILM_VERSION; push only with the owner's go.
+
 ## 2026-12-02 (m) — Play Store graphics for 1.1.0  (status: made; owner uploads)
 - `promo/PlayStore Promo/Desain 5 (3D UI v1.1)/`: six 1080x1920 screenshots (01 dial, 02 tasks, 03 vinyl, 04 lockdown,
   05 analytics, 06 editions) and the 1024x500 feature graphic; 24-bit PNG, no alpha. Same copy as "Desain 4 (Real
