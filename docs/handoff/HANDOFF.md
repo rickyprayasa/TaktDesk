@@ -28,6 +28,11 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-02 (i) — Next: 1.0.12 visuals, after the owner's phone test  (status: waiting on owner)
+- The owner tests the 13:48 dev-pro APK on the phone first. Then, for 1.0.12: re-render the promo trailer, the Play
+  Store screenshots + feature graphic, the website's app visuals and the Threads posts from the new 3D UI
+  (`film_capture` stills/clips; demo videos in the flat style, app sounds only). Nothing started yet.
+
 ## 2026-12-02 (h) — Opening dial built like the desk dial  (status: committed; opening tests green)
 - Owner asked whether the opening's dial needed the 3D treatment too. It hands over to the desk dial, and differed at
   that moment: a thin line for a hand, a flat hub, no crystal, no case wall, a flat crown.
