@@ -28,6 +28,45 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-02 (c) — 3D hardware: vinyl deck, tasks dispenser, dial touch-ups  (status: committed; tests 612 green, run with -j 1)
+- Owner: the record level thumbwheel (3D) did not sit well with the flat turntable. Asked to bring the three
+  instruments to the same 3D look.
+- **Vinyl** (`vinyl_deck_painter.dart`, rewritten; `isDark` param added):
+  - well milled into the plinth (shaded top lip, lit bottom lip);
+  - thick turned-metal platter (shadow, side wall, four-lobe lathe sheen; anthracite dark / aluminium light);
+  - record: groove gloss and the spindle now sit in the arm layer, so the bow-tie light stays put while the record turns;
+  - tonearm from parts: chamfered base plate with two screws, gimbal ring and domed cap, polished tube, knurled
+    counterweight with amber calibration ring, headshell with amber cartridge and finger lift, rest post with a rubber
+    U-clip; every part casts a shadow down-right, softer while the arm rides up.
+  - record level wheel sits in a raised `HardwareEscutcheon` (two screws), 29 px wide (the row has 313.6 px).
+  - VOL lamp is a `HardwareLed`; RECORD DRAWER is a `HardwareDrawerFront` (lamp lit when out; drawer border no longer
+    turns amber); 01 · NATURE / 02 · HARMONICS are radio `HardwareKey`s with lamps.
+- **Tasks**: printer mouth = raised bezel with two screws and a dark slot with a lit cutter edge; + is a
+  `HardwareRoundButton` (tooltip "Add task", key `dispenser_add_button`); capacity pips are `HardwareLed`s; slips cast a
+  shadow that follows the torn teeth and carry the roll's curl; ARCHIVE drawer = `HardwareDrawerFront`.
+- **Dial**: odometer window got a chamfer; FOCUS / status / CYCLE readouts are recessed windows; phase lamp is a
+  `HardwareLed`.
+- New shared parts in `lib/app/theme/widgets/hardware_parts.dart`: `HardwareLed`, `HardwareScrew`,
+  `HardwareDrawerFront`, `HardwareEscutcheon`.
+- Stills: `film_capture/stills_test.dart` has `vinyl rest classic dark|light` (arm parked, record drawer out, next
+  record shown), `vinyl swing classic dark|light` (arm mid-cue) and `task sheet classic dark|light`.
+- Owner review (same day): "very good". Follow-ups done in the same change:
+  - **Tonearm motion**: it was drawn to a point lerped between rest and record, so it grew from ~55 to ~95 px. Now a
+    rigid arm of fixed length turning on its pivot (rest post moved to that radius, a little left of straight down),
+    moved like a cue lever: lift 0-0.18, swing 0.18-0.82 (easeInOutCubic), lower 0.82-1; shadows follow the height.
+    `VinylController.armTravel` = 1400 ms drives the player's controller (linear; the painter eases each stage).
+  - **Needle sound in sync**: `VinylController(audio, media, needleLanding)`; the provider passes `armTravel`, so the
+    stylus click and the record start when the arm lands (immediately when the app is not visible, e.g. the media
+    notification's play). Lifting before it landed cancels it (no stylus-stop click). Tests construct it without a
+    delay.
+  - **Print sheet** (`task_input_sheet.dart`, now a ConsumerStatefulWidget): the edition's chassis panel with corner
+    screws, a milled grip, LED + engraved title, ESC as a `HardwareRoundButton` (`task_sheet_close`), the shared
+    `PaperSlot` (extracted from `DispenserSlotHeader`) with the slip coming out of it, FEED PAPER as a long
+    `HardwareKey` (`task_feed_paper`) whose lamp lights once there is text.
+  - **Record gallery**: each card is a printed sleeve (record colour, one of three patterns by index, catalogue no.)
+    with the record pulled half out; the record on the platter leaves its sleeve empty. LOAD TO PLATTER / ON PLATTER
+    (latched, lamp lit) / STUDIO PRO 🔒 are `HardwareKey`s (keys `load_track_button_N`, `locked_track_button_N`).
+
 ## 2026-12-02 (b) — Tester #13: purging the slip archive keeps the slips in analytics  (status: committed; tests 612 green)
 - Tester: "The Purge slip should only clear list but should show in analytics". PURGE THIS BATCH and the row ✕ in
   the archive drawer deleted the task rows, so TOP SLIPS in Focus Analytics pooled their time as "DELETED SLIPS".

@@ -133,15 +133,6 @@ class _AnimatedReceiptStripState extends State<AnimatedReceiptStrip> with Single
                 onDoubleTap: widget.onStampToggle,
                 child: Container(
                   margin: const EdgeInsets.symmetric(vertical: 4),
-                  decoration: const BoxDecoration(
-                    boxShadow: [
-                      BoxShadow(
-                        color: Color(0x38000000),
-                        offset: Offset(0, 3),
-                        blurRadius: 4,
-                      ),
-                    ],
-                  ),
                   child: CustomPaint(
                     // Only this strip's own drag: a shared progress made every slip show the tear line.
                     painter: ReceiptRunnerPainter(tearProgress: _localTearProgress),

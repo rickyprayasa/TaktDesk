@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/vinyl_track.dart';
 import '../../../core/audio/audio_service.dart';
 import '../../../core/audio/sound_effect.dart';
+import '../../../core/app_visibility.dart';
 import '../../../core/haptics/haptic_service.dart';
 import '../../../core/services/media_notification_service.dart';
 
@@ -56,17 +59,27 @@ class VinylController extends StateNotifier<VinylState> {
   final AudioService? _audioService;
   final MediaNotificationService? _mediaNotificationService;
 
-  VinylController([this._audioService, this._mediaNotificationService])
+  /// How long the deck's tonearm takes from its rest post to the record (lift, swing, lower) and back.
+  static const armTravel = Duration(milliseconds: 1400);
+
+  /// How long after DROP NEEDLE the stylus touches the record: the click of the stylus and the music wait for the
+  /// arm to get there. [armTravel] in the app; zero by default (no arm to wait for).
+  final Duration needleLanding;
+  Timer? _landing;
+
+  VinylController([this._audioService, this._mediaNotificationService, this.needleLanding = Duration.zero])
       : super(const VinylState());
 
   void dropNeedle() {
     state = state.copyWith(needleOnRecord: true, turntableSpeed: 1.0);
     HapticService.mechanicalPress();
-    _audioService?.playFoley(SoundEffect.stylusDrop);
-    _audioService?.startAmbient(
-      trackIndex: state.selectedTrackIndex,
-      assetPath: state.currentTrack.assetPath,
-    );
+    _landing?.cancel();
+    // Out of sight (the notification's play button) there is no arm to watch: the record starts at once.
+    if (needleLanding == Duration.zero || !appIsVisible) {
+      _touchDown();
+    } else {
+      _landing = Timer(needleLanding, _touchDown);
+    }
     if (_mediaNotificationService?.isActive == true) {
       _mediaNotificationService?.updatePlaybackState(
         isPlaying: true,
@@ -89,10 +102,25 @@ class VinylController extends StateNotifier<VinylState> {
     }
   }
 
+  /// The stylus reaches the record: its click, then the music.
+  void _touchDown() {
+    _landing = null;
+    if (!mounted || !state.needleOnRecord) return;
+    _audioService?.playFoley(SoundEffect.stylusDrop);
+    _audioService?.startAmbient(
+      trackIndex: state.selectedTrackIndex,
+      assetPath: state.currentTrack.assetPath,
+    );
+  }
+
   void liftNeedle() {
+    // Lifted before it touched down: nothing was playing, so no stylus click either.
+    final touched = _landing == null;
+    _landing?.cancel();
+    _landing = null;
     state = state.copyWith(needleOnRecord: false, turntableSpeed: 0.0);
     HapticService.mechanicalPress();
-    _audioService?.playFoley(SoundEffect.stylusStop);
+    if (touched) _audioService?.playFoley(SoundEffect.stylusStop);
     _audioService?.stopAmbient();
     if (_mediaNotificationService?.isActive == true) {
       _mediaNotificationService?.updatePlaybackState(
@@ -111,6 +139,12 @@ class VinylController extends StateNotifier<VinylState> {
     }
   }
 
+  @override
+  void dispose() {
+    _landing?.cancel();
+    super.dispose();
+  }
+
   void togglePlayback() => toggleNeedle();
 
   bool selectTrack(int index, {bool isPro = false}) {
@@ -124,7 +158,8 @@ class VinylController extends StateNotifier<VinylState> {
     state = state.copyWith(selectedTrackIndex: index);
     HapticService.dialTick();
     _audioService?.playFoley(SoundEffect.discLoad);
-    if (state.needleOnRecord) {
+    // (While the arm is still on its way the landing starts the record chosen by then.)
+    if (state.needleOnRecord && _landing == null) {
       _audioService?.startAmbient(trackIndex: index, assetPath: track.assetPath);
     }
     if (_mediaNotificationService?.isActive == true) {
@@ -188,7 +223,7 @@ class VinylController extends StateNotifier<VinylState> {
 final vinylProvider = StateNotifierProvider<VinylController, VinylState>((ref) {
   final audioService = ref.watch(audioServiceProvider);
   final mediaNotificationService = ref.watch(mediaNotificationServiceProvider);
-  return VinylController(audioService, mediaNotificationService);
+  return VinylController(audioService, mediaNotificationService, VinylController.armTravel);
 });
 
 final vinylControllerProvider = vinylProvider;

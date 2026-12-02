@@ -5,6 +5,7 @@ import '../../domain/pomodoro_profile.dart';
 import '../chrono_dial_controller.dart';
 import '../../../../app/theme/takt_colors.dart';
 import '../../../../app/theme/widgets/hardware_key.dart';
+import '../../../../app/theme/widgets/hardware_parts.dart';
 import '../../../../app/theme/widgets/material_chassis_box.dart' show slabEdge;
 import '../../../settings/presentation/takt_settings_sheet.dart';
 import '../../../../app/theme/theme_controller.dart';
@@ -79,16 +80,27 @@ class ChronoProfileSelectorWidget extends ConsumerWidget {
         ? (isDark ? TaktColors.filamentAmber : const Color(0xFFB45309))
         : textColor;
 
+    // The bar's readouts are windows set into it: darker towards the top lip that shades them, the light catching
+    // the lower lip.
+    BoxDecoration window({Color? border}) => BoxDecoration(
+          borderRadius: BorderRadius.circular(3.5),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: isDark
+                ? const [Color(0xFF070809), Color(0xFF121416), Color(0xFF17191C)]
+                : const [Color(0xFFC9C4B8), Color(0xFFDDD8CD), Color(0xFFE4DFD4)],
+            stops: const [0.0, 0.45, 1.0],
+          ),
+          border: Border.all(color: border ?? (isDark ? const Color(0xFF262930) : const Color(0xFFC2BDB0)), width: 0.8),
+          boxShadow: [
+            BoxShadow(color: Colors.white.withValues(alpha: isDark ? 0.06 : 0.7), offset: const Offset(0, 0.8)),
+          ],
+        );
+
     Widget plaqueWidget = Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF121416) : const Color(0xFFDDD8CD),
-        borderRadius: BorderRadius.circular(3.0),
-        border: Border.all(
-          color: isDark ? const Color(0xFF262930) : const Color(0xFFC7C2B4),
-          width: 0.8,
-        ),
-      ),
+      decoration: window(),
       child: Text(
         plaqueText,
         style: TextStyle(
@@ -159,32 +171,11 @@ class ChronoProfileSelectorWidget extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(4),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2.5),
-                        decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF16181B) : const Color(0xFFE4DFD4),
-                          borderRadius: BorderRadius.circular(3.5),
-                          border: Border.all(
-                            color: isDark ? const Color(0xFF262930) : const Color(0xFFCCC7B8),
-                            width: 0.8,
-                          ),
-                        ),
+                        decoration: window(),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Container(
-                              width: 4.5,
-                              height: 4.5,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: phaseLedColor,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: phaseLedColor.withValues(alpha: 0.65),
-                                    blurRadius: 3.5,
-                                    spreadRadius: 0.5,
-                                  ),
-                                ],
-                              ),
-                            ),
+                            HardwareLed(lit: true, isDark: isDark, color: phaseLedColor, size: 5),
                             const SizedBox(width: 4),
                             Text(
                               _formatPhase(timerState.phase),
@@ -232,27 +223,7 @@ class ChronoProfileSelectorWidget extends ConsumerWidget {
                         highlightColor: themeState.filamentColor.withValues(alpha: 0.12),
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 5.5, vertical: 2.5),
-                          decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF16181B) : const Color(0xFFE4DFD4),
-                            borderRadius: BorderRadius.circular(3.5),
-                            border: Border.all(
-                              color: timerState.isRunning
-                                  ? (isDark ? const Color(0xFF262930) : const Color(0xFFCCC7B8))
-                                  : (isDark
-                                      ? themeState.filamentColor.withValues(alpha: 0.40)
-                                      : const Color(0xFFB5B0A4)),
-                              width: 0.8,
-                            ),
-                            boxShadow: timerState.isRunning
-                                ? null
-                                : [
-                                    BoxShadow(
-                                      color: isDark ? const Color(0x33000000) : const Color(0x15000000),
-                                      offset: const Offset(0, 1),
-                                      blurRadius: 1.5,
-                                    ),
-                                  ],
-                          ),
+                          decoration: window(),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.center,

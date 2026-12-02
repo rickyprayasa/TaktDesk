@@ -9,6 +9,7 @@ import 'package:takt_desk/app/theme/widgets/material_chassis_box.dart';
 import 'package:takt_desk/core/audio/audio_service.dart';
 import 'package:takt_desk/core/audio/sound_effect.dart';
 import 'package:takt_desk/features/settings/presentation/settings_controller.dart';
+import 'package:takt_desk/features/vinyl/presentation/vinyl_controller.dart';
 import 'package:takt_desk/features/vinyl/presentation/vinyl_deck_painter.dart';
 import 'package:takt_desk/features/vinyl/presentation/vinyl_player_widget.dart';
 import 'package:takt_desk/features/vinyl/presentation/widgets/vinyl_disc_drawer_widget.dart';
@@ -68,7 +69,7 @@ void main() {
 
     final wheel = find.byKey(const ValueKey('vinyl_record_level_wheel'));
     expect(wheel, findsOneWidget);
-    expect(tester.getSize(wheel).height, 155, reason: 'as tall as the platter');
+    expect(tester.getSize(wheel).height, greaterThan(120), reason: 'in its plate, nearly as tall as the platter');
     Text readout() => tester.widget<Text>(find.byKey(const ValueKey('vinyl_volume_readout')));
     expect(readout().data, 'VOL 100%', reason: 'always on show');
     expect(
@@ -116,7 +117,7 @@ void main() {
     // Verify VinylDiscDrawerWidget is present with single unified drawer handle
     expect(find.byType(VinylDiscDrawerWidget), findsOneWidget);
     expect(find.byKey(const ValueKey('vinyl_drawer_1_handle')), findsOneWidget);
-    expect(find.text('[ RECORD DRAWER // 20 DISCS ▾ ]'), findsOneWidget);
+    expect(find.text('RECORD DRAWER // 20 DISCS ▾'), findsOneWidget);
 
     // Verify soundscape mixer is absent
     expect(find.byKey(const ValueKey('fader_rec_track')), findsNothing);
@@ -170,6 +171,10 @@ void main() {
     );
     customPaint = tester.widget<CustomPaint>(painterFinder);
     expect((customPaint.painter as VinylDeckPainter).needleOnRecord, isTrue);
+    // The arm is on its way: the stylus is heard, and the record starts, when it lands.
+    expect(mockAudio.playedEffects, isNot(contains(SoundEffect.stylusDrop)));
+    expect(mockAudio.ambientStarted, isEmpty);
+    await tester.pump(VinylController.armTravel);
     expect(mockAudio.playedEffects, contains(SoundEffect.stylusDrop));
     expect(mockAudio.ambientStarted, contains(0));
 
@@ -211,7 +216,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify drawer is expanded and carousel is displayed
-    expect(find.text('[ RECORD DRAWER // 20 DISCS ▲ ]'), findsOneWidget);
+    expect(find.text('RECORD DRAWER // 20 DISCS ▲'), findsOneWidget);
     expect(find.text('01 · NATURE'), findsOneWidget);
     expect(find.text('02 · HARMONICS'), findsOneWidget);
     expect(find.byType(PageView), findsOneWidget);
@@ -524,6 +529,7 @@ void main() {
       );
       await tester.tap(painterFinder);
       await tester.pump();
+      await tester.pump(VinylController.armTravel);
 
       final rpmPlaying = tester.widget<Text>(find.byKey(const ValueKey('vinyl_volume_readout')));
       expect(rpmPlaying.style?.color, equals(themeDark.filamentColor));

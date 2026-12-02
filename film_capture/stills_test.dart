@@ -10,6 +10,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:takt_desk/app/theme/hardware_edition.dart';
 import 'package:takt_desk/core/focus/focus_lock_controller.dart';
@@ -114,6 +115,33 @@ Future<void> _vinyl(FilmScene s, {int? track}) async {
   expect(s.read(vinylProvider).needleOnRecord, isTrue);
 }
 
+/// The deck at rest: tonearm parked on its post, the record drawer pulled out.
+Future<void> _vinylRest(FilmScene s) async {
+  await _tapTab(s, 'VINYL');
+  expect(s.read(vinylProvider).needleOnRecord, isFalse);
+  await s.tester.tap(find.byKey(const ValueKey('vinyl_drawer_1_handle')));
+  await s.settle(1.2);
+  // The next record in the drawer, still in its sleeve.
+  await s.tester.tap(find.byKey(const ValueKey('drawer_1_next_disc')));
+  await s.settle(1.0);
+}
+
+/// The tonearm half way over: lifted on its cue, swinging in from the rest post.
+Future<void> _vinylSwing(FilmScene s) async {
+  await _tapTab(s, 'VINYL');
+  await s.act(s.read(vinylProvider.notifier).dropNeedle);
+  await s.settle(0.62);
+}
+
+/// The print sheet up, a task typed on the slip.
+Future<void> _taskSheet(FilmScene s) async {
+  await _tapTab(s, 'TASKS');
+  await s.tester.tap(find.byTooltip('Add task'));
+  await s.settle(1.0);
+  await s.tester.enterText(find.byType(TextField), 'Outline the launch post');
+  await s.settle(0.6);
+}
+
 /// Focusing with Lockdown engaged.
 Future<void> _lock(FilmScene s) async {
   await s.act(() => s.read(chronoDialProvider.notifier).start());
@@ -136,6 +164,9 @@ void main() {
     _still('tasks classic $th', HardwareEditionType.braunClassic, dark, _tasks);
     _still('vinyl classic $th', HardwareEditionType.braunClassic, dark, _vinyl);
     _still('lock classic $th', HardwareEditionType.braunClassic, dark, _lock);
+    _still('vinyl rest classic $th', HardwareEditionType.braunClassic, dark, _vinylRest);
+    _still('vinyl swing classic $th', HardwareEditionType.braunClassic, dark, _vinylSwing);
+    _still('task sheet classic $th', HardwareEditionType.braunClassic, dark, _taskSheet);
   }
   _still('tasks walnut dark', HardwareEditionType.midCenturyWalnut, true, _tasks);
   _still('vinyl walnut dark', HardwareEditionType.midCenturyWalnut, true, _vinyl);

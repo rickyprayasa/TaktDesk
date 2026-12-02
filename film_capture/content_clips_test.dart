@@ -103,7 +103,7 @@ Future<void> _addTask(FilmScene s, String title, {double cps = 14, double settle
   await s.typeText(field, title, cps: cps);
   await s.hold(0.25);
   final before = s.read(receiptRunnerProvider).tasks.length;
-  await s.tapFinder(find.byType(ElevatedButton).last);
+  await s.tapFinder(find.byKey(const ValueKey('task_feed_paper')));
   // The DB insert runs on real async; let it land before the next frames.
   await s.act(() => s.tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120))));
   s.camOn(find.byKey(const ValueKey('receipt_dispenser_chassis')), 1.3);

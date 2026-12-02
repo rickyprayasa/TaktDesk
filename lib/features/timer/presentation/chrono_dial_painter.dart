@@ -268,6 +268,22 @@ class ChronoDialPainter extends CustomPainter {
     );
     final apertureRRect = RRect.fromRectAndRadius(apertureRect, const Radius.circular(3.5));
 
+    // The window's chamfer, cut down into the face: the upper slope faces away from the light, the lower one
+    // catches it.
+    final chamfer = apertureRRect.inflate(2.2);
+    canvas.drawRRect(
+      chamfer,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: hasDarkDialFace
+              ? const [Color(0xFF040506), Color(0xFF15171A), Color(0xFF3C4048)]
+              : const [Color(0xFF7E796F), Color(0xFFB9B4A9), Color(0xFFF6F3EC)],
+          stops: const [0.0, 0.55, 1.0],
+        ).createShader(chamfer.outerRect),
+    );
+
     final apertureBedPaint = Paint()..color = const Color(0xFF0C0E10);
     canvas.drawRRect(apertureRRect, apertureBedPaint);
 
@@ -276,7 +292,7 @@ class ChronoDialPainter extends CustomPainter {
           ? const Color(0xFF2A2D34)
           : const Color(0xFFB5B0A4)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
+      ..strokeWidth = 0.8;
     canvas.drawRRect(apertureRRect, apertureBorderPaint);
 
     if (!drawHand) {

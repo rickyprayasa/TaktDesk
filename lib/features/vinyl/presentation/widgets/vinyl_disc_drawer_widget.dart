@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/takt_colors.dart';
 import '../../../../app/theme/theme_controller.dart';
+import '../../../../app/theme/widgets/hardware_key.dart';
+import '../../../../app/theme/widgets/hardware_parts.dart';
 import '../../../../core/audio/audio_service.dart';
 import '../../../../core/audio/sound_effect.dart';
 import '../../../../core/haptics/haptic_service.dart';
@@ -139,12 +141,7 @@ class _VinylDiscDrawerWidgetState extends ConsumerState<VinylDiscDrawerWidget> {
             ? const Color(0xFF1E2227)
             : themeState.moduleChassisColor,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(
-          color: _isOpen
-              ? themeState.filamentColor.withValues(alpha: 0.6)
-              : themeState.borderColor,
-          width: 1.0,
-        ),
+        border: Border.all(color: themeState.borderColor, width: 1.0),
         boxShadow: const [
           BoxShadow(
             color: Color(0x55000000),
@@ -156,62 +153,23 @@ class _VinylDiscDrawerWidgetState extends ConsumerState<VinylDiscDrawerWidget> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // 1. Brushed Metal Handle Bar (Dieter Rams Single Unified Chassis Plate)
+          // 1. The drawer front: pressed to slide the drawer out or latch it shut; its lamp is lit while it is out.
           Semantics(
             button: true,
             expanded: _isOpen,
             label: 'Toggle record drawer',
-            child: InkWell(
+            child: HardwareDrawerFront(
               key: const ValueKey('vinyl_drawer_1_handle'),
-              onTap: () => _toggleDrawer(),
-              borderRadius: BorderRadius.circular(5),
-              child: Container(
-                height: 34,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(5),
-                  gradient: LinearGradient(
-                    colors: themeState.plateGradient,
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    _buildRivet(
-                      key: const ValueKey('vinyl_drawer_rivet_left'),
-                      rivetColor: themeState.rivetColor,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            '[ RECORD DRAWER // ${VinylTrack.presets.length} DISCS ${_isOpen ? '▲' : '▾'} ]',
-                            style: TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: 9.5,
-                              fontWeight: _isOpen ? FontWeight.w800 : FontWeight.w700,
-                              letterSpacing: 1.0,
-                              color: _isOpen
-                                  ? (themeState.isDarkMode
-                                      ? themeState.filamentColor
-                                      : const Color(0xFFC86000))
-                                  : themeState.chassisTextColor,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    _buildRivet(
-                      key: const ValueKey('vinyl_drawer_rivet_right'),
-                      rivetColor: themeState.rivetColor,
-                    ),
-                  ],
-                ),
-              ),
+              label: 'RECORD DRAWER // ${VinylTrack.presets.length} DISCS ${_isOpen ? '▲' : '▾'}',
+              open: _isOpen,
+              onPressed: () => _toggleDrawer(),
+              isDark: themeState.isDarkMode,
+              cap: HardwareCapStyle.fromChassis(themeState),
+              ink: themeState.chassisTextColor,
+              screwColor: themeState.rivetColor,
+              accent: themeState.isDarkMode ? themeState.filamentColor : const Color(0xFFC86000),
+              screwLeftKey: const ValueKey('vinyl_drawer_rivet_left'),
+              screwRightKey: const ValueKey('vinyl_drawer_rivet_right'),
             ),
           ),
 
@@ -394,6 +352,10 @@ class _VinylDiscDrawerWidgetState extends ConsumerState<VinylDiscDrawerWidget> {
                                 chassisTextColor: themeState.chassisTextColor,
                                 chassisMutedTextColor:
                                     themeState.chassisMutedTextColor,
+                                cap: HardwareCapStyle.fromChassis(themeState),
+                                lampColor: themeState.isDarkMode
+                                    ? themeState.filamentColor
+                                    : const Color(0xFFC86000),
                                 onSelect: () {
                                   vinylController.selectTrack(
                                     track.index,
@@ -433,73 +395,55 @@ class _VinylDiscDrawerWidgetState extends ConsumerState<VinylDiscDrawerWidget> {
     required bool isActive,
     required ChassisThemeState themeState,
   }) {
-    return InkWell(
+    // A radio key: the chosen drawer's key stays down and its lamp is lit.
+    return HardwareKey(
       key: key,
-      onTap: () => _switchDrawer(drawerNumber),
-      borderRadius: BorderRadius.circular(4),
-      child: Container(
-        height: 24,
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-        decoration: BoxDecoration(
-          color: isActive
-              ? (themeState.isDarkMode
-                  ? themeState.filamentColor.withValues(alpha: 0.22)
-                  : themeState.filamentColor.withValues(alpha: 0.16))
-              : (themeState.isDarkMode
-                  ? const Color(0xFF1E2126)
-                  : const Color(0xFFE8E4D9)),
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(
-            color: isActive
-                ? themeState.filamentColor
-                : themeState.borderColor.withValues(alpha: 0.8),
-            width: isActive ? 1.2 : 0.8,
-          ),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            label,
-            maxLines: 1,
-            softWrap: false,
-            style: TextStyle(
-              fontFamily: 'monospace',
-              fontSize: 8.5,
-              fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
-              letterSpacing: 0.5,
-              color: isActive
-                  ? (themeState.isDarkMode
-                      ? themeState.filamentColor
-                      : const Color(0xFFC86000))
-                  : themeState.chassisTextColor,
+      onPressed: () => _switchDrawer(drawerNumber),
+      selected: isActive,
+      isDark: themeState.isDarkMode,
+      style: HardwareCapStyle.fromChassis(themeState),
+      haptic: false,
+      height: 21,
+      padding: const EdgeInsets.symmetric(horizontal: 7),
+      child: SizedBox(
+        height: 19.4,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            HardwareLed(
+              lit: isActive,
+              isDark: themeState.isDarkMode,
+              color: themeState.isDarkMode ? themeState.filamentColor : const Color(0xFFC86000),
+              size: 4.5,
             ),
-          ),
+            const SizedBox(width: 5),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 8.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
+                    color: themeState.chassisTextColor.withValues(alpha: isActive ? 0.95 : 0.7),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildRivet({required Key key, required Color rivetColor}) {
-    return Container(
-      key: key,
-      width: 5,
-      height: 5,
-      decoration: BoxDecoration(
-        color: rivetColor,
-        shape: BoxShape.circle,
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x77000000),
-            offset: Offset(0, 1),
-            blurRadius: 1,
-          ),
-        ],
       ),
     );
   }
 }
 
+/// One record in the drawer, as it stands in a crate: its printed sleeve (the label's colour, a pattern of its own,
+/// the catalogue number) with the record pulled half out of it, and a key to put it on the platter. The record on the
+/// platter leaves its sleeve empty and its key latched down, lamp lit.
 class _CompactRecordSleeveCard extends StatelessWidget {
   final VinylTrack track;
   final bool isSelected;
@@ -509,6 +453,8 @@ class _CompactRecordSleeveCard extends StatelessWidget {
   final Color borderColor;
   final Color chassisTextColor;
   final Color chassisMutedTextColor;
+  final HardwareCapStyle cap;
+  final Color lampColor;
   final VoidCallback onSelect;
   final VoidCallback onUnlockTap;
 
@@ -522,337 +468,366 @@ class _CompactRecordSleeveCard extends StatelessWidget {
     required this.borderColor,
     required this.chassisTextColor,
     required this.chassisMutedTextColor,
+    required this.cap,
+    required this.lampColor,
     required this.onSelect,
     required this.onUnlockTap,
   });
 
+  /// Ink printed on the sleeve: light on dark prints, dark on light ones.
+  Color get _sleeveInk =>
+      track.labelColor.computeLuminance() < 0.32 ? const Color(0xFFF1ECE2) : const Color(0xFF1F1D1A);
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-      decoration: BoxDecoration(
-        color: isDark
-            ? Color.alphaBlend(
-                track.labelColor.withValues(alpha: 0.08),
-                const Color(0xFF141619),
-              )
-            : Color.alphaBlend(
-                track.labelColor.withValues(alpha: 0.06),
-                const Color(0xFFF3F1ED),
-              ),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(
-          color: isSelected
-              ? TaktColors.filamentAmber.withValues(alpha: 0.8)
-              : borderColor,
-          width: isSelected ? 1.2 : 0.8,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.08),
-            offset: const Offset(0, 2),
-            blurRadius: 3,
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final ink = _sleeveInk;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top Row: Catalog ID & Tier
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.08)
-                      : Colors.black.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-                child: Text(
-                  track.catalogId,
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w700,
-                    color: chassisTextColor,
-                  ),
-                ),
-              ),
-              Text(
-                !track.isPremium
-                    ? '33 RPM // HI-FI'
-                    : isUnlocked
-                        ? 'STUDIO PRO'
-                        : 'STUDIO PRO 🔒',
-                style: TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 7.5,
-                  fontWeight: FontWeight.w600,
-                  color: track.isPremium
-                      ? TaktColors.amberText(isDark)
-                      : chassisMutedTextColor,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-
-          // Center Row: Peeking Vinyl + Track Title & Subtitle
-          Expanded(
-            child: Row(
+          // The sleeve and its record (an empty sleeve takes only its own width).
+          SizedBox(
+            width: isSelected ? 104 : 140,
+            height: 104,
+            child: Stack(
               children: [
-                SizedBox(
-                  width: 52,
-                  height: 52,
+                Positioned.fill(
                   child: CustomPaint(
-                    painter: _MiniDiscPainter(
-                      labelColor: track.labelColor,
-                      isActive: isSelected,
+                    painter: _SleevePainter(
+                      color: track.labelColor,
+                      variant: track.index % 3,
+                      withRecord: !isSelected,
+                      isDark: isDark,
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          track.name.toUpperCase(),
-                          style: TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: isSelected
-                                ? TaktColors.amberText(isDark)
-                                : chassisTextColor,
-                          ),
-                          maxLines: 1,
-                          softWrap: false,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          track.subtitle,
-                          style: TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 8,
-                            color: chassisMutedTextColor,
-                          ),
-                          maxLines: 1,
-                          softWrap: false,
-                        ),
-                      ),
-                    ],
+                Positioned(
+                  left: 7,
+                  top: 7,
+                  child: Text(
+                    track.catalogId,
+                    style: TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 8.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.6,
+                      color: ink.withValues(alpha: 0.9),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 7,
+                  bottom: 7,
+                  child: Text(
+                    'ZYKL · 33⅓',
+                    style: TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 7,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                      color: ink.withValues(alpha: 0.7),
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 4),
-
-          // Bottom Action Button
-          SizedBox(
-            height: 26,
-            child: _buildActionButton(context),
+          const SizedBox(width: 6),
+          // What is on it, and the key.
+          Expanded(
+            child: SizedBox(
+              height: 128,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    track.isPremium ? 'STUDIO PRO' : '33 RPM // HI-FI',
+                    style: TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 7.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
+                      color: track.isPremium ? TaktColors.amberText(isDark) : chassisMutedTextColor,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      track.name.toUpperCase(),
+                      style: TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: chassisTextColor,
+                      ),
+                      maxLines: 1,
+                      softWrap: false,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    track.subtitle,
+                    style: TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 8,
+                      color: chassisMutedTextColor,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const Spacer(),
+                  _buildActionButton(context),
+                ],
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 
+  Widget _keyLabel(String text, {bool lamp = false, bool lit = false, IconData? icon}) => SizedBox(
+        height: 22.4,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (lamp) ...[
+              HardwareLed(lit: lit, isDark: isDark, color: lampColor, size: 4.5),
+              const SizedBox(width: 5),
+            ],
+            if (icon != null) ...[
+              Icon(icon, size: 10, color: chassisTextColor.withValues(alpha: 0.8)),
+              const SizedBox(width: 4),
+            ],
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  text,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 8.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
+                    color: chassisTextColor.withValues(alpha: lit ? 0.95 : 0.8),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
   Widget _buildActionButton(BuildContext context) {
     if (isSelected) {
-      return Container(
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: TaktColors.filamentAmber.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(3),
-          border: Border.all(
-            color: TaktColors.filamentAmber,
-            width: 1.0,
-          ),
-        ),
-        child: Text(
-          '[ ON PLATTER ]',
-          style: TextStyle(
-            fontFamily: 'monospace',
-            fontSize: 8.5,
-            fontWeight: FontWeight.w700,
-            color: TaktColors.amberText(isDark),
-          ),
-        ),
+      // Latched down while this record is on the platter.
+      return HardwareKey(
+        onPressed: null,
+        selected: true,
+        isDark: isDark,
+        style: cap,
+        height: 24,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: _keyLabel('ON PLATTER', lamp: true, lit: true),
       );
     }
-
     if (!isUnlocked) {
-      return InkWell(
+      return HardwareKey(
         key: ValueKey('locked_track_button_${track.index}'),
-        onTap: onUnlockTap,
-        borderRadius: BorderRadius.circular(3),
-        child: Container(
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: TaktColors.filamentAmber.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(3),
-            border: Border.all(
-              color: TaktColors.filamentAmber.withValues(alpha: 0.5),
-              width: 0.8,
-            ),
-          ),
-          child: Text(
-            '[ STUDIO PRO 🔒 ]',
-            style: TextStyle(
-              fontFamily: 'monospace',
-              fontSize: 8.5,
-              fontWeight: FontWeight.w700,
-              color: TaktColors.amberText(isDark),
-            ),
-          ),
-        ),
+        onPressed: onUnlockTap,
+        isDark: isDark,
+        style: cap,
+        height: 24,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: _keyLabel('STUDIO PRO 🔒'),
       );
     }
-
-    return InkWell(
+    return HardwareKey(
       key: ValueKey('load_track_button_${track.index}'),
-      onTap: onSelect,
-      borderRadius: BorderRadius.circular(3),
-      child: Container(
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.black.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(3),
-          border: Border.all(
-            color: borderColor,
-            width: 0.8,
-          ),
-        ),
-        child: Text(
-          '[ LOAD TO PLATTER ]',
-          style: TextStyle(
-            fontFamily: 'monospace',
-            fontSize: 8.5,
-            fontWeight: FontWeight.w700,
-            color: chassisTextColor,
-          ),
-        ),
-      ),
+      onPressed: onSelect,
+      isDark: isDark,
+      style: cap,
+      // loading the record makes its own sound
+      haptic: false,
+      height: 24,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: _keyLabel('LOAD TO PLATTER', lamp: true),
     );
   }
 }
 
-class _MiniDiscPainter extends CustomPainter {
-  final Color labelColor;
-  final bool isActive;
+/// A record sleeve standing in the drawer, printed in the record's colour with one of three patterns, and the record
+/// pulled half out of its open right edge (unless it is on the platter).
+class _SleevePainter extends CustomPainter {
+  final Color color;
+  final int variant;
+  final bool withRecord;
+  final bool isDark;
 
-  const _MiniDiscPainter({
-    required this.labelColor,
-    this.isActive = false,
-  });
+  const _SleevePainter({required this.color, required this.variant, required this.withRecord, required this.isDark});
+
+  static const double _side = 100;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2;
+    final jacket = Rect.fromLTWH(0, (size.height - _side) / 2, _side, _side);
 
-    // Outer vinyl body
-    final vinylPaint = Paint()
-      ..color = const Color(0xFF141517)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(center, radius, vinylPaint);
-
-    // Rim highlight
-    final rimPaint = Paint()
-      ..color = const Color(0x33FFFFFF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8;
-    canvas.drawCircle(center, radius - 0.5, rimPaint);
-
-    // Concentric micro-grooves
-    final groovePaint = Paint()
-      ..color = const Color(0x1FFFFFFF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.6;
-
-    final grooveRadii = [
-      radius * 0.86,
-      radius * 0.76,
-      radius * 0.66,
-      radius * 0.56,
-      radius * 0.46,
-    ];
-    for (final r in grooveRadii) {
-      canvas.drawCircle(center, r, groovePaint);
-    }
-
-    // Specular sheen reflection
-    final sheenPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [
-          Colors.white.withValues(alpha: 0.12),
-          Colors.transparent,
-        ],
-      ).createShader(
-        Rect.fromCircle(
-          center: center - Offset(radius * 0.28, radius * 0.28),
-          radius: radius,
-        ),
+    // The record, pulled out to the right: its shadow on the drawer floor, the vinyl, a glimpse of its label.
+    if (withRecord) {
+      final c = Offset(jacket.right - 12, jacket.center.dy);
+      const r = 47.0;
+      canvas.drawCircle(
+        c + const Offset(1.5, 3),
+        r,
+        Paint()
+          ..color = Colors.black.withValues(alpha: isDark ? 0.55 : 0.28)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
       );
-    canvas.drawCircle(center, radius, sheenPaint);
-
-    // Center record label
-    final labelRadius = radius * 0.38;
-    final labelPaint = Paint()
-      ..color = labelColor
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(center, labelRadius, labelPaint);
-
-    // Center label outer border
-    final labelBorderPaint = Paint()
-      ..color = const Color(0x44000000)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8;
-    canvas.drawCircle(center, labelRadius, labelBorderPaint);
-
-    // Active illuminated halo
-    if (isActive) {
-      final activeHalo = Paint()
-        ..color = const Color(0xFFE89A3C).withValues(alpha: 0.6)
+      canvas.drawCircle(c, r, Paint()..color = const Color(0xFF111214));
+      final grooves = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2;
-      canvas.drawCircle(center, labelRadius + 0.6, activeHalo);
+        ..strokeWidth = 0.6
+        ..color = Colors.white.withValues(alpha: 0.06);
+      for (var g = r - 3; g > r * 0.42; g -= 3.2) {
+        canvas.drawCircle(c, g, grooves);
+      }
+      // the grooves' light, towards the top left
+      canvas.drawCircle(
+        c,
+        r - 1,
+        Paint()
+          ..shader = SweepGradient(
+            // lobes towards the light (under the sleeve) and away from it (bottom right, in view)
+            colors: [
+              Colors.transparent,
+              Colors.white.withValues(alpha: 0.11),
+              Colors.transparent,
+              Colors.transparent,
+              Colors.white.withValues(alpha: 0.12),
+              Colors.transparent,
+              Colors.transparent,
+            ],
+            stops: const [0.0, 0.125, 0.25, 0.5, 0.625, 0.75, 1.0],
+          ).createShader(Rect.fromCircle(center: c, radius: r)),
+      );
+      canvas.drawCircle(c, r * 0.36, Paint()..color = color);
+      canvas.drawCircle(
+        c,
+        r * 0.36,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.7
+          ..color = Colors.black.withValues(alpha: 0.3),
+      );
+      canvas.drawCircle(c, 2.2, Paint()..color = const Color(0xFF0A0A0B));
+      canvas.drawCircle(
+        c,
+        r - 0.5,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.8
+          ..color = Colors.white.withValues(alpha: 0.16),
+      );
     }
 
-    // Center spindle hole
-    final spindleRadius = radius * 0.09;
-    final spindlePaint = Paint()
-      ..color = const Color(0xFF141517)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(center, spindleRadius, spindlePaint);
+    // The sleeve: card stock with a little thickness, its shadow on the record and the drawer floor.
+    final rr = RRect.fromRectAndRadius(jacket, const Radius.circular(2));
+    canvas.drawRRect(
+      rr.shift(const Offset(1.2, 2.6)),
+      Paint()
+        ..color = Colors.black.withValues(alpha: isDark ? 0.6 : 0.3)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.6),
+    );
+    canvas.drawRRect(rr.shift(const Offset(0, 1.2)), Paint()..color = Color.lerp(color, Colors.black, 0.55)!);
+    canvas.save();
+    canvas.clipRRect(rr);
+    canvas.drawRect(
+      jacket,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color.lerp(color, Colors.white, 0.12)!, color, Color.lerp(color, Colors.black, 0.2)!],
+        ).createShader(jacket),
+    );
+    _paintArt(canvas, jacket);
+    // Printed card stock: a matte sheen from the top left, worn along the edges.
+    canvas.drawRect(
+      jacket,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.white.withValues(alpha: 0.16), Colors.transparent, Colors.black.withValues(alpha: 0.12)],
+          stops: const [0.0, 0.45, 1.0],
+        ).createShader(jacket),
+    );
+    canvas.restore();
+    canvas.drawRRect(
+      rr.deflate(0.4),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8
+        ..color = Colors.white.withValues(alpha: 0.18),
+    );
+    // The open edge the record slides out of.
+    canvas.drawLine(
+      Offset(jacket.right - 0.6, jacket.top + 3),
+      Offset(jacket.right - 0.6, jacket.bottom - 3),
+      Paint()
+        ..strokeWidth = 1.0
+        ..color = Colors.black.withValues(alpha: 0.35),
+    );
+  }
 
-    // Spindle ring
-    final spindleRing = Paint()
-      ..color = const Color(0x55FFFFFF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.6;
-    canvas.drawCircle(center, spindleRadius, spindleRing);
+  /// One of three printed patterns, in tints of the sleeve's own colour.
+  void _paintArt(Canvas canvas, Rect j) {
+    final light = Color.lerp(color, Colors.white, 0.32)!;
+    final dark = Color.lerp(color, Colors.black, 0.3)!;
+    switch (variant) {
+      case 0:
+        // Concentric rings off the lower right corner.
+        final c = j.bottomRight + const Offset(-22, -24);
+        for (var i = 0; i < 6; i++) {
+          canvas.drawCircle(
+            c,
+            12.0 + i * 9,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 3
+              ..color = (i.isEven ? light : dark).withValues(alpha: 0.55),
+          );
+        }
+      case 1:
+        // A rising half sun over bars.
+        canvas.drawCircle(j.center + const Offset(10, 18), 30, Paint()..color = light.withValues(alpha: 0.75));
+        for (var i = 0; i < 4; i++) {
+          canvas.drawRect(
+            Rect.fromLTWH(j.left, j.center.dy + 18 + i * 7, j.width, 3.2),
+            Paint()..color = dark.withValues(alpha: 0.7),
+          );
+        }
+      default:
+        // Diagonal stripes across a dark field.
+        final stripe = Paint()
+          ..strokeWidth = 6
+          ..color = light.withValues(alpha: 0.4);
+        for (var x = -j.height; x < j.width; x += 16) {
+          canvas.drawLine(
+            Offset(j.left + x, j.bottom),
+            Offset(j.left + x + j.height, j.top),
+            stripe,
+          );
+        }
+        canvas.drawCircle(j.center + const Offset(16, 6), 16, Paint()..color = dark.withValues(alpha: 0.8));
+    }
   }
 
   @override
-  bool shouldRepaint(covariant _MiniDiscPainter oldDelegate) {
-    return oldDelegate.labelColor != labelColor ||
-        oldDelegate.isActive != isActive;
-  }
+  bool shouldRepaint(covariant _SleevePainter old) =>
+      old.color != color || old.variant != variant || old.withRecord != withRecord || old.isDark != isDark;
 }

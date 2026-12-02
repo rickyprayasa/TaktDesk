@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/takt_colors.dart';
 import '../../../../app/theme/takt_typography.dart';
 import '../../../../app/theme/theme_controller.dart';
+import '../../../../app/theme/widgets/hardware_key.dart';
+import '../../../../app/theme/widgets/hardware_parts.dart';
+import '../../../../app/theme/widgets/material_chassis_box.dart' show slabEdge;
 
 /// Top control housing and recessed aperture mouth for the thermal paper dispenser.
 class DispenserSlotHeader extends ConsumerWidget {
@@ -43,97 +46,106 @@ class DispenserSlotHeader extends ConsumerWidget {
                 ),
               ),
             ),
-            // 5 Segmented Pip LEDs
+            // One lamp per slip in the dispenser; all five turn ochre when it is full.
             Row(
               mainAxisSize: MainAxisSize.min,
               children: List.generate(maxTasks, (index) {
-                final isLit = index < taskCount;
-                final ledColor = isFull
-                    ? TaktColors.mutedOchre
-                    : (isLit ? themeState.filamentColor : themeState.borderColor);
-                return Container(
-                  width: 4,
-                  height: 4,
-                  margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: ledColor,
-                    boxShadow: isLit
-                        ? [
-                            BoxShadow(
-                              color: ledColor.withValues(alpha: 0.8),
-                              blurRadius: 2.5,
-                              spreadRadius: 0.5,
-                            ),
-                          ]
-                        : null,
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 1.5),
+                  child: HardwareLed(
+                    lit: index < taskCount,
+                    isDark: themeState.isDarkMode,
+                    color: isFull ? TaktColors.mutedOchre : themeState.filamentColor,
                   ),
                 );
               }),
             ),
-            const SizedBox(width: 8),
-            // Tactile Feed Push Button
-            IconButton(
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-              visualDensity: VisualDensity.compact,
-              icon: Icon(
-                Icons.add,
-                color: onAddTap != null
-                    ? themeState.chassisTextColor
-                    : themeState.chassisMutedTextColor,
-                size: 18,
+            const SizedBox(width: 10),
+            // The feed button: prints a new slip.
+            Tooltip(
+              message: 'Add task',
+              child: HardwareRoundButton(
+                key: const ValueKey('dispenser_add_button'),
+                icon: Icons.add,
+                onPressed: onAddTap,
+                isDark: themeState.isDarkMode,
+                style: HardwareCapStyle.fromChassis(themeState),
+                iconColor: themeState.chassisTextColor,
+                size: 26,
               ),
-              tooltip: 'Add task',
-              onPressed: onAddTap,
             ),
           ],
         ),
         const SizedBox(height: 10),
-        // 2. Recessed Mechanical Feeder Aperture Slit
-        Container(
+        // 2. The printer's mouth, where the slips come out.
+        PaperSlot(
           key: const ValueKey('dispenser_aperture_slit'),
-          height: 8,
-          margin: const EdgeInsets.only(bottom: 4),
-          decoration: BoxDecoration(
-            color: const Color(0xFF0C0D0F),
-            borderRadius: BorderRadius.circular(2),
-            border: Border.all(
-              color: effectiveBorderColor,
-              width: 1.0,
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0xDD000000),
-                offset: Offset(0, 1.5),
-                blurRadius: 2.5,
-              ),
-            ],
-          ),
-          child: Stack(
-            children: [
-              // Aluminum Cutter Lip Highlight
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: Container(
-                  height: 1.2,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Color(0xFF32363D),
-                        Color(0xFF6B7280),
-                        Color(0xFF32363D),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          borderColor: effectiveBorderColor,
         ),
       ],
+    );
+  }
+}
+
+/// The printer's mouth: a raised bezel screwed to the panel with the slot the paper comes out of cut into it, dark
+/// inside, the bright edge of the cutter blade along its lower lip. On the dispenser and on the print sheet.
+class PaperSlot extends ConsumerWidget {
+  final Color? borderColor;
+
+  const PaperSlot({super.key, this.borderColor});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeState = ref.watch(chassisThemeProvider);
+    return Container(
+      height: 14,
+      margin: const EdgeInsets.only(bottom: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(4),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: themeState.plateGradient,
+        ),
+        border: Border.all(color: borderColor ?? themeState.borderColor, width: 0.8),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: themeState.isDarkMode ? 0.45 : 0.14),
+            offset: const Offset(0, 2),
+            blurRadius: 3,
+          ),
+          ...slabEdge(themeState.plateGradient.last, dark: themeState.isDarkMode, thickness: 1.8),
+        ],
+      ),
+      child: Row(
+        children: [
+          HardwareScrew(color: themeState.rivetColor, size: 4, slotAngle: 0.5),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(1.5),
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF020203), Color(0xFF0C0D0F), Color(0xFF1A1C20)],
+                  stops: [0.0, 0.6, 1.0],
+                ),
+                boxShadow: [
+                  // the cutter blade's edge, catching the light along the lower lip
+                  BoxShadow(
+                    color: Colors.white.withValues(alpha: themeState.isDarkMode ? 0.22 : 0.75),
+                    offset: const Offset(0, 0.9),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          HardwareScrew(color: themeState.rivetColor, size: 4, slotAngle: -0.4),
+        ],
+      ),
     );
   }
 }

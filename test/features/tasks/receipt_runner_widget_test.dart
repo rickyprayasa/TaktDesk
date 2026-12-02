@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:takt_desk/app/theme/hardware_edition.dart';
 import 'package:takt_desk/app/theme/takt_colors.dart';
 import 'package:takt_desk/app/theme/theme_controller.dart';
+import 'package:takt_desk/app/theme/widgets/hardware_key.dart';
+import 'package:takt_desk/app/theme/widgets/hardware_parts.dart';
 import 'package:takt_desk/app/theme/widgets/material_chassis_box.dart';
 import 'package:takt_desk/features/tasks/presentation/receipt_runner_controller.dart';
 import 'package:takt_desk/features/tasks/presentation/receipt_runner_painter.dart';
@@ -135,8 +137,8 @@ void main() {
 
       await tester.pumpWidget(buildTestWidget(controller: controller));
 
-      final iconButton = tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.add));
-      expect(iconButton.onPressed, isNull);
+      final add = tester.widget<HardwareRoundButton>(find.byKey(const ValueKey('dispenser_add_button')));
+      expect(add.onPressed, isNull);
     });
 
     testWidgets('updates chassis color, border, and feeder slit border dynamically on edition switch', (tester) async {
@@ -172,7 +174,7 @@ void main() {
 
       // Verify feeder aperture slit border
       final slitFinder = find.byKey(const ValueKey('dispenser_aperture_slit'));
-      final slitBefore = tester.widget<Container>(slitFinder);
+      final slitBefore = tester.widget<Container>(find.descendant(of: slitFinder, matching: find.byType(Container)).first);
       final slitDecorationBefore = slitBefore.decoration as BoxDecoration;
       final slitBorderBefore = slitDecorationBefore.border as Border;
       expect(slitBorderBefore.top.color, equals(HardwareEdition.braunClassic.darkBorder));
@@ -188,7 +190,7 @@ void main() {
       expect(borderAfter.top.color, equals(HardwareEdition.titaniumStealth.darkBorder));
 
       // Verify feeder aperture slit border updated
-      final slitAfter = tester.widget<Container>(slitFinder);
+      final slitAfter = tester.widget<Container>(find.descendant(of: slitFinder, matching: find.byType(Container)).first);
       final slitDecorationAfter = slitAfter.decoration as BoxDecoration;
       final slitBorderAfter = slitDecorationAfter.border as Border;
       expect(slitBorderAfter.top.color, equals(HardwareEdition.titaniumStealth.darkBorder));
@@ -232,17 +234,10 @@ void main() {
       final emptyTextLight = tester.widget<Text>(find.text('NO TASKS IN QUEUE'));
       expect(emptyTextLight.style?.color, equals(themeLight.chassisMutedTextColor));
 
-      // Pip LED inactive color matches themeState.borderColor
-      final pipFinder = find.descendant(
-        of: find.byType(Row),
-        matching: find.byWidgetPredicate((w) =>
-            w is Container &&
-            w.constraints?.maxWidth == 4 &&
-            (w.decoration as BoxDecoration?)?.shape == BoxShape.circle),
-      );
-      expect(pipFinder, findsWidgets);
-      final firstPip = tester.widget<Container>(pipFinder.first);
-      expect((firstPip.decoration as BoxDecoration).color, equals(themeLight.borderColor));
+      // One capacity lamp per slip, all dark while the dispenser is empty.
+      List<HardwareLed> pips() => tester.widgetList<HardwareLed>(find.byType(HardwareLed)).toList();
+      expect(pips(), hasLength(greaterThanOrEqualTo(5)));
+      expect(pips().take(5).every((p) => !p.lit && !p.isDark), isTrue);
 
       // Switch to dark mode
       container.read(chassisThemeProvider.notifier).setDarkMode(true);
@@ -259,8 +254,7 @@ void main() {
       final emptyTextDark = tester.widget<Text>(find.text('NO TASKS IN QUEUE'));
       expect(emptyTextDark.style?.color, equals(themeDark.chassisMutedTextColor));
 
-      final firstPipDark = tester.widget<Container>(pipFinder.first);
-      expect((firstPipDark.decoration as BoxDecoration).color, equals(themeDark.borderColor));
+      expect(pips().take(5).every((p) => !p.lit && p.isDark), isTrue);
 
       await tester.pumpWidget(const SizedBox());
     });
@@ -332,19 +326,16 @@ void main() {
       final drawerBorder = drawerDecoration.border as Border;
       expect(drawerBorder.top.color, equals(HardwareEdition.braunClassic.darkBorder));
 
-      // Handle bar gradient
+      // The drawer front is made of the edition's plate, screwed on with its rivet screws.
       final handleBarFinder = find.byKey(const ValueKey('archive_drawer_handle_bar'));
       expect(handleBarFinder, findsOneWidget);
-      final handleBar = tester.widget<Container>(handleBarFinder);
-      final handleDecoration = handleBar.decoration as BoxDecoration;
-      final gradient = handleDecoration.gradient as LinearGradient;
-      expect(gradient.colors, equals(HardwareEdition.braunClassic.plateGradientDark));
-
-      // Handle rivets
-      final leftRivet = tester.widget<Container>(find.byKey(const ValueKey('archive_drawer_rivet_left')));
-      expect((leftRivet.decoration as BoxDecoration).color, equals(HardwareEdition.braunClassic.rivetDark));
-      final rightRivet = tester.widget<Container>(find.byKey(const ValueKey('archive_drawer_rivet_right')));
-      expect((rightRivet.decoration as BoxDecoration).color, equals(HardwareEdition.braunClassic.rivetDark));
+      HardwareDrawerFront front() => tester.widget<HardwareDrawerFront>(find.byKey(const ValueKey('archive_drawer_handle_0')));
+      expect(front().cap.top, HardwareCapStyle.fromChassis(container.read(chassisThemeProvider)).top);
+      expect(front().open, isFalse);
+      final leftRivet = tester.widget<HardwareScrew>(find.byKey(const ValueKey('archive_drawer_rivet_left')));
+      expect(leftRivet.color, equals(HardwareEdition.braunClassic.rivetDark));
+      final rightRivet = tester.widget<HardwareScrew>(find.byKey(const ValueKey('archive_drawer_rivet_right')));
+      expect(rightRivet.color, equals(HardwareEdition.braunClassic.rivetDark));
 
       // Switch to titaniumStealth
       container.read(chassisThemeProvider.notifier).setHardwareEdition(HardwareEditionType.titaniumStealth);
@@ -354,23 +345,18 @@ void main() {
       final drawerBorderAfter = (drawerAfter.decoration as BoxDecoration).border as Border;
       expect(drawerBorderAfter.top.color, equals(HardwareEdition.titaniumStealth.darkBorder));
 
-      final handleBarAfter = tester.widget<Container>(handleBarFinder);
-      final gradientAfter = (handleBarAfter.decoration as BoxDecoration).gradient as LinearGradient;
-      expect(gradientAfter.colors, equals(HardwareEdition.titaniumStealth.plateGradientDark));
+      expect(front().cap.top, HardwareCapStyle.fromChassis(container.read(chassisThemeProvider)).top);
+      final leftRivetAfter = tester.widget<HardwareScrew>(find.byKey(const ValueKey('archive_drawer_rivet_left')));
+      expect(leftRivetAfter.color, equals(HardwareEdition.titaniumStealth.rivetDark));
 
-      final leftRivetAfter = tester.widget<Container>(find.byKey(const ValueKey('archive_drawer_rivet_left')));
-      expect((leftRivetAfter.decoration as BoxDecoration).color, equals(HardwareEdition.titaniumStealth.rivetDark));
-
-      // Open drawer and check open border color uses filamentColor with alpha 0.6
+      // Opened: only the drawer front's lamp lights; the drawer's border stays the edition's.
       await tester.tap(find.byKey(const ValueKey('archive_drawer_handle_bar')));
       await tester.pumpAndSettle();
 
+      expect(front().open, isTrue);
       final drawerOpen = tester.widget<Container>(drawerContainerFinder);
       final drawerOpenBorder = (drawerOpen.decoration as BoxDecoration).border as Border;
-      expect(
-        drawerOpenBorder.top.color,
-        equals(HardwareEdition.titaniumStealth.filamentColor.withValues(alpha: 0.6)),
-      );
+      expect(drawerOpenBorder.top.color, equals(HardwareEdition.titaniumStealth.darkBorder));
     });
 
     testWidgets('harmonizes archive drawer chassis and high-contrast typography in light and dark modes', (tester) async {
@@ -411,13 +397,13 @@ void main() {
       final drawerDecoration = drawerContainer.decoration as BoxDecoration;
       expect(drawerDecoration.color, equals(themeLight.moduleChassisColor));
 
-      // Handle center plate
+      // The finger pull carries the label; the drawer is out, so the front's lamp is lit.
       final handlePlateFinder = find.byKey(const ValueKey('archive_drawer_handle_plate'));
-      final handlePlate = tester.widget<Container>(handlePlateFinder);
-      final handleDecoration = handlePlate.decoration as BoxDecoration;
-      expect(handleDecoration.color, equals(themeLight.canvasColor));
-      final handleBorder = handleDecoration.border as Border;
-      expect(handleBorder.top.color, equals(themeLight.borderColor));
+      expect(handlePlateFinder, findsOneWidget);
+      expect(
+        tester.widget<HardwareLed>(find.descendant(of: handlePlateFinder, matching: find.byType(HardwareLed))).lit,
+        isTrue,
+      );
 
       // Handle text
       final handleText = tester.widget<Text>(find.textContaining('ARCHIVE // DRAWER 01 · 01 TASKS'));
@@ -480,15 +466,13 @@ void main() {
       final drawerDarkDecoration = drawerDarkContainer.decoration as BoxDecoration;
       expect(drawerDarkDecoration.color, equals(const Color(0xFF1B1E22)));
 
-      // Handle plate in dark mode
-      final handlePlateDark = tester.widget<Container>(handlePlateFinder);
-      final handleDarkDecoration = handlePlateDark.decoration as BoxDecoration;
-      expect(handleDarkDecoration.color, equals(themeDark.filamentColor.withValues(alpha: 0.15)));
-      final handleDarkBorder = handleDarkDecoration.border as Border;
-      expect(handleDarkBorder.top.color, equals(themeDark.filamentColor.withValues(alpha: 0.7)));
+      // Dark mode: the lamp is lit in the edition's filament colour, the label stays engraved (not lit).
+      final lampDark = tester.widget<HardwareLed>(find.descendant(of: handlePlateFinder, matching: find.byType(HardwareLed)));
+      expect(lampDark.lit, isTrue);
+      expect(lampDark.color, equals(themeDark.filamentColor));
 
       final handleDarkText = tester.widget<Text>(find.textContaining('ARCHIVE // DRAWER 01 · 01 TASKS'));
-      expect(handleDarkText.style?.color, equals(themeDark.filamentColor));
+      expect(handleDarkText.style?.color, equals(themeDark.chassisTextColor));
       expect(handleDarkText.data, contains('▲'));
 
       // Archived task card in dark mode

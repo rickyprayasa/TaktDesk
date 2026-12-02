@@ -6,6 +6,8 @@ import '../receipt_runner_controller.dart';
 import '../../../../app/theme/takt_colors.dart';
 import '../../../../app/theme/takt_typography.dart';
 import '../../../../app/theme/theme_controller.dart';
+import '../../../../app/theme/widgets/hardware_key.dart';
+import '../../../../app/theme/widgets/hardware_parts.dart';
 import '../../../../core/audio/audio_service.dart';
 import '../../../../core/audio/sound_effect.dart';
 import '../../../../core/haptics/haptic_service.dart';
@@ -119,7 +121,7 @@ class _ArchiveDrawerWidgetState extends ConsumerState<ArchiveDrawerWidget> {
     final drawerNum = (drawerIndex + 1).toString().padLeft(2, '0');
     final taskCountText = '${chunk.length.toString().padLeft(2, '0')} TASKS';
     final arrow = isOpen ? '▲' : '▾';
-    final handleText = '[ ARCHIVE // DRAWER $drawerNum · $taskCountText $arrow ]';
+    final handleText = 'ARCHIVE // DRAWER $drawerNum · $taskCountText $arrow';
 
     return Container(
       key: drawerIndex == 0
@@ -129,10 +131,7 @@ class _ArchiveDrawerWidgetState extends ConsumerState<ArchiveDrawerWidget> {
       decoration: BoxDecoration(
         color: themeState.isDarkMode ? const Color(0xFF1B1E22) : themeState.moduleChassisColor,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(
-          color: isOpen ? themeState.filamentColor.withValues(alpha: 0.6) : themeState.borderColor,
-          width: 1.0,
-        ),
+        border: Border.all(color: themeState.borderColor, width: 1.0),
         boxShadow: const [
           BoxShadow(
             color: Color(0x55000000),
@@ -144,83 +143,30 @@ class _ArchiveDrawerWidgetState extends ConsumerState<ArchiveDrawerWidget> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // 1. Brushed Brass Handle Bar
-          InkWell(
-            key: ValueKey('archive_drawer_handle_$drawerIndex'),
-            onTap: () => _toggleDrawer(drawerIndex),
-            borderRadius: BorderRadius.circular(6),
-            child: Container(
-              key: drawerIndex == 0
-                  ? const ValueKey('archive_drawer_handle_bar')
-                  : ValueKey('archive_drawer_handle_bar_$drawerIndex'),
-              height: 32,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(5),
-                gradient: LinearGradient(
-                  colors: themeState.plateGradient,
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-              ),
-              child: Row(
-                children: [
-                  // Left brass rivet
-                  _buildBrassRivet(
-                    key: drawerIndex == 0
-                        ? const ValueKey('archive_drawer_rivet_left')
-                        : ValueKey('archive_drawer_${drawerIndex}_rivet_left'),
-                    rivetColor: themeState.rivetColor,
-                  ),
-                  const SizedBox(width: 4),
-                  // Center Brass Plate Handle
-                  Expanded(
-                    child: Center(
-                      child: Container(
-                        key: drawerIndex == 0
-                            ? const ValueKey('archive_drawer_handle_plate')
-                            : ValueKey('archive_drawer_${drawerIndex}_handle_plate'),
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: themeState.isDarkMode
-                              ? themeState.filamentColor.withValues(alpha: 0.15)
-                              : themeState.canvasColor,
-                          borderRadius: BorderRadius.circular(3),
-                          border: Border.all(
-                            color: themeState.isDarkMode
-                                ? themeState.filamentColor.withValues(alpha: 0.7)
-                                : themeState.borderColor,
-                            width: 0.8,
-                          ),
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            handleText,
-                            style: TextStyle(
-                              fontFamily: 'monospace',
-                              fontSize: 9.0,
-                              fontWeight: FontWeight.w700,
-                              color: themeState.isDarkMode
-                                  ? themeState.filamentColor
-                                  : themeState.chassisTextColor,
-                              letterSpacing: 0.8,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  // Right brass rivet
-                  _buildBrassRivet(
-                    key: drawerIndex == 0
-                        ? const ValueKey('archive_drawer_rivet_right')
-                        : ValueKey('archive_drawer_${drawerIndex}_rivet_right'),
-                    rivetColor: themeState.rivetColor,
-                  ),
-                ],
-              ),
+          // 1. The drawer front: pressed to pull the drawer out or push it shut; its lamp is lit while it is out.
+          KeyedSubtree(
+            key: drawerIndex == 0
+                ? const ValueKey('archive_drawer_handle_bar')
+                : ValueKey('archive_drawer_handle_bar_$drawerIndex'),
+            child: HardwareDrawerFront(
+              key: ValueKey('archive_drawer_handle_$drawerIndex'),
+              label: handleText,
+              open: isOpen,
+              onPressed: () => _toggleDrawer(drawerIndex),
+              isDark: themeState.isDarkMode,
+              cap: HardwareCapStyle.fromChassis(themeState),
+              ink: themeState.chassisTextColor,
+              screwColor: themeState.rivetColor,
+              accent: themeState.isDarkMode ? themeState.filamentColor : const Color(0xFFC86000),
+              pullKey: drawerIndex == 0
+                  ? const ValueKey('archive_drawer_handle_plate')
+                  : ValueKey('archive_drawer_${drawerIndex}_handle_plate'),
+              screwLeftKey: drawerIndex == 0
+                  ? const ValueKey('archive_drawer_rivet_left')
+                  : ValueKey('archive_drawer_${drawerIndex}_rivet_left'),
+              screwRightKey: drawerIndex == 0
+                  ? const ValueKey('archive_drawer_rivet_right')
+                  : ValueKey('archive_drawer_${drawerIndex}_rivet_right'),
             ),
           ),
           // 2. Sliding Drawer Contents
@@ -294,25 +240,6 @@ class _ArchiveDrawerWidgetState extends ConsumerState<ArchiveDrawerWidget> {
                           ),
                   )
                 : const SizedBox.shrink(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBrassRivet({Key? key, required Color rivetColor}) {
-    return Container(
-      key: key,
-      width: 6,
-      height: 6,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: rivetColor,
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x66000000),
-            offset: Offset(0, 1),
-            blurRadius: 1,
           ),
         ],
       ),

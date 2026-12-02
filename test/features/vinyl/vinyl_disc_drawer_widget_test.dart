@@ -76,7 +76,7 @@ void main() {
 
       // Verify single unified drawer handle plate is rendered
       expect(find.byKey(const ValueKey('vinyl_drawer_1_handle')), findsOneWidget);
-      expect(find.text('[ RECORD DRAWER // 20 DISCS ▾ ]'), findsOneWidget);
+      expect(find.text('RECORD DRAWER // 20 DISCS ▾'), findsOneWidget);
 
       // Interior drawer tabs and carousel are closed initially
       expect(find.byKey(const ValueKey('vinyl_drawer_segment_1')), findsNothing);
@@ -94,7 +94,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Exterior handle shows open indicator
-      expect(find.text('[ RECORD DRAWER // 20 DISCS ▲ ]'), findsOneWidget);
+      expect(find.text('RECORD DRAWER // 20 DISCS ▲'), findsOneWidget);
       expect(mockAudio.playedEffects, contains(SoundEffect.drawerSlide));
 
       // Interior drawer tabs are now visible
@@ -109,7 +109,7 @@ void main() {
       expect(find.byKey(const ValueKey('record_sleeve_0')), findsOneWidget);
       expect(find.text('TK-01'), findsOneWidget);
       expect(find.text('LO-FI RAIN'), findsOneWidget);
-      expect(find.text('[ ON PLATTER ]'), findsOneWidget);
+      expect(find.text('ON PLATTER'), findsOneWidget);
 
       // Navigate to next disc in Drawer 1
       await tester.tap(find.byKey(const ValueKey('drawer_1_next_disc')));
@@ -172,7 +172,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('vinyl_drawer_1_handle')));
       await tester.pumpAndSettle();
 
-      expect(find.text('[ RECORD DRAWER // 20 DISCS ▲ ]'), findsOneWidget);
+      expect(find.text('RECORD DRAWER // 20 DISCS ▲'), findsOneWidget);
       expect(find.byType(PageView), findsOneWidget);
 
       // Close drawer by tapping handle again
@@ -180,7 +180,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Shows closed indicator, no PageView, no interior tabs
-      expect(find.text('[ RECORD DRAWER // 20 DISCS ▾ ]'), findsOneWidget);
+      expect(find.text('RECORD DRAWER // 20 DISCS ▾'), findsOneWidget);
       expect(find.byType(PageView), findsNothing);
       expect(find.byKey(const ValueKey('vinyl_drawer_segment_1')), findsNothing);
       expect(mockAudio.playedEffects, contains(SoundEffect.drawerLatch));
@@ -229,7 +229,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Track 1 is now on platter
-      expect(find.text('[ ON PLATTER ]'), findsOneWidget);
+      expect(find.text('ON PLATTER'), findsOneWidget);
       expect(find.byKey(const ValueKey('load_track_button_1')), findsNothing);
     });
 
@@ -332,7 +332,7 @@ void main() {
       await tester.tap(loadButton14);
       await tester.pumpAndSettle();
 
-      expect(find.text('[ ON PLATTER ]'), findsOneWidget);
+      expect(find.text('ON PLATTER'), findsOneWidget);
     });
   });
 }

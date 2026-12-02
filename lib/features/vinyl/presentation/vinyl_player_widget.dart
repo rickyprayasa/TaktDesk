@@ -7,6 +7,7 @@ import 'vinyl_controller.dart';
 import 'vinyl_deck_painter.dart';
 import '../../../app/theme/takt_typography.dart';
 import '../../../app/theme/theme_controller.dart';
+import '../../../app/theme/widgets/hardware_parts.dart';
 import '../../../app/theme/widgets/material_chassis_box.dart';
 import '../../../app/theme/widgets/thumb_wheel.dart';
 import 'widgets/vinyl_disc_drawer_widget.dart';
@@ -49,14 +50,12 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
   @override
   void initState() {
     super.initState();
+    // The painter eases each stage of the cue (lift, swing, lower) itself, so the controller runs linearly.
     _armController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 550),
+      duration: VinylController.armTravel,
     );
-    _armAnimation = CurvedAnimation(
-      parent: _armController,
-      curve: Curves.easeInOutCubic,
-    );
+    _armAnimation = _armController;
 
     if (ref.read(vinylProvider).needleOnRecord) {
       _armController.value = 1.0;
@@ -153,27 +152,12 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 4,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: state.needleOnRecord
-                          ? (themeState.isDarkMode ? themeState.filamentColor : const Color(0xFFB45309))
-                          : (themeState.isDarkMode ? const Color(0xFF2C3036) : const Color(0xFFB5B0A4)),
-                      boxShadow: state.needleOnRecord
-                          ? [
-                              BoxShadow(
-                                color: (themeState.isDarkMode ? themeState.filamentColor : const Color(0xFFB45309))
-                                    .withValues(alpha: 0.8),
-                                blurRadius: 2.5,
-                                spreadRadius: 0.5,
-                              ),
-                            ]
-                          : null,
-                    ),
+                  HardwareLed(
+                    lit: state.needleOnRecord,
+                    isDark: themeState.isDarkMode,
+                    color: themeState.isDarkMode ? themeState.filamentColor : const Color(0xFFB45309),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 5),
                   // Padded to three digits so the lamp beside it never shifts between 95% and 100%.
                   Text(
                     'VOL ${(ref.watch(deskPreferencesControllerProvider.select((p) => p.recordLevel)) * 100).round().toString().padLeft(3)}%',
@@ -216,6 +200,7 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
                               layer: VinylDeckLayer.base,
                               rotationAngle: 0,
                               needleOnRecord: state.needleOnRecord,
+                              isDark: themeState.isDarkMode,
                             ),
                           ),
                         ),
@@ -236,6 +221,7 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
                                   rotationAngle: 0,
                                   needleOnRecord: state.needleOnRecord,
                                   labelColor: themeState.accentColor,
+                                  isDark: themeState.isDarkMode,
                                 ),
                               ),
                             ),
@@ -252,6 +238,7 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
                                 armProgress: _armAnimation.value,
                                 tonearmGradient: themeState.plateGradient,
                                 armPivotBorderColor: themeState.borderColor,
+                                isDark: themeState.isDarkMode,
                               ),
                             ),
                           ),
@@ -261,17 +248,23 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              // The record's own level, on the deck beside the tonearm: up for more.
+              const SizedBox(width: 4),
+              // The record's own level, on the deck beside the tonearm: up for more. Set in a plate screwed to the
+              // plinth, like the tonearm's base.
               Semantics(
                 label: 'Record volume',
                 child: SizedBox(
-                  width: 24,
+                  width: 29,
                   height: 155,
-                  child: ThumbWheel(
+                  child: HardwareEscutcheon(
+                    isDark: themeState.isDarkMode,
+                    plate: themeState.plateGradient,
+                    border: themeState.borderColor,
+                    screwColor: themeState.rivetColor,
+                    child: ThumbWheel(
                     key: const ValueKey('vinyl_record_level_wheel'),
                     axis: Axis.vertical,
-                    height: 24,
+                    height: 20,
                     pixelsPerStep: 14,
                     value: ref.watch(deskPreferencesControllerProvider.select((p) => p.recordLevel)),
                     isDark: themeState.isDarkMode,
@@ -281,6 +274,7 @@ class _VinylPlayerWidgetState extends ConsumerState<VinylPlayerWidget> with Tick
                     onChanged: _onLevel,
                     onChangeEnd: (v) => _onLevel(v, end: true),
                     onDetent: () => ref.read(audioServiceProvider).play(SoundEffect.wheelDetent),
+                    ),
                   ),
                 ),
               ),

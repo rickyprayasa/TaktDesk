@@ -32,6 +32,25 @@ class ReceiptRunnerPainter extends CustomPainter {
     }
     path.close();
 
+    // The slip hangs just off the panel: its shadow follows the torn teeth, not a box around them.
+    canvas.drawPath(
+      path.shift(const Offset(0, 2.5)),
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.32)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    );
+    // Thermal paper keeps a little of the roll's curl: shaded where it leaves the slot and towards its lower edge.
+    paperPaint.shader = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [
+        Color.lerp(TaktColors.warmBone, Colors.black, 0.09)!,
+        TaktColors.warmBone,
+        TaktColors.warmBone,
+        Color.lerp(TaktColors.warmBone, Colors.black, 0.04)!,
+      ],
+      stops: const [0.0, 0.14, 0.8, 1.0],
+    ).createShader(Offset.zero & size);
     canvas.drawPath(path, paperPaint);
 
     // Subtle mechanical tear stress line along the shearing edge
