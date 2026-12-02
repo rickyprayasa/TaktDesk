@@ -28,6 +28,17 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-02 (m) — Play Store graphics for 1.1.0  (status: made; owner uploads)
+- `promo/PlayStore Promo/Desain 5 (3D UI v1.1)/`: six 1080x1920 screenshots (01 dial, 02 tasks, 03 vinyl, 04 lockdown,
+  05 analytics, 06 editions) and the 1024x500 feature graphic; 24-bit PNG, no alpha. Same copy as "Desain 4 (Real
+  UI)" (headlines/sub-lines kept), new captures of the 3D UI.
+- Made by `source/make_store.py`: HTML pages (copper phone frame tilted in CSS 3D, Inter 700 headlines, JetBrains
+  Mono sub-lines) rendered one at a time by headless Chrome. Input: `film_capture` stills at FILM_PR=4:
+  `dial classic dark|light`, `tasks classic dark`, `store vinyl classic dark` (new pose: playing, drawer out on the
+  next sleeve), `lock classic dark`, `store analytics classic dark` (new: a seeded week, dialog open),
+  `dial racing|indigo|walnut|brass dark`. Rerun: render those stills, then
+  `python3 -I make_store.py <stills dir> <out dir>`.
+
 ## 2026-12-02 (l) — v1.1.0 (versionCode 13) AAB built  (status: built; waiting for the owner's upload; tag `v1.1.0`)
 - Owner chose 1.1.0 (not 1.0.12) for the 3D redesign + new features. `pubspec.yaml` 1.1.0+13.
 - Built 16:09: `build_outputs/zykl-playstore-release.aab` (63.6 MB), `com.zykl.app`, 1.1.0 / vc 13 (merged release

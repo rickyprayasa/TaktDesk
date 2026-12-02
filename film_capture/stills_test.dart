@@ -7,12 +7,16 @@
 // Output: $FILM_DIR/<name>.png (whole 384x800 phone at FILM_PR) plus
 // <name>.json with the logical rect of each component on screen, so the
 // image script can cut the dial, dispenser, vinyl or lockdown out exactly.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:takt_desk/app/theme/hardware_edition.dart';
+import 'package:takt_desk/core/database/app_database.dart';
+import 'package:takt_desk/features/analytics/presentation/widgets/focus_analytics_dialog.dart';
+import 'package:takt_desk/features/desk/presentation/desk_canvas_screen.dart';
 import 'package:takt_desk/core/focus/focus_lock_controller.dart';
 import 'package:takt_desk/features/desk/presentation/widgets/emergency_unlatch_widget.dart';
 import 'package:takt_desk/features/opening/presentation/takt_opening_screen.dart';
@@ -143,6 +147,33 @@ Future<void> _taskSheet(FilmScene s) async {
   await s.settle(0.6);
 }
 
+/// Store screenshot: a record playing, the drawer out on the next record in its sleeve.
+Future<void> _vinylStore(FilmScene s) async {
+  await _vinyl(s);
+  await s.tester.tap(find.byKey(const ValueKey('vinyl_drawer_1_handle')));
+  await s.settle(1.2);
+  await s.tester.tap(find.byKey(const ValueKey('drawer_1_next_disc')));
+  await s.settle(1.0);
+}
+
+/// A week of history (same as content_clips 'feat_analytics'), dated from the real today: the analytics
+/// queries use DateTime.now().
+Future<void> _seedWeek(AppDatabase db, DateTime _) async {
+  final now = DateTime.now();
+  final cyclesPerDay = [3, 4, 2, 5, 4, 3, 4]; // oldest -> today
+  for (var d = 0; d < cyclesPerDay.length; d++) {
+    final day = DateTime(now.year, now.month, now.day - (cyclesPerDay.length - 1 - d));
+    for (var c = 0; c < cyclesPerDay[d]; c++) {
+      await db.recordTimerSession(
+        targetMinutes: 25,
+        elapsedSeconds: 25 * 60,
+        isFinished: true,
+        startedAt: day.add(Duration(hours: 8 + c, minutes: 10)),
+      );
+    }
+  }
+}
+
 /// Focusing with Lockdown engaged.
 Future<void> _lock(FilmScene s) async {
   await s.act(() => s.read(chronoDialProvider.notifier).start());
@@ -169,6 +200,15 @@ void main() {
     _still('vinyl swing classic $th', HardwareEditionType.braunClassic, dark, _vinylSwing);
     _still('task sheet classic $th', HardwareEditionType.braunClassic, dark, _taskSheet);
   }
+  _still('store vinyl classic dark', HardwareEditionType.braunClassic, true, _vinylStore);
+  testWidgets('still store analytics classic dark', (t) => FilmScene.run(t, out: '$_dir/_frames/store analytics',
+      dark: true, edition: HardwareEditionType.braunClassic, seed: _seedWeek, script: (s) async {
+    await s.settle(0.8);
+    unawaited(FocusAnalyticsDialog.show(s.tester.element(find.byType(DeskCanvasScreen))));
+    await s.settle(1.8);
+    await _shoot(s, 'store analytics classic dark');
+  }));
+
   // The opening, fully drawn (needle seated, lockup in), just before it hands over to the desk.
   for (final dark in [true, false]) {
     final name = 'opening classic ${dark ? 'dark' : 'light'}';
