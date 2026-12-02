@@ -357,8 +357,8 @@ class _TaktOpeningScreenState extends ConsumerState<TaktOpeningScreen>
   }
 }
 
-/// The boot dial: bezel with a travelling light band, ticks drawn in clockwise,
-/// and the filament needle.
+/// The boot dial, built like the desk's dial it hands over to (case, crown, folded hand, domed cap, crystal): bezel
+/// with a travelling light band, ticks drawn in clockwise, and the filament hand.
 class _OpeningDialPainter extends CustomPainter {
   final double needleRotation;
   final double tickReveal;
@@ -382,30 +382,61 @@ class _OpeningDialPainter extends CustomPainter {
     final outerRadius = size.width / 2 - 10;
     final dialRadius = outerRadius - 12;
 
-    // 1. Crown seated in the 12 o'clock socket
+    // 1. The crown on its stem at 12, as on the desk: a knurled drum lit from the left, its shadow on the canvas.
     final crownRect = Rect.fromCenter(
-      center: Offset(center.dx, center.dy - outerRadius - 5),
-      width: 24,
-      height: 12,
+      center: Offset(center.dx, center.dy - outerRadius - 6),
+      width: 26,
+      height: 13,
+    );
+    final crownBody = RRect.fromRectAndRadius(crownRect, const Radius.circular(3));
+    canvas.drawRRect(
+      crownBody.shift(const Offset(1.2, 3)),
+      Paint()
+        ..color = Colors.black.withValues(alpha: isDark ? 0.5 : 0.18)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+    );
+    // the stem down into the case
+    canvas.drawRect(
+      Rect.fromCenter(center: Offset(center.dx, crownRect.bottom + 2.5), width: 10, height: 5),
+      Paint()..color = isDark ? const Color(0xFF1A1C20) : const Color(0xFF9E998D),
     );
     canvas.drawRRect(
-      RRect.fromRectAndRadius(crownRect, const Radius.circular(2.5)),
+      crownBody,
       Paint()
         ..shader = LinearGradient(
           colors: isDark
-              ? const [Color(0xFF5A5E66), Color(0xFF2A2C32), Color(0xFF1E2024)]
-              : const [Color(0xFFDED9CF), Color(0xFFBCB6A9), Color(0xFFA69F91)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
+              ? const [Color(0xFF24272C), Color(0xFF6A6F78), Color(0xFF3A3E46), Color(0xFF15171A)]
+              : const [Color(0xFFA9A396), Color(0xFFF7F4EE), Color(0xFFD2CCC0), Color(0xFF8E887B)],
+          stops: const [0.0, 0.3, 0.6, 1.0],
         ).createShader(crownRect),
     );
-    final crownKnurl = Paint()
-      ..color = isDark ? Colors.white.withValues(alpha: 0.20) : Colors.black.withValues(alpha: 0.12)
-      ..strokeWidth = 1.0;
-    for (int i = 0; i < 7; i++) {
-      final x = crownRect.left + 3 + i * 3.0;
-      canvas.drawLine(Offset(x, crownRect.top + 2), Offset(x, crownRect.bottom - 2), crownKnurl);
+    // knurling: each ridge lit on its left, shaded on its right, crowding towards the drum's sides
+    for (int i = 0; i < 11; i++) {
+      final t = (i + 0.5) / 11 * 2 - 1; // -1..1 across the drum
+      final x = crownRect.center.dx + math.sin(t * math.pi / 2) * (crownRect.width / 2 - 1.5);
+      final facing = math.cos(t * math.pi / 2);
+      canvas.drawLine(
+        Offset(x + 0.5, crownRect.top + 2),
+        Offset(x + 0.5, crownRect.bottom - 2),
+        Paint()
+          ..strokeWidth = 0.6 + 0.5 * facing
+          ..color = Colors.black.withValues(alpha: (isDark ? 0.45 : 0.25) * (0.5 + 0.5 * facing)),
+      );
+      canvas.drawLine(
+        Offset(x - 0.4, crownRect.top + 2),
+        Offset(x - 0.4, crownRect.bottom - 2),
+        Paint()
+          ..strokeWidth = 0.4
+          ..color = Colors.white.withValues(alpha: (isDark ? 0.16 : 0.45) * facing),
+      );
     }
+    canvas.drawRRect(
+      crownBody,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.7
+        ..color = Colors.black.withValues(alpha: isDark ? 0.5 : 0.2),
+    );
 
     // 2. Drop shadow
     canvas.drawCircle(
@@ -414,6 +445,12 @@ class _OpeningDialPainter extends CustomPainter {
       Paint()
         ..color = isDark ? const Color(0x66000000) : const Color(0x1F000000)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10.0),
+    );
+    // The case's turned side wall showing below the bezel: a thick metal case, not a printed disc.
+    canvas.drawCircle(
+      center + const Offset(0, 3.0),
+      outerRadius,
+      Paint()..color = isDark ? const Color(0xFF111215) : const Color(0xFF9F998C),
     );
 
     // 3. Turned-metal bezel: a sweep gradient reads as machined, not a flat ring
@@ -489,6 +526,16 @@ class _OpeningDialPainter extends CustomPainter {
     for (double r = 18; r < dialRadius - 10; r += 7) {
       canvas.drawCircle(center, r, groove);
     }
+    // The face sits down in the bezel: a soft shadow round its edge.
+    canvas.drawCircle(
+      center,
+      dialRadius - 2,
+      Paint()
+        ..color = Colors.black.withValues(alpha: isDark ? 0.55 : 0.12)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4.0
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0),
+    );
 
     // 6. Filament halo once the needle is live
     if (isIlluminated) {
@@ -543,38 +590,91 @@ class _OpeningDialPainter extends CustomPainter {
       tp.paint(canvas, Offset(pos.dx - tp.width / 2, pos.dy - tp.height / 2));
     }
 
-    // 8. Needle + shadow
+    // 8. The hand, as on the desk dial: a tapered blade folded along its spine (the half away from the light in
+    // shade), a counterweight on its tail, and its shadow on the face below.
     final a = needleRotation - math.pi / 2;
     final dir = Offset(math.cos(a), math.sin(a));
-    final needleLength = dialRadius - 10;
+    final across = Offset(-dir.dy, dir.dx);
+    final needleLength = dialRadius - 16;
+    final shadowShift = Offset(3.0 * math.cos(a + math.pi / 4), 3.5 * math.sin(a + math.pi / 4));
     canvas.drawLine(
-      center + const Offset(2, 3),
-      center + const Offset(2, 3) + dir * needleLength,
+      center + shadowShift - dir * 10,
+      center + shadowShift + dir * needleLength,
       Paint()
-        ..color = isDark ? const Color(0x66000000) : const Color(0x28000000)
-        ..strokeWidth = 2.4
+        ..color = Colors.black.withValues(alpha: isDark ? 0.45 : 0.22)
+        ..strokeWidth = 3.5
         ..strokeCap = StrokeCap.round
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0),
     );
-    final needle = Paint()
-      ..color = filamentColor
-      ..strokeWidth = 2.4
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(center, center + dir * needleLength, needle);
-    canvas.drawLine(center, center - dir * 12, needle);
+    final tip = center + dir * needleLength;
+    final leftShoulder = center - across * 2.8;
+    final rightShoulder = center + across * 2.8;
+    final tail = center - dir * 14.0;
+    final blade = Paint()..color = filamentColor;
+    canvas.drawPath(
+      Path()
+        ..moveTo(leftShoulder.dx, leftShoulder.dy)
+        ..lineTo(tip.dx, tip.dy)
+        ..lineTo(rightShoulder.dx, rightShoulder.dy)
+        ..lineTo(tail.dx, tail.dy)
+        ..close(),
+      blade,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(center.dx, center.dy)
+        ..lineTo(tip.dx, tip.dy)
+        ..lineTo(rightShoulder.dx, rightShoulder.dy)
+        ..lineTo(tail.dx, tail.dy)
+        ..close(),
+      Paint()..color = Colors.black.withValues(alpha: 0.22),
+    );
+    canvas.drawLine(center, tip, Paint()
+      ..color = Colors.white.withValues(alpha: 0.28)
+      ..strokeWidth = 0.6);
+    canvas.drawCircle(tail, 3.8, blade);
 
-    // 9. Hub with a specular dot
+    // 9. Pivot cap: domed, lit from the top left, with a specular point.
+    final hub = isDark ? const Color(0xFF22252A) : const Color(0xFF2B2E34);
     canvas.drawCircle(
       center,
-      6.0,
+      5.5,
       Paint()
         ..shader = RadialGradient(
-          center: const Alignment(-0.4, -0.4),
-          colors: isDark ? const [Color(0xFF3A3E46), Color(0xFF16181B)] : const [Color(0xFFEDE9E0), Color(0xFFB9B4A8)],
-        ).createShader(Rect.fromCircle(center: center, radius: 6)),
+          center: const Alignment(-0.45, -0.45),
+          colors: [Color.lerp(hub, Colors.white, 0.35)!, hub, Color.lerp(hub, Colors.black, 0.4)!],
+          stops: const [0.0, 0.55, 1.0],
+        ).createShader(Rect.fromCircle(center: center, radius: 5.5)),
     );
-    canvas.drawCircle(center, 2.0, Paint()..color = filamentColor);
-    canvas.drawCircle(center + const Offset(-1.8, -1.8), 0.9, Paint()..color = Colors.white.withValues(alpha: 0.6));
+    canvas.drawCircle(center, 2.0, Paint()..color = TaktColors.warmBone);
+    canvas.drawCircle(center + const Offset(-1.6, -1.6), 0.8, Paint()..color = Colors.white.withValues(alpha: 0.7));
+
+    // 10. The domed crystal over it all: a glare across its upper left, a thin line of light on its lower right.
+    final glass = Rect.fromCircle(center: center, radius: dialRadius + 2);
+    canvas.drawArc(
+      glass.deflate(6),
+      math.pi * 1.05,
+      math.pi * 0.42,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 7
+        ..strokeCap = StrokeCap.round
+        ..color = Colors.white.withValues(alpha: isDark ? 0.09 : 0.3)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    );
+    canvas.drawArc(
+      glass.deflate(2.5),
+      math.pi * 0.08,
+      math.pi * 0.34,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round
+        ..color = Colors.white.withValues(alpha: isDark ? 0.07 : 0.4)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1),
+    );
   }
 
   @override

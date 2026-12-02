@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:takt_desk/app/theme/hardware_edition.dart';
 import 'package:takt_desk/core/focus/focus_lock_controller.dart';
 import 'package:takt_desk/features/desk/presentation/widgets/emergency_unlatch_widget.dart';
+import 'package:takt_desk/features/opening/presentation/takt_opening_screen.dart';
 import 'package:takt_desk/features/desk/presentation/widgets/monastic_switch_widget.dart';
 import 'package:takt_desk/features/tasks/presentation/receipt_runner_controller.dart';
 import 'package:takt_desk/features/tasks/presentation/receipt_runner_widget.dart';
@@ -167,6 +168,16 @@ void main() {
     _still('vinyl rest classic $th', HardwareEditionType.braunClassic, dark, _vinylRest);
     _still('vinyl swing classic $th', HardwareEditionType.braunClassic, dark, _vinylSwing);
     _still('task sheet classic $th', HardwareEditionType.braunClassic, dark, _taskSheet);
+  }
+  // The opening, fully drawn (needle seated, lockup in), just before it hands over to the desk.
+  for (final dark in [true, false]) {
+    final name = 'opening classic ${dark ? 'dark' : 'light'}';
+    testWidgets('still $name', (t) => FilmScene.run(t, out: '$_dir/_frames/$name', dark: dark,
+        edition: HardwareEditionType.braunClassic, home: () => const TaktOpeningScreen(autoNavigate: false),
+        script: (s) async {
+      await s.settle(4.0);
+      await _shoot(s, name);
+    }));
   }
   _still('tasks walnut dark', HardwareEditionType.midCenturyWalnut, true, _tasks);
   _still('vinyl walnut dark', HardwareEditionType.midCenturyWalnut, true, _vinyl);

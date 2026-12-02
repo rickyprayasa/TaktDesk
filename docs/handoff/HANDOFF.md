@@ -28,6 +28,16 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-02 (h) — Opening dial built like the desk dial  (status: committed; opening tests green)
+- Owner asked whether the opening's dial needed the 3D treatment too. It hands over to the desk dial, and differed at
+  that moment: a thin line for a hand, a flat hub, no crystal, no case wall, a flat crown.
+- `_OpeningDialPainter` (`takt_opening_screen.dart`) now has the desk dial's parts: the case's side wall, a knurled
+  crown drum on a stem (ridges lit left / shaded right) with its shadow, the face's dish shadow, the folded tapered
+  hand with counterweight and cast shadow (same geometry as `ChronoDialHandPainter`), the domed pivot cap, and the
+  domed-crystal glare. The animation (bezel light sweep, ticks drawing in, wind-up to 25) is unchanged.
+- Stills: `film_capture/stills_test.dart` `opening classic dark|light` (4.0 s in, before the hand-off).
+- The Play Store opening clip (`film_capture/clips_test.dart` "clip opening") needs a re-render with 1.0.12.
+
 ## 2026-12-02 (g) — Record gallery: neighbours peek in with their sleeves only  (status: committed)
 - Owner: the LOAD TO PLATTER / ON PLATTER key (and title) of the record beside showed at the drawer's left edge
   ("ER"), as the PageView (viewportFraction 0.86) lets neighbours peek in.
