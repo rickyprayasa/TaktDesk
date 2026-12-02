@@ -28,6 +28,13 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-02 (g) — Record gallery: neighbours peek in with their sleeves only  (status: committed)
+- Owner: the LOAD TO PLATTER / ON PLATTER key (and title) of the record beside showed at the drawer's left edge
+  ("ER"), as the PageView (viewportFraction 0.86) lets neighbours peek in.
+- Each page now listens to its PageController: the title/subtitle/key column fades with the distance from the front
+  (`1 - |page - index| * 1.8`, `_CompactRecordSleeveCard.infoOpacity`) and ignores taps below 0.5. Neighbours show
+  only their sleeves, like records in a crate. Test in `vinyl_disc_drawer_widget_test` (opacity 0 beside, 1 in front).
+
 ## 2026-12-02 (f) — Record gallery: the title no longer jumps when a record is loaded  (status: committed)
 - Owner: loading a record moved its title/subtitle/key left. The empty sleeve's box was narrowed (140 → 104 px) while
   its record was on the platter. The box is now always 140 px; the empty space is where the record was.

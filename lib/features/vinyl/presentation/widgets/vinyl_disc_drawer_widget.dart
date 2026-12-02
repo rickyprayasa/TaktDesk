@@ -341,37 +341,50 @@ class _VinylDiscDrawerWidgetState extends ConsumerState<VinylDiscDrawerWidget> {
                               final isUnlocked =
                                   !track.isPremium || isProSimulated;
 
-                              return _CompactRecordSleeveCard(
-                                key: ValueKey('record_sleeve_${track.index}'),
-                                track: track,
-                                isSelected: isSelected,
-                                isUnlocked: isUnlocked,
-                                isDark: themeState.isDarkMode,
-                                chassisColor: themeState.moduleChassisColor,
-                                borderColor: themeState.borderColor,
-                                chassisTextColor: themeState.chassisTextColor,
-                                chassisMutedTextColor:
-                                    themeState.chassisMutedTextColor,
-                                cap: HardwareCapStyle.fromChassis(themeState),
-                                lampColor: themeState.isDarkMode
-                                    ? themeState.filamentColor
-                                    : const Color(0xFFC86000),
-                                onSelect: () {
-                                  vinylController.selectTrack(
-                                    track.index,
-                                    isPro: isProSimulated,
-                                  );
-                                },
-                                onUnlockTap: () {
-                                  showStudioProDialog(
-                                    context,
-                                    ref,
+                              final pager = _activeDrawer == 1 ? _pageController1 : _pageController2;
+                              // Only the record in front shows its title and key; its neighbours, peeking in at the
+                              // edges, show just their sleeves (their labels and keys would read as stray buttons).
+                              return AnimatedBuilder(
+                                animation: pager,
+                                builder: (context, _) {
+                                  final page = pager.hasClients && pager.position.haveDimensions
+                                      ? (pager.page ?? currentPage.toDouble())
+                                      : currentPage.toDouble();
+                                  final front = (1 - (page - index).abs() * 1.8).clamp(0.0, 1.0);
+                                  return _CompactRecordSleeveCard(
+                                    key: ValueKey('record_sleeve_${track.index}'),
+                                    infoOpacity: front,
                                     track: track,
+                                    isSelected: isSelected,
+                                    isUnlocked: isUnlocked,
                                     isDark: themeState.isDarkMode,
-                                    primaryTextColor:
-                                        themeState.chassisTextColor,
-                                    secondaryTextColor:
+                                    chassisColor: themeState.moduleChassisColor,
+                                    borderColor: themeState.borderColor,
+                                    chassisTextColor: themeState.chassisTextColor,
+                                    chassisMutedTextColor:
                                         themeState.chassisMutedTextColor,
+                                    cap: HardwareCapStyle.fromChassis(themeState),
+                                    lampColor: themeState.isDarkMode
+                                        ? themeState.filamentColor
+                                        : const Color(0xFFC86000),
+                                    onSelect: () {
+                                      vinylController.selectTrack(
+                                        track.index,
+                                        isPro: isProSimulated,
+                                      );
+                                    },
+                                    onUnlockTap: () {
+                                      showStudioProDialog(
+                                        context,
+                                        ref,
+                                        track: track,
+                                        isDark: themeState.isDarkMode,
+                                        primaryTextColor:
+                                            themeState.chassisTextColor,
+                                        secondaryTextColor:
+                                            themeState.chassisMutedTextColor,
+                                      );
+                                    },
                                   );
                                 },
                               );
@@ -458,8 +471,12 @@ class _CompactRecordSleeveCard extends StatelessWidget {
   final VoidCallback onSelect;
   final VoidCallback onUnlockTap;
 
+  /// 1 for the record in front; fades to 0 for a neighbour peeking in at the edge of the drawer.
+  final double infoOpacity;
+
   const _CompactRecordSleeveCard({
     super.key,
+    this.infoOpacity = 1.0,
     required this.track,
     required this.isSelected,
     required this.isUnlocked,
@@ -535,9 +552,13 @@ class _CompactRecordSleeveCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          // What is on it, and the key.
+          // What is on it, and the key: only for the record in front.
           Expanded(
-            child: SizedBox(
+            child: IgnorePointer(
+              ignoring: infoOpacity < 0.5,
+              child: Opacity(
+                opacity: infoOpacity,
+                child: SizedBox(
               height: 128,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -582,6 +603,8 @@ class _CompactRecordSleeveCard extends StatelessWidget {
                   const Spacer(),
                   _buildActionButton(context),
                 ],
+              ),
+            ),
               ),
             ),
           ),

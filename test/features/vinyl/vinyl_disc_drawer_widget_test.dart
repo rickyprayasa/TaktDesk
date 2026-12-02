@@ -220,12 +220,19 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('vinyl_drawer_1_handle')));
       await tester.pumpAndSettle();
 
+      // The next record peeks in at the edge with just its sleeve: its title and key are not shown there.
+      double infoOpacity(String key) => tester
+          .widget<Opacity>(find.ancestor(of: find.byKey(ValueKey(key)), matching: find.byType(Opacity)).first)
+          .opacity;
+      expect(infoOpacity('load_track_button_1'), 0.0);
+
       // Navigate to Track 1
       await tester.tap(find.byKey(const ValueKey('drawer_1_next_disc')));
       await tester.pumpAndSettle();
 
       final loadButton = find.byKey(const ValueKey('load_track_button_1'));
       expect(loadButton, findsOneWidget);
+      expect(infoOpacity('load_track_button_1'), 1.0, reason: 'in front now');
       final title = find.text(VinylTrack.presets[1].name.toUpperCase());
       final titleBefore = tester.getTopLeft(title);
       await tester.tap(loadButton);
