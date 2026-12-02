@@ -41,6 +41,8 @@
      `HardwareEscutcheon` (`figure:`) and `PaperSlot`.
   3. **Tonearm contrast.** Very dark metals (luminance < 0.06) are drawn as satin steel tinted by them in dark mode.
 - Test updated: `chrono_dial_widget_test` brass edition expects the brass hardware metal.
+- dev-pro APK built 2026-12-02 15:56 from `098de99` (com.zykl.app.devpro 1.0.11 vc 12, 64.8 MB): all of 12-02
+  including the edition polish.
 
 ## 2026-12-02 (j) — Dial and crown made realistic; the opening draws the desk's own dial  (status: committed; 206 timer/opening/app/tool tests green)
 - Owner: the opening's crown (drum) and the desk crown differed; the desk dial itself was the least realistic
