@@ -186,6 +186,13 @@ void main() {
     await s.settle(1.25);
     await _shoot(s, 'opening mid classic dark');
   }));
+  // Contact sheet: every edition, each instrument, in the edition's own finish (cream and bauhaus light).
+  _editions.forEach((key, e) {
+    final dark = !(key == 'cream' || key == 'bauhaus');
+    _still('grid $key dial', e, dark, _dial);
+    _still('grid $key tasks', e, dark, _tasks);
+    _still('grid $key vinyl', e, dark, _vinyl);
+  });
   _still('tasks walnut dark', HardwareEditionType.midCenturyWalnut, true, _tasks);
   _still('vinyl walnut dark', HardwareEditionType.midCenturyWalnut, true, _vinyl);
   _still('vinyl bauhaus light', HardwareEditionType.bauhausHeritage, false, _vinyl);
