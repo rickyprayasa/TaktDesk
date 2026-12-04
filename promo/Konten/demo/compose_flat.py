@@ -82,6 +82,44 @@ CLIPS = {
                   '06': ('HARDWARE EDITIONS', 'The whole instrument changes.'),
                   '07': ('HARDWARE EDITIONS', 'Light or dark.')},
         shots=[(2.8, 15.4, 1.35)]),
+    # 1.1 previews (2026-12-05, content prev_*): many interactions per instrument, to show the UI's motion.
+    # dial: boot 0-5.6, cassette keys 5.6-9.4, crown (focus 40, break 8, long 20) 9.4-17.8, start 17.8,
+    # jump to the last 2 s 20.7 (bell 22.9), break 24.7.
+    'prev_dial': dict(
+        chapters={'01': ('CHRONO DIAL', 'It wakes up like an instrument.'),
+                  '02': ('CHRONO DIAL', 'Cassette keys pick a rhythm.'),
+                  '03': ('CHRONO DIAL', 'Pull the crown. Wind each stage.'),
+                  '04': ('CHRONO DIAL', 'Push it back in. It starts.'),
+                  '05': ('CHRONO DIAL', '40 minutes later, the bell.'),
+                  '06': ('CHRONO DIAL', 'Press again for the break.')},
+        shots=[(0.4, 5.0, 1.3), (5.9, 9.2, 1.2), (9.7, 17.6, 1.45), (18.1, None, 1.35)]),
+    # dispenser: typing 0.6-10.1 (three tasks), stamps 10.6 / 11.9, tears 13.9 / 15.7, archive out 16.8, in 19.1.
+    'prev_dispenser': dict(
+        chapters={'01': ('THERMAL DISPENSER', 'Type a task. It prints.'),
+                  '02': ('THERMAL DISPENSER', 'Double tap. Stamped DONE.'),
+                  '03': ('THERMAL DISPENSER', 'Tear it off the roll.'),
+                  '04': ('THERMAL DISPENSER', 'Every slip goes in the archive.'),
+                  '05': ('THERMAL DISPENSER', 'One task left. Keep going.')},
+        shots=[(10.2, 16.0, 1.38), (16.4, 19.9, 1.22), (20.1, None, 1.12)]),
+    # vinyl: paging to Campfire Embers 0.7-5.5, needle 7.0, level wheel 8.4-9.8, Harmonics + Debussy 11.0-15.4,
+    # arm lifted 15.9, dropped again 19.4.
+    'prev_vinyl': dict(
+        chapters={'01': ('VINYL SOUNDSCAPES', 'Flip through the records.'),
+                  '02': ('VINYL SOUNDSCAPES', 'Drop the needle.'),
+                  '03': ('VINYL SOUNDSCAPES', 'Roll the record level.'),
+                  '04': ('VINYL SOUNDSCAPES', 'Harmonics: piano, cello, Debussy.'),
+                  '05': ('VINYL SOUNDSCAPES', 'Lift the arm. It spins down.'),
+                  '06': ('VINYL SOUNDSCAPES', 'And back down. 33⅓ RPM.')},
+        shots=[(0.8, 5.3, 1.12), (5.6, 10.8, 1.45), (11.0, 15.2, 1.12), (15.5, None, 1.42)]),
+    # desk: plate tap 1.0 (the slip prints), analytics 3.3 (DAY 5.1, MONTH 7.3, YEAR 9.5), start 13.2, lock 15.8,
+    # unlatch held 17.6-22.9, DARK pill 24.2.
+    'prev_desk': dict(
+        chapters={'01': ('FOCUS ANALYTICS', 'Tap the plate. Today prints.'),
+                  '02': ('FOCUS ANALYTICS', 'Day, month, year. On your phone.'),
+                  '03': ('MONASTIC LOCKDOWN', 'Lock in. Calls go quiet.'),
+                  '04': ('MONASTIC LOCKDOWN', 'Want out? Hold for 5 seconds.'),
+                  '05': ('DARK OR LIGHT', 'One switch. A new finish.')},
+        shots=[(1.2, 3.0, 1.2), (13.3, 22.8, 1.12), (23.3, None, 1.3)]),
     # Capture 2026-11-30 (content feat_hardware); seconds are capture time (compose.py --cues).
     'feat_hardware': dict(
         chapters={
@@ -103,6 +141,10 @@ CLIPS = {
                (41.2, None, 1.3)],
     ),
 }
+
+
+import make_teaser  # noqa: E402  (the 1.1 teaser: cut from the prev_* captures)
+CLIPS['prev_teaser'] = make_teaser.clip_config()
 
 
 def font(path, size):

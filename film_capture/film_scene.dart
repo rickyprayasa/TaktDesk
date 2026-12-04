@@ -70,6 +70,13 @@ class FilmAudioService extends AudioService {
     super.previewAlarmChime(chimeId);
     if (isInitialized) onEvent?.call('chime:$chimeId');
   }
+
+  /// The bell at the end of a phase (same recording as the preview).
+  @override
+  void playAlarmChime(String chimeId) {
+    super.playAlarmChime(chimeId);
+    if (isInitialized) onEvent?.call('chime:$chimeId');
+  }
 }
 
 class FilmScene {

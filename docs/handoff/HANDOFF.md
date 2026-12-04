@@ -28,6 +28,42 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-05 (v) — 1.1 UI previews, teaser, "Up close" images, Threads pack 5  (status: made; owner reviews)
+- Owner: "Buatkan juga preview fitur dengan interaksi yang lebih banyak untuk memperlihatkan animasi-animasi UI nya
+  agar bisa membuat publik penasaran. Buatkan juga konten gambar nya".
+- Everything in `promo/Konten/Konten 5 (Preview UI 1.1)/` (untracked, like Konten 4): `preview_videos/`, `images/`,
+  `media/` (hard links in posting order), `zykl-threads-pack-5-ZYKL-1.1-up-close.docx` (`source/posts.py` ->
+  posts.json -> `source/make_docx.js`, NODE_PATH = a folder with docx@9), `image_source/` (HyperFrames).
+- **Preview videos** (4:5, flat demo style, app sounds only): `ZYKL_Preview_{Dial 32.6 s, Dispenser 26.4, Vinyl 25.9,
+  Desk 31.3}_1.1_4x5.mp4`, 5-6 interactions each, UI motion never shown before: the 4.2 s boot handing over to the desk,
+  the crown setting all three stages, a session ringing into its break (the phase is jumped to its last 2 s off
+  camera, `_skipTo`), two stamps + two tears + the archive drawer sliding out, paging the record crate, the record
+  level wheel, lifting the tonearm, the spec plate printing today's slip, analytics DAY/MONTH/YEAR heatmap, the 5 s
+  unlatch, the DARK/LIGHT switch. Captured with `film_capture/run_content.sh prev_dial prev_dispenser prev_vinyl
+  prev_desk` (new `content prev_*` tests), composed with `compose_flat.py prev_<x> --out ...` (new CLIPS entries).
+- **Teaser** `ZYKL_Teaser_UI_1.1_4x5.mp4` (32.6 s): nine moments cut from those captures by
+  `promo/Konten/demo/make_teaser.py` (frames hard-linked into `~/.cache/zykl-film/content/prev_teaser`, sound events
+  kept on their frames, a soundscape playing at a cut restarted/stopped at the segment ends); `compose_flat.py`
+  loads its chapters/zooms from `make_teaser.clip_config()`.
+- Capture fixes: `FilmAudioService.playAlarmChime` now logs `chime:<id>` (the bell at the end of a phase was silent in
+  the mix); `film_capture/film_seed.dart` `seedYear()` = Mar-today history for the YEAR heatmap, the goal also met on
+  the film clock's day (2 Oct 2026: the spec plate/telemetry slip read "today" from package:clock, analytics from the
+  real clock) and real `finishedAt` (recordTimerSession stamps the wall clock, which the slip prints). The opening
+  needs `db.markOnboardingDone()` in the seed or it hands over to onboarding. PRO via `setProSimulated(true)`.
+- **"Up close" images** (`images/ZYKL_UpClose_0N_<name>_1080x1350.png`, 8, RGB, a carousel with page numbers):
+  the Desain 6 copper 3D phone very close on one moment mid-interaction (boot, crown pulled at 40:00, archive drawer
+  out, tonearm landed, unlatch held 1.7 s left, YEAR heatmap, dark vs light, end card with the Play badge).
+  `image_source/source/build_upclose.py` writes index.html; `assets/lib/upclose.js` poses a phone by an anchor (app dp
+  -> canvas px, screen height h). New stills in `stills_test.dart`: crown / archive dark+light / unlatch / year
+  analytics (`FILM_TOP_INSET=28 FILM_PR=4 FILM_DIR=~/.cache/zykl-film/stills_v11 bash film_capture/run_stills.sh
+  "<name>"`; run_stills.sh has no exec bit, run it with bash).
+- Disk was at 300 MB free after the captures: the full `prev_*` capture frames were deleted after composing (the
+  teaser's 827 frames survive as hard links). To recompose a preview, re-run its capture (about 5 min each,
+  deterministic). Free space is about 2 GB; old 1.0-era captures in `~/.cache/zykl-film/content` (overview, reading,
+  ... ~4 GB) and `~/.cache/zykl-film/frames` (3 GB) could go, but only with the owner's OK.
+- Threads pack 5: U1 teaser Sun 6 Dec (before C1, "Lands soon"), U2 carousel Wed 9 Dec evening, U3-U6 previews
+  28-31 Dec (or as replies under C15/C18/C17/C16). Facts checked in code: 20 records, 8 free; YEAR view is PRO.
+
 ## 2026-12-04 (u) — New content for 1.1: Play Store Desain 6, feature videos, Threads pack 4  (status: made; owner reviews)
 - Owner: "Sekarang buatkan konten baru"; picked (AskUserQuestion) the Play Store images redo, 4:5 feature videos and a
   Threads post pack.

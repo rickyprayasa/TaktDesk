@@ -20,9 +20,11 @@ import 'package:takt_desk/features/desk/presentation/desk_canvas_screen.dart';
 import 'package:takt_desk/core/focus/focus_lock_controller.dart';
 import 'package:takt_desk/features/desk/presentation/widgets/emergency_unlatch_widget.dart';
 import 'package:takt_desk/features/opening/presentation/takt_opening_screen.dart';
+import 'package:takt_desk/features/settings/presentation/settings_controller.dart';
 import 'package:takt_desk/features/desk/presentation/widgets/monastic_switch_widget.dart';
 import 'package:takt_desk/features/tasks/presentation/receipt_runner_controller.dart';
 import 'package:takt_desk/features/tasks/presentation/receipt_runner_widget.dart';
+import 'package:takt_desk/features/timer/domain/timer_state.dart';
 import 'package:takt_desk/features/timer/presentation/chrono_dial_controller.dart';
 import 'package:takt_desk/features/timer/presentation/chrono_dial_widget.dart';
 import 'package:takt_desk/features/timer/presentation/widgets/crown_push_button.dart';
@@ -32,6 +34,7 @@ import 'package:takt_desk/features/vinyl/presentation/vinyl_player_widget.dart';
 import 'package:takt_desk/features/vumeter/presentation/analog_vu_meter_widget.dart';
 
 import 'film_scene.dart';
+import 'film_seed.dart';
 
 const _dir = String.fromEnvironment('FILM_DIR', defaultValue: '/tmp/zykl_stills');
 
@@ -174,6 +177,21 @@ Future<void> _seedWeek(AppDatabase db, DateTime _) async {
   }
 }
 
+/// Two slips torn off into the archive drawer, the drawer pulled out, one slip left on the roll.
+Future<void> _archive(FilmScene s) async {
+  await _tasks(s);
+  final runner = s.read(receiptRunnerProvider.notifier);
+  await s.act(() => runner.stampDone(s.read(receiptRunnerProvider).tasks[1].id));
+  await s.settle(1.2);
+  for (var i = 0; i < 2; i++) {
+    await s.act(() => runner.tearTask(s.read(receiptRunnerProvider).tasks.first.id));
+    await s.settle(1.2);
+  }
+  if (!s.read(receiptRunnerProvider).isArchiveOpen) await s.act(runner.toggleArchiveDrawer);
+  await s.settle(1.4);
+  expect(s.read(receiptRunnerProvider).tasks, hasLength(1));
+}
+
 /// Focusing with Lockdown engaged.
 Future<void> _lock(FilmScene s) async {
   await s.act(() => s.read(chronoDialProvider.notifier).start());
@@ -238,4 +256,34 @@ void main() {
   _still('tasks walnut dark', HardwareEditionType.midCenturyWalnut, true, _tasks);
   _still('vinyl walnut dark', HardwareEditionType.midCenturyWalnut, true, _vinyl);
   _still('vinyl bauhaus light', HardwareEditionType.bauhausHeritage, false, _vinyl);
+  // ---- Up-close social images (2026-12-05): moments in the middle of an interaction ----
+  // The crown pulled out, the dial wound to 40 (setting the focus length).
+  _still('crown classic dark', HardwareEditionType.braunClassic, true, (s) async {
+    final chrono = s.read(chronoDialProvider.notifier);
+    await s.act(chrono.enterCustomCalibration);
+    await s.settle(0.8);
+    await s.act(() => chrono.setTargetMinutes(40));
+    await s.settle(1.2);
+    expect(s.read(chronoDialProvider).setupStage, ChronoSetupStage.focus);
+  });
+  _still('archive classic dark', HardwareEditionType.braunClassic, true, _archive);
+  _still('archive classic light', HardwareEditionType.braunClassic, false, _archive);
+  // Locked in, the unlatch held for 3.3 of its 5 seconds.
+  _still('unlatch classic dark', HardwareEditionType.braunClassic, true, (s) async {
+    await _lock(s);
+    await s.tester.startGesture(s.tester.getCenter(find.byType(EmergencyUnlatchWidget)));
+    await s.settle(3.3);
+    expect(s.read(focusLockProvider).isLocked, isTrue);
+  });
+  // Analytics on YEAR: the heatmap of the year so far.
+  testWidgets('still year analytics classic dark', (t) => FilmScene.run(t, out: '$_dir/_frames/year analytics',
+      dark: true, edition: HardwareEditionType.braunClassic, seed: seedYear, script: (s) async {
+    await s.act(() => s.tester.runAsync(() => s.read(deskPreferencesControllerProvider.notifier).setProSimulated(true)));
+    await s.settle(0.8);
+    unawaited(FocusAnalyticsDialog.show(s.tester.element(find.byType(DeskCanvasScreen))));
+    await s.settle(1.8);
+    await s.tester.tap(find.byKey(const ValueKey('focus_period_year')));
+    await s.settle(2.0);
+    await _shoot(s, 'year analytics classic dark');
+  }));
 }

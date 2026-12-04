@@ -14,12 +14,15 @@ import 'package:takt_desk/app/theme/theme_controller.dart';
 import 'package:takt_desk/core/database/app_database.dart';
 import 'package:takt_desk/core/focus/focus_lock_controller.dart';
 import 'package:takt_desk/features/analytics/presentation/widgets/focus_analytics_dialog.dart';
+import 'package:takt_desk/features/desk/presentation/desk_canvas_screen.dart';
 import 'package:takt_desk/features/desk/presentation/widgets/emergency_unlatch_widget.dart';
 import 'package:takt_desk/features/desk/presentation/widgets/monastic_switch_widget.dart';
 import 'package:takt_desk/features/desk/presentation/widgets/settings_rivet_button.dart';
+import 'package:takt_desk/features/opening/presentation/takt_opening_screen.dart';
 import 'package:takt_desk/features/settings/presentation/settings_controller.dart';
 import 'package:takt_desk/features/tasks/presentation/receipt_runner_controller.dart';
 import 'package:takt_desk/features/tasks/presentation/widgets/animated_receipt_strip.dart';
+import 'package:takt_desk/features/timer/domain/pomodoro_phase.dart';
 import 'package:takt_desk/features/timer/domain/pomodoro_profile.dart';
 import 'package:takt_desk/features/timer/domain/timer_state.dart';
 import 'package:takt_desk/features/timer/presentation/chrono_dial_controller.dart';
@@ -27,6 +30,7 @@ import 'package:takt_desk/features/vinyl/domain/vinyl_track.dart';
 import 'package:takt_desk/features/vinyl/presentation/vinyl_controller.dart';
 
 import 'film_scene.dart';
+import 'film_seed.dart';
 
 const _dir = String.fromEnvironment('FILM_DIR', defaultValue: '/tmp/zykl_film');
 
@@ -77,7 +81,9 @@ Future<void> _loadRecord(FilmScene s, VinylTrack track) async {
   for (var i = 0; i < 10; i++) {
     final centerX = s.tester.getCenter(drawer).dx;
     if (sleeve.evaluate().isNotEmpty && button.hitTestable().evaluate().isNotEmpty &&
-        (s.tester.getCenter(sleeve).dx - centerX).abs() < 40) break;
+        (s.tester.getCenter(sleeve).dx - centerX).abs() < 40) {
+      break;
+    }
     await s.tapFinder(find.byKey(nextKey));
     await s.hold(0.45);
   }
@@ -276,6 +282,17 @@ Future<void> _period(FilmScene s, String label) async {
   await s.tapFinder(tab);
   s.cam(null);
   await s.hold(1.7);
+}
+
+/// The opening screen hands over to the desk only once the walkthrough is done.
+Future<void> _onboarded(AppDatabase db, DateTime _) => db.markOnboardingDone();
+
+/// Jumps the running phase to its last [left] seconds (off camera), so the next frames show it ring.
+Future<void> _skipTo(FilmScene s, double left) async {
+  final dial = s.read(chronoDialProvider.notifier);
+  await s.act(() => dial.tick(s.read(chronoDialProvider).remainingSeconds - left - 0.6));
+  await s.settle(0.6);
+  s.rec.sfx.clear(); // the minute ticks the jump passed over
 }
 
 Future<void> _toVinyl(FilmScene s) async {
@@ -733,5 +750,192 @@ void main() {
     expect(s.read(focusLockProvider).isLocked, isTrue, reason: 'locked');
     s.cam(null);
     await s.hold(1.2);
+  }));
+  // ---- Previews (2026-12-05): many interactions per instrument, to show off the UI's motion ----
+
+  // Preview — the dial: the boot, the cassette keys, the crown (focus, break, long break), start, the bell, the break.
+  testWidgets('content prev_dial', (t) => FilmScene.run(t, out: '$_dir/prev_dial', dark: true, seed: _onboarded,
+      home: () => const TaktOpeningScreen(), script: (s) async {
+    s.rec.chapter = '01|It wakes up|The opening';
+    await s.hold(5.6);
+    expect(find.byType(DeskCanvasScreen), findsOneWidget, reason: 'handed over to the desk');
+    s.rec.chapter = '02|Cassette keys|Pick a rhythm';
+    await _preset(s, '50/10 DEEP', PomodoroProfileType.monastic);
+    await _preset(s, '15/3 QUICK', PomodoroProfileType.sprint);
+    await _preset(s, '25/5 DAILY', PomodoroProfileType.classic);
+    s.rec.chapter = '03|The crown|Pull, wind, push';
+    s.camOn(find.text('CUSTOM'), 1.7);
+    await s.hold(0.35);
+    await s.tapFinder(find.text('CUSTOM'));
+    await s.hold(0.45);
+    s.cam(s.crown + const Offset(0, 90), 1.45);
+    await s.hold(0.35);
+    await s.pullCrown();
+    expect(s.read(chronoDialProvider).setupStage, ChronoSetupStage.focus, reason: 'crown pulled');
+    s.cam(s.dialCenter, 1.55);
+    await s.hold(0.3);
+    await s.wind(s.read(chronoDialProvider).targetMinutes.toDouble(), 40, 1.3);
+    await s.hold(0.3);
+    await s.tap(s.dialCenter + const Offset(0, 40));
+    expect(s.read(chronoDialProvider).setupStage, ChronoSetupStage.shortBreak);
+    await s.hold(0.35);
+    await s.wind(s.read(chronoDialProvider).targetMinutes.toDouble(), 8, 0.9);
+    await s.hold(0.3);
+    await s.tap(s.dialCenter + const Offset(0, 40));
+    expect(s.read(chronoDialProvider).setupStage, ChronoSetupStage.longBreak);
+    await s.hold(0.35);
+    await s.wind(s.read(chronoDialProvider).targetMinutes.toDouble(), 20, 0.9);
+    await s.hold(0.3);
+    await s.tap(s.dialCenter + const Offset(0, 40));
+    expect(s.read(chronoDialProvider).setupStage, ChronoSetupStage.none);
+    expect(s.read(chronoDialProvider).profile.focusMinutes, 40);
+    await s.hold(0.6);
+    s.rec.chapter = '04|Press the crown|It starts';
+    s.cam(s.crown, 1.7);
+    await s.hold(0.4);
+    await s.tap(s.crown);
+    expect(s.read(chronoDialProvider).isRunning, isTrue, reason: 'running');
+    s.cam(s.dialCenter, 1.3);
+    await s.hold(2.4);
+    s.rec.chapter = '05|40 minutes later|The bell';
+    await _skipTo(s, 2.2);
+    await s.hold(4.0);
+    expect(s.read(chronoDialProvider).phase, PomodoroPhase.shortBreak, reason: 'rang into the break');
+    s.rec.chapter = '06|The break|Press again';
+    s.cam(s.crown, 1.6);
+    await s.hold(0.4);
+    if (!s.read(chronoDialProvider).isRunning) await s.tap(s.crown);
+    expect(s.read(chronoDialProvider).isRunning, isTrue, reason: 'break running');
+    s.cam(s.dialCenter, 1.3);
+    await s.hold(2.4);
+  }));
+
+  // Preview — the dispenser: print three slips, stamp two, tear two off, the archive drawer slides out and back.
+  testWidgets('content prev_dispenser', (t) => FilmScene.run(t, out: '$_dir/prev_dispenser', dark: false,
+      script: (s) async {
+    await _toTasks(s);
+    s.rec.chapter = '01|Print|Type it, feed the paper';
+    await _addTask(s, 'Outline the launch post', cps: 20, settle: 0.7);
+    await _addTask(s, 'Reply to the studio', cps: 24, settle: 0.5);
+    await _addTask(s, 'Read 20 pages', cps: 24, settle: 0.6);
+    s.rec.chapter = '02|Stamp|Double tap';
+    for (var i = 0; i < 2; i++) {
+      final strip = find.byType(AnimatedReceiptStrip).at(i);
+      s.camOn(strip, 1.6);
+      await s.hold(0.35);
+      await _doubleTap(s, s.tester.getCenter(strip));
+      expect(s.read(receiptRunnerProvider).tasks[i].isDone, isTrue, reason: 'stamped $i');
+      await s.hold(0.8);
+    }
+    s.rec.chapter = '03|Tear|Rip it off';
+    for (var i = 0; i < 2; i++) {
+      final strip = s.tester.getRect(find.byType(AnimatedReceiptStrip).first);
+      s.cam(strip.center, 1.5);
+      await s.hold(0.3);
+      await s.drag(strip.center, strip.center + Offset(strip.width * 0.9, 0), 0.4);
+      await s.hold(1.0);
+    }
+    expect(s.read(receiptRunnerProvider).tasks.length, 1, reason: 'two slips torn off');
+    s.rec.chapter = '04|The archive|Every slip is kept';
+    final handle = find.byKey(const ValueKey('archive_drawer_handle_0'));
+    await s.act(() => s.tester.ensureVisible(handle));
+    await s.settle(0.3);
+    s.camOn(handle, 1.4);
+    await s.hold(0.4);
+    await s.tapFinder(handle);
+    await s.hold(2.2);
+    await s.tapFinder(handle);
+    await s.hold(0.9);
+    s.rec.chapter = '05|Next|One task left';
+    s.camOn(find.byKey(const ValueKey('receipt_dispenser_chassis')), 1.3);
+    await s.hold(1.4);
+  }));
+
+  // Preview — the turntable: page the crate, load, drop the needle, ride the level, swap to Harmonics, lift, drop.
+  testWidgets('content prev_vinyl', (t) => FilmScene.run(t, out: '$_dir/prev_vinyl', dark: true, script: (s) async {
+    await _toVinyl(s);
+    s.rec.chapter = '01|The crate|Flip through the records';
+    await _loadRecord(s, _track('Campfire Embers'));
+    s.rec.chapter = '02|The needle|Drop it';
+    await _dropNeedle(s);
+    s.rec.chapter = '03|Record level|Roll the wheel';
+    final level = find.byKey(const ValueKey('vinyl_record_level_wheel'));
+    final lc = s.tester.getCenter(level);
+    s.camOn(level, 1.5);
+    await s.hold(0.3);
+    await s.drag(lc, lc + const Offset(0, 70), 0.9);
+    await s.hold(0.45);
+    await s.drag(lc, lc - const Offset(0, 28), 0.6);
+    await s.hold(0.8);
+    s.rec.chapter = '04|Harmonics|Piano, cello, Debussy';
+    await _loadRecord(s, _track('Debussy Clair de Lune'));
+    await s.hold(0.6);
+    s.rec.chapter = '05|Lift the arm|It spins down';
+    final arm = find.bySemanticsLabel('Lift tonearm');
+    s.camOn(arm, 1.4);
+    await s.hold(0.4);
+    await s.tapFinder(arm);
+    expect(s.read(vinylProvider).needleOnRecord, isFalse, reason: 'arm lifted');
+    await s.hold(2.0);
+    s.rec.chapter = '06|And back down|33⅓ RPM';
+    await _dropNeedle(s);
+    await s.hold(0.8);
+  }));
+
+  // Preview — the desk: the spec plate prints a slip, analytics by day, week, month and year, then Lockdown and the
+  // light finish.
+  testWidgets('content prev_desk', (t) => FilmScene.run(t, out: '$_dir/prev_desk', dark: true, seed: seedYear,
+      script: (s) async {
+    await s.act(() => s.tester.runAsync(() => s.read(deskPreferencesControllerProvider.notifier).setProSimulated(true)));
+    await s.settle(0.3);
+    s.rec.chapter = '01|The spec plate|Tap it for today';
+    await s.hold(0.5);
+    final plate = find.byKey(const ValueKey('desk_spec_plate_surface'));
+    s.camOn(plate, 1.5);
+    await s.hold(0.4);
+    await s.tapFinder(plate);
+    s.cam(null);
+    await s.hold(2.2);
+    s.rec.chapter = '02|Analytics|Day, week, month, year';
+    await s.tapFinder(find.byKey(const ValueKey('telemetry_open_analytics_button')));
+    await s.hold(1.3);
+    expect(find.byType(FocusAnalyticsDialog), findsOneWidget, reason: 'analytics open');
+    await _period(s, 'DAY');
+    await _period(s, 'MONTH');
+    await _period(s, 'YEAR');
+    await s.hold(0.6);
+    await s.tapFinder(find.byKey(const ValueKey('focus_analytics_close_btn')));
+    await s.hold(0.6);
+    final closeSlip = find.byKey(const ValueKey('telemetry_close_button'));
+    if (closeSlip.hitTestable().evaluate().isNotEmpty) {
+      await s.tapFinder(closeSlip);
+      await s.hold(0.6);
+    }
+    s.rec.chapter = '03|Lockdown|Lock in';
+    await _startAndHold(s, 0.8);
+    final sw = find.byType(MonasticSwitchWidget);
+    s.camOn(sw, 1.6);
+    await s.hold(0.4);
+    await s.tapFinder(sw);
+    expect(s.read(focusLockProvider).isLocked, isTrue, reason: 'locked');
+    s.cam(null);
+    await s.hold(1.3);
+    s.rec.chapter = '04|Want out?|Hold for 5 seconds';
+    final un = find.byType(EmergencyUnlatchWidget);
+    s.camOn(un, 1.45);
+    await s.hold(0.4);
+    await s.pressHold(s.tester.getCenter(un), 5.25);
+    await s.hold(0.3);
+    expect(s.read(focusLockProvider).isLocked, isFalse, reason: 'released');
+    s.rec.chapter = '05|Dark or light|One switch';
+    s.cam(null);
+    await s.hold(0.6);
+    final pill = find.text('DARK');
+    s.camOn(pill, 1.5);
+    await s.hold(0.4);
+    await s.tapFinder(pill);
+    await s.act(() => s.tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120))));
+    s.cam(null);
+    await s.hold(2.0);
   }));
 }
