@@ -28,7 +28,41 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
-## 2026-12-04 (q) — Film v6: steadier phone motion, clean screens  (status: dark 16:9 rendered; owner reviews)
+## 2026-12-04 (r) — Film v7: opening pose re-measured, no back-and-forth moves, busier pings and doomscroll  (status: dark 16:9 rendered; owner reviews)
+- Owner on v6: the tasks shot still had a choppy phone move; the opening's first phone position looked odd; make the
+  opening's notifications faster and more numerous, and the doomscroll faster, so the distraction reads.
+- Opening pose: the v6 close-up (0-45) came from copper-silhouette fits, which cannot tell a rolled phone from a
+  steeply tilted one when only one corner is in frame. Re-measured on the old film in
+  `source/measure_16x9/s1_edges/` (scripts + json): the top rim line, the left edge line and the punch hole (centre
+  and ellipse shape) per frame -> pose by least squares (`edgepose_s1.json`, residual ~1.5 px); from 49, when the
+  outline is in frame, chamfer matching of the projected outline to the frame's edges plus the hole
+  (`chamfer_s1.json`, ~1.4 px). The old opening holds still to frame 17, then eases into the pull-back with no stop.
+  `plan.py` S1 = one weighted Whittaker fit (lambda 30) through both; projected punch hole within 3.4 px of the old
+  film over 1-57, max acceleration 1.35 px/frame^2. The old silhouette fits are no longer used for S1. The close-up's
+  focus is on the corner (clock, first ping), easing to the screen centre by 70.
+- Tasks shot, the real cause: v6's smoothing (Whittaker lambda 1e4) bent each 2-3 s eased move into a small
+  back-and-forth (S10 zoomed out 2 px, pushed in, then zoomed back out 3 px and un-rotated 0.7 deg before the cut;
+  S9/S6/S5 had the same, smaller); and the S10 screen-wide ECC track had slipped (770 when the old app's layout
+  jumped as the stamp landed, 782/784 two 2 deg rotation jumps), so v6 rotated the phone 8.7 deg where the old film
+  turns ~2 deg. Fixes in `plan.py`: LAM 1e4 -> 300; robust weights now measure each frame's distance from the smooth
+  move in units of the shot's own spread (the old reprojection-based scale was ~23 px in S10 and rejected nothing);
+  `destep()` removes one-frame persistent jumps (S6 450, S10 770); S10 re-tracked with KLT + RANSAC homographies
+  (`measure_16x9/klt.py` -> `track_s10_klt.json`). Back-and-forth per shot (px of width moving against the move):
+  S10 11.1 -> 1.1, S9 5.9 -> 0.7, S6 1.9 -> 0.2, S5 1.6 -> 0.3; max acceleration unchanged (<= 0.55 px/frame^2).
+- Motion blur: `mb` is now measured on the points actually in the picture (grid over the screen + body outline
+  front/back) and every frame whose smear passes 0.75 px is blurred (one sub-frame per 2.5 px, max 24; v6 switched
+  blur off mid-move, e.g. S10 784 -> 785): 532 blurred frames, 2121 sub-frames. (The white line fading on S10's rim at
+  782-785 is the glass edge's highlight, not blur.)
+- Opening screen (`film2.js`): longer made-up feed (`source/feed.html` + 5 posts, 2 ads -> `assets/screens/feed2.png`,
+  1152x13391, captured with headless Chrome); doomscroll = slow drag + 14 flicks that come faster and faster, the feed
+  smeared over the half-frame shutter; 18 pings dropping in on top every 0.3 s down to 0.13 s, pushing the stack
+  down, folding past four into a "+N more" pill; the status-bar clock races from 23:41 past midnight at the old cut's
+  pace (it read 23:47 / 23:56 / 00:08 / 00:20 at 0.4 / 0.8 / 1.2 / 1.6 s, same as the old film); a dark scrim keeps
+  the status bar readable.
+- Output: `renders/ZYKL_Film_16x9_v7_dark.mp4` (CRF 14; `-w 1` renders in ~10 min, faster than v6's 2 workers
+  under RAM pressure). v6 kept for comparison.
+
+## 2026-12-04 (q) — Film v6: steadier phone motion, clean screens  (status: superseded by r)
 - Owner on v5: the opening's phone motion was choppy, the tasks shot too, and the screens looked broken/pixelated.
 - Causes found: (1) S1 stood still 36-46 and 0-8, then an eased jump that stopped dead at 60 while the measured
   pull-back moved at ~70 px/frame; (2) the per-shot smoothing (Gaussian sigma 3) kept tracker slips (S10 jumped
