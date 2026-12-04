@@ -28,7 +28,25 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
-## 2026-12-04 (r) — Film v7: opening pose re-measured, no back-and-forth moves, busier pings and doomscroll  (status: dark 16:9 rendered; owner reviews)
+## 2026-12-04 (s) — Film v7 light 16:9  (status: rendered; owner reviews)
+- Owner approved v7 dark ("sudah mantap") and asked for the light version.
+- The 2026-10-26 light cut has the same camera as the dark one (checked side by side), so the v7 plan is reused:
+  `plan.py light 16x9` -> `plan_light_16x9.js` (light app clips `assets/screens3/*_light`; the light dial still
+  `stills/dial_light.png` = hard link of `crown_light/0004.png`, the same frame the dark `dial.png` is of
+  `crown_dark`; every app screen carries `dark=False` so the status bar and home bar draw dark).
+- `build.py`: light sweep sampled from the old light cut (`radial-gradient(ellipse 85% 95% at 50% 38%, #F8F3EA,
+  #F1EDE6 50%, #E5E1D9)`), the film fades in from / out to its flat cream `#F3EFE9` instead of black.
+- Opening feed in the feed app's light theme: `source/feed.html?light` -> `assets/screens/feed2_light.png`; white
+  ping cards with a soft shadow, light scrim/nav bar, dark status bar (`film2.js` UI table by `V.dark`).
+- `phone2.js` Stage `light: true`: brighter set (environment 1.3, ambient 0.22, a camera-side fill 1.3, softer
+  rim) so the copper reads as the old light cut's orange (S3's back was #7F3316 vs #D17D3A before); and a soft
+  shadow under the phone (coverage at 1/8 size, Gaussian blur, 14 px down, 20 %, warm grey), as the old light cut
+  has. Both are off for dark (dark output unchanged).
+- NOTE: `index.html` / `compositions/titles.html` are written per variant: run `python3 -I source/build.py dark
+  16x9` before re-rendering the dark film.
+- Output: `renders/ZYKL_Film_16x9_v7_light.mp4` (CRF 14, `-w 1`).
+
+## 2026-12-04 (r) — Film v7: opening pose re-measured, no back-and-forth moves, busier pings and doomscroll  (status: dark 16:9 approved)
 - Owner on v6: the tasks shot still had a choppy phone move; the opening's first phone position looked odd; make the
   opening's notifications faster and more numerous, and the doomscroll faster, so the distraction reads.
 - Opening pose: the v6 close-up (0-45) came from copper-silhouette fits, which cannot tell a rolled phone from a
