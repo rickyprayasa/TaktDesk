@@ -32,7 +32,7 @@ const _dir = String.fromEnvironment('FILM_DIR', defaultValue: '/tmp/zykl_film');
 
 VinylTrack _track(String name) => VinylTrack.presets.firstWhere((t) => t.name == name);
 
-/// Taps a preset segment on the dial ('50/10 MON', '25/5 CLS', '15/3 SPR').
+/// Taps a preset segment on the dial ('25/5 DAILY', '50/10 DEEP', '15/3 QUICK').
 Future<void> _preset(FilmScene s, String label, PomodoroProfileType type) async {
   s.camOn(find.text(label), 1.75);
   await s.hold(0.45);
@@ -47,9 +47,14 @@ bool _drawerOpen = false;
 Future<void> _loadRecord(FilmScene s, VinylTrack track) async {
   final drawer = find.byKey(const ValueKey('vinyl_disc_drawer_container'));
   if (!_drawerOpen) {
-    await s.tapFinder(find.byKey(const ValueKey('vinyl_drawer_1_handle')));
+    // 1.1 opens the record drawer by default: pull the handle only if no sleeve is showing yet.
+    final sleeves = find.byWidgetPredicate(
+        (w) => w.key is ValueKey && '${(w.key as ValueKey).value}'.startsWith('record_sleeve_'));
+    if (sleeves.evaluate().isEmpty) {
+      await s.tapFinder(find.byKey(const ValueKey('vinyl_drawer_1_handle')));
+      await s.hold(0.7);
+    }
     _drawerOpen = true;
-    await s.hold(0.7);
     s.camOn(drawer, 1.3);
     await s.hold(0.4);
   }
@@ -67,9 +72,12 @@ Future<void> _loadRecord(FilmScene s, VinylTrack track) async {
   }
   final button = find.byKey(ValueKey('load_track_button_${track.index}'));
   final nextKey = ValueKey('drawer_${second ? 2 : 1}_next_disc');
+  // The record in front is the one whose sleeve card sits in the middle of the drawer (1.1: the key is at its right).
+  final sleeve = find.byKey(ValueKey('record_sleeve_${track.index}'));
   for (var i = 0; i < 10; i++) {
     final centerX = s.tester.getCenter(drawer).dx;
-    if (button.hitTestable().evaluate().isNotEmpty && (s.tester.getCenter(button).dx - centerX).abs() < 40) break;
+    if (sleeve.evaluate().isNotEmpty && button.hitTestable().evaluate().isNotEmpty &&
+        (s.tester.getCenter(sleeve).dx - centerX).abs() < 40) break;
     await s.tapFinder(find.byKey(nextKey));
     await s.hold(0.45);
   }
@@ -289,9 +297,9 @@ void main() {
   testWidgets('content overview', (t) => FilmScene.run(t, out: '$_dir/overview', dark: true, script: (s) async {
     s.rec.chapter = '01|Pick a preset|50/10 · 25/5 · 15/3';
     await s.hold(0.9);
-    await _preset(s, '50/10 MON', PomodoroProfileType.monastic);
-    await _preset(s, '25/5 CLS', PomodoroProfileType.classic);
-    await _preset(s, '15/3 SPR', PomodoroProfileType.sprint);
+    await _preset(s, '50/10 DEEP', PomodoroProfileType.monastic);
+    await _preset(s, '25/5 DAILY', PomodoroProfileType.classic);
+    await _preset(s, '15/3 QUICK', PomodoroProfileType.sprint);
     s.rec.chapter = '02|Pick a sound|8 soundscapes are free';
     s.cam(null);
     await s.tab('VINYL');
@@ -315,7 +323,7 @@ void main() {
   testWidgets('content reading', (t) => FilmScene.run(t, out: '$_dir/reading', dark: true, script: (s) async {
     s.rec.chapter = '01|Dial|50/10';
     await s.hold(0.9);
-    await _preset(s, '50/10 MON', PomodoroProfileType.monastic);
+    await _preset(s, '50/10 DEEP', PomodoroProfileType.monastic);
     s.rec.chapter = '02|Sound|Library Atmosphere';
     s.cam(null);
     await s.tab('VINYL');
@@ -335,7 +343,7 @@ void main() {
   testWidgets('content coding', (t) => FilmScene.run(t, out: '$_dir/coding', dark: true, script: (s) async {
     s.rec.chapter = '01|Dial|50/10';
     await s.hold(0.9);
-    await _preset(s, '50/10 MON', PomodoroProfileType.monastic);
+    await _preset(s, '50/10 DEEP', PomodoroProfileType.monastic);
     s.rec.chapter = '02|Sound|Deep Brown Noise';
     s.cam(null);
     await s.tab('VINYL');
@@ -358,8 +366,8 @@ void main() {
   testWidgets('content studying', (t) => FilmScene.run(t, out: '$_dir/studying', dark: true, script: (s) async {
     s.rec.chapter = '01|Dial|25/5';
     await s.hold(0.6);
-    await _preset(s, '50/10 MON', PomodoroProfileType.monastic);
-    await _preset(s, '25/5 CLS', PomodoroProfileType.classic);
+    await _preset(s, '50/10 DEEP', PomodoroProfileType.monastic);
+    await _preset(s, '25/5 DAILY', PomodoroProfileType.classic);
     s.rec.chapter = '02|Sound|Lo-Fi Rain';
     await _toVinyl(s);
     await _loadRecord(s, _track('Lo-fi Rain'));
@@ -421,8 +429,8 @@ void main() {
   testWidgets('content languages', (t) => FilmScene.run(t, out: '$_dir/languages', dark: true, script: (s) async {
     s.rec.chapter = '01|Dial|25/5';
     await s.hold(0.6);
-    await _preset(s, '50/10 MON', PomodoroProfileType.monastic);
-    await _preset(s, '25/5 CLS', PomodoroProfileType.classic);
+    await _preset(s, '50/10 DEEP', PomodoroProfileType.monastic);
+    await _preset(s, '25/5 DAILY', PomodoroProfileType.classic);
     s.rec.chapter = '02|Sound|Kyoto Bamboo Stream';
     await _toVinyl(s);
     await _loadRecord(s, _track('Kyoto Bamboo Stream'));
@@ -440,7 +448,7 @@ void main() {
   testWidgets('content admin', (t) => FilmScene.run(t, out: '$_dir/admin', dark: true, script: (s) async {
     s.rec.chapter = '01|Dial|15/3';
     await s.hold(0.6);
-    await _preset(s, '15/3 SPR', PomodoroProfileType.sprint);
+    await _preset(s, '15/3 QUICK', PomodoroProfileType.sprint);
     s.rec.chapter = '02|Sound|Monastic Cello Solo';
     await _toVinyl(s);
     await _loadRecord(s, _track('Monastic Cello Solo'));
@@ -506,11 +514,11 @@ void main() {
 
   // Feature — Chrono Dial: the three presets, a custom rhythm set with the crown, then start.
   testWidgets('content feat_dial', (t) => FilmScene.run(t, out: '$_dir/feat_dial', dark: true, script: (s) async {
-    s.rec.chapter = '01|Pick a rhythm|Classic, Monastic or Sprint';
+    s.rec.chapter = '01|Pick a rhythm|Daily, Deep or Quick';
     await s.hold(0.6);
-    await _preset(s, '50/10 MON', PomodoroProfileType.monastic);
-    await _preset(s, '15/3 SPR', PomodoroProfileType.sprint);
-    await _preset(s, '25/5 CLS', PomodoroProfileType.classic);
+    await _preset(s, '50/10 DEEP', PomodoroProfileType.monastic);
+    await _preset(s, '15/3 QUICK', PomodoroProfileType.sprint);
+    await _preset(s, '25/5 DAILY', PomodoroProfileType.classic);
     s.rec.chapter = '02|Or set your own|Pull the crown, wind the dial';
     await _crownTo(s, 40, 8);
     s.rec.chapter = '03|Press the crown|The needle steps once a second';

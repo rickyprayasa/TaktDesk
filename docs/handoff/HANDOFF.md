@@ -28,6 +28,32 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-04 (u) — New content for 1.1: Play Store Desain 6, feature videos, Threads pack 4  (status: made; owner reviews)
+- Owner: "Sekarang buatkan konten baru"; picked (AskUserQuestion) the Play Store images redo, 4:5 feature videos and a
+  Threads post pack.
+- **Play Store Desain 6** (`promo/PlayStore Promo/Desain 6 (3D realistic v1.1)/`): the film's Three.js copper phone
+  (`assets/lib/phone2.js`, real extruded body, side rail, buttons, glass, depth of field) carrying 1.1 app stills,
+  posed big and tilted so it bleeds off the frame, on a warm dark bokeh ground, amber mono kicker + Inter
+  300/700 headline left-aligned (the WLLT-e Play look the owner set as reference); pieces lifted off the screen on
+  02 (the DONE slip), 03 (a record sleeve) and 04 (a Do Not Disturb notice); 06 is a five-phone fan of editions.
+  Same copy as Desain 5. Six 1080x1920 + the 1024x500 feature graphic (wordmark, "Quiet Time. Physical Intent.",
+  phone bleeding off the right), 24-bit RGB PNG. It is a HyperFrames project: `source/build_store.py` writes
+  index.html (one scene per second; `fg` writes the feature graphic page), `assets/lib/store.js` poses the phones,
+  `npx hyperframes snapshot --at 0.5,...` renders. Stills: `FILM_TOP_INSET=28 FILM_PR=4
+  FILM_DIR=~/.cache/zykl-film/stills_v11 film_capture/run_stills.sh <names>`, hard-linked into `assets/stills/`.
+- **Feature videos** (`promo/Konten/Konten 4 (ZYKL 1.1)/feature_videos/ZYKL_Feature_<X>_1.1_4x5.mp4`: Dial 20.6 s,
+  Dispenser 21.3, Vinyl 18.2, Lockdown 18.1, Analytics 16.5, Editions 32.7; 1080x1350 30 fps, app sounds only, no
+  bed): `film_capture/content_clips_test.dart` fixed for 1.1: preset labels '25/5 DAILY' / '50/10 DEEP' / '15/3
+  QUICK' (the CLS/MON/SPR finders failed), `_loadRecord` no longer pulls the record drawer shut (1.1 opens it by
+  default) and finds the record in front by its sleeve card (the LOAD key now sits at the card's right). Captured
+  with `run_content.sh feat_<x>`, composed with `compose_flat.py feat_<x> --out ...` (new CLIPS entries with the
+  1.1 headlines and mild zooms; keys low on the screen get none). The old demos in `zykl.app/promo/Video Demo Flat
+  ZYKL/` were not overwritten.
+- **Threads pack 4** (`promo/Konten/Konten 4 (ZYKL 1.1)/`): 21 posts for @zykl.app, Mon 7 - Sun 27 Dec 2026,
+  captions in `source/posts.py` (checked <= 500 chars), `source/make_docx.js` writes
+  `zykl-threads-pack-4-ZYKL-1.1.docx` (docx-js); media in `media/` in posting order (films, store images hard-linked,
+  feature videos). C1 (the launch post) goes out on the day 1.1 is live.
+
 ## 2026-12-04 (t) — Film v7 9:16, dark and light  (status: rendered; owner reviews)
 - Owner approved v7 light 16:9 ("Oke lanjut"): 9:16 next.
 - The 2026-10-26 portrait cut has the same shots and timing but its own camera (other framing, 2+3 editions, end card

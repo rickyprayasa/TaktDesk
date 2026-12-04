@@ -37,6 +37,51 @@ INTRO, HOLD_END, XFADE, CARD = 0.6, 0.6, 0.6, 3.2
 MOVE, LEAD = 0.9, 0.3
 
 CLIPS = {
+    # 1.1 feature clips, captured 2026-12-04 from the 1.1 UI (content_clips_test.dart, run_content.sh); seconds are
+    # capture time (compose.py --cues). The phone pushes in from the top, so a zoom shows the upper part: keys low on
+    # the screen (presets, the lockdown lever, the record drawer, the desk plate) get mild zooms or none.
+    # dial: presets 0-4.4, crown pull + wind 4.4-11.9, start 11.9.
+    'feat_dial': dict(
+        chapters={'01': ('CHRONO DIAL', 'Daily, Deep or Quick. One tap.'),
+                  '02': ('CHRONO DIAL', 'Or pull the crown and wind it.'),
+                  '03': ('CHRONO DIAL', 'Press the crown. It starts.')},
+        shots=[(0.5, 4.2, 1.2), (4.6, 11.6, 1.45), (12.2, None, 1.3)]),
+    # dispenser: typing 0.6-10.4 (three tasks), stamp 11.0, tear 12.9, next task 14.9.
+    'feat_dispenser': dict(
+        chapters={'01': ('THERMAL DISPENSER', 'Print a task. Five per slip.'),
+                  '02': ('THERMAL DISPENSER', 'Double tap. DONE, in red ink.'),
+                  '03': ('THERMAL DISPENSER', 'Tear it off. Filed away.'),
+                  '04': ('THERMAL DISPENSER', 'The next task moves up.')},
+        shots=[(11.0, 14.8, 1.38), (15.0, None, 1.15)]),  # typing stays whole: the input sheet sits at the bottom
+    # vinyl: drawer + Kyoto + needle 0.7-7.2, Harmonics + Debussy 7.2-11.0, spinning 11.0.
+    'feat_vinyl': dict(
+        chapters={'01': ('VINYL SOUNDSCAPES', 'Atmospheres: rain, a stream.'),
+                  '02': ('VINYL SOUNDSCAPES', 'Harmonics: piano, Debussy.'),
+                  '03': ('VINYL SOUNDSCAPES', 'The platter really spins.')},
+        shots=[(11.0, None, 1.4)]),
+    # lockdown: start 0-3.0, lock 3.0, hold the lever 5.4-11.5, released 11.5.
+    'feat_lockdown': dict(
+        chapters={'01': ('MONASTIC LOCKDOWN', 'Start a session.'),
+                  '02': ('MONASTIC LOCKDOWN', 'Lock in. Calls go quiet.'),
+                  '03': ('MONASTIC LOCKDOWN', 'Want out? Hold for 5 seconds.'),
+                  '04': ('MONASTIC LOCKDOWN', 'Long enough to mean it.')},
+        shots=[(0.3, 2.8, 1.3), (3.0, 5.2, 1.12), (11.6, None, 1.3)]),
+    # analytics: plate 0-3.2, dialog 3.2, day / week / month 4.9+.
+    'feat_analytics': dict(
+        chapters={'01': ('FOCUS ANALYTICS', 'Tap the plate. Today at a glance.'),
+                  '02': ('FOCUS ANALYTICS', 'Every session, on your phone.'),
+                  '03': ('FOCUS ANALYTICS', 'Day, week, month. Your streak.')},
+        shots=[(4.9, None, 1.22)]),
+    # editions: Bauhaus 2.8, Brass 9.6, Walnut 11.6, Indigo 13.6, Walnut tour 15.6, light Bauhaus tour 21.8.
+    'feat_editions': dict(
+        chapters={'01': ('HARDWARE EDITIONS', 'Twelve editions. Four are free.'),
+                  '02': ('HARDWARE EDITIONS', 'Bauhaus Heritage, 1925.'),
+                  '03': ('HARDWARE EDITIONS', 'Raw Brass & Patina, 1954.'),
+                  '04': ('HARDWARE EDITIONS', 'Mid-Century Walnut, 1958.'),
+                  '05': ('HARDWARE EDITIONS', 'Indigo Astronomical, 1974.'),
+                  '06': ('HARDWARE EDITIONS', 'The whole instrument changes.'),
+                  '07': ('HARDWARE EDITIONS', 'Light or dark.')},
+        shots=[(2.8, 15.4, 1.35)]),
     # Capture 2026-11-30 (content feat_hardware); seconds are capture time (compose.py --cues).
     'feat_hardware': dict(
         chapters={
