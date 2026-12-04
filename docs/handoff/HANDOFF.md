@@ -28,7 +28,38 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
-## 2026-12-04 (s) — Film v7 light 16:9  (status: rendered; owner reviews)
+## 2026-12-04 (t) — Film v7 9:16, dark and light  (status: rendered; owner reviews)
+- Owner approved v7 light 16:9 ("Oke lanjut"): 9:16 next.
+- The 2026-10-26 portrait cut has the same shots and timing but its own camera (other framing, 2+3 editions, end card
+  centred). Measured into `source/measure_9x16/` the same way as 16:9:
+  - screens tracked with `swap2.py --track-only` on the portrait frames (`track_all.sh`; S11 ROIs per phone);
+    KLT + RANSAC re-tracks (`klt.py`) where ECC failed: S9 (the spinning record), S11 walnut and indigo (the top row,
+    half hidden behind the bottom row), S10 (as in 16:9). `plan.py` now prefers `track_<shot>_klt.json` where one
+    exists, and gives no weight to frames where the ECC tracker held its last fit (cc < 0.45; S5 392-415 in 9:16; in
+    16:9 this only moved S13 by < 0.7 px, so the approved 16:9 renders stand).
+  - S1 close-up: as 16:9 (`s1_edges/`), but the punch hole is cut by the frame's right edge until 29, so its visible
+    extremes are fitted with the hole's real size (r = 1.427 mm, measured on 16:9); far part by chamfer, forward
+    from the close-up to 63 and backward from 119 (a front-facing PnP start) to 74; 64-73 bridged by the fit.
+  - Lens: the portrait cut kept the vertical field of view, so every shot's focal px is the 16:9 one x 1920/1080
+    (checked: S5 3644 vs 3822, S6/S8 3532 vs 3555); `plan.py` FS = H/1080 scales F and the depth-of-field blur
+    (and `film2.js` cocMax).
+- `build.py` portrait layout re-measured on the old portrait cut (all lines within 1-5 px): corner lines 71/88 px
+  centred, last line's cap top at 1648, sub on one line; two plain lines join into one ("Want out? Hold for 5
+  seconds."); centred blocks 89.5 px, creed 102 px, mark 168 px; end card at the top without the descriptor, its
+  two lines on one row, badge at 1580 (absolute positions are inside the end card block, top 147).
+- Owner on the first 9:16 dark render: the editions' phones were "not symmetric with their screens". Cause: a small
+  far screen fits two mirror poses (IPPE), and the portrait cut's camera swings round the editions far enough that
+  the true pose crosses from one to the other (every phone shows its right side at 27 s, its left side by 29.3 s);
+  the tracker carried the first frame's branch, so by 28-30 s every body was turned the wrong way under its screen.
+  `plan.py` `ippe_path()`: both IPPE poses per frame, one Viterbi path (fit + least turning), then the cubic as
+  before; checked against the old portrait cut at 27.1/28.2/29.3/29.95 s. Used for 9:16 only: 16:9's carried poses
+  were already on the right branch (checked against the old cut at 880; using it there would move indigo 7 px), so
+  the approved 16:9 renders stand.
+- NOTE: build the variant before rendering it (`build.py <theme> <aspect>` rewrites index.html/titles.html).
+- Output: `renders/ZYKL_Film_9x16_v7_dark.mp4`, `renders/ZYKL_Film_9x16_v7_light.mp4` (CRF 14, `-w 1`; both
+  re-rendered after the editions fix).
+
+## 2026-12-04 (s) — Film v7 light 16:9  (status: approved)
 - Owner approved v7 dark ("sudah mantap") and asked for the light version.
 - The 2026-10-26 light cut has the same camera as the dark one (checked side by side), so the v7 plan is reused:
   `plan.py light 16x9` -> `plan_light_16x9.js` (light app clips `assets/screens3/*_light`; the light dial still
