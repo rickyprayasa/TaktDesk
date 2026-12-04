@@ -28,7 +28,31 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
-## 2026-12-04 (p) — 35 s film rebuilt from scratch on the OLD film's own camera  (status: dark 16:9 rendered; owner reviews)
+## 2026-12-04 (q) — Film v6: steadier phone motion, clean screens  (status: dark 16:9 rendered; owner reviews)
+- Owner on v5: the opening's phone motion was choppy, the tasks shot too, and the screens looked broken/pixelated.
+- Causes found: (1) S1 stood still 36-46 and 0-8, then an eased jump that stopped dead at 60 while the measured
+  pull-back moved at ~70 px/frame; (2) the per-shot smoothing (Gaussian sigma 3) kept tracker slips (S10 jumped
+  15-22 px on single frames around the DONE stamp); (3) the screens were JPEG re-encodes (`assets/screens2`, blocky
+  dark gradients); (4) the glass sheen was a 64x128 canvas gradient whose Skia dither, magnified, drew a dashed
+  pattern over every dark screen; (5) no motion blur on fast moves.
+- `source/plan.py`: every tracked shot is now one minimum-jerk move (Whittaker smoother, 3rd differences,
+  lambda 1e4, Cauchy re-weighting so slipped frames stop pulling); S7's lift frames 539-560 and S3's dark frames
+  before 212 carry no weight. S1 = drift (fits 5-33, constant speed to 45) + a bridge 45-60 that moves every screen
+  point straight in the picture (Hermite, both ends' speeds) and solves the pose from them (matches the old film's
+  pull-back around the phone's top-left corner) + the measured pull-back 60-119. Max on-screen acceleration per
+  shot: S10 13.8 -> 3.1 px/frame^2, S3 3.5 -> 0.5, S13 0.31 -> 0.10. Each frame also gets `shot` and `mb` (motion
+  blur sub-frames: half-frame shutter, one per 3 px of smear, max 24; 237 frames).
+- `assets/lib/phone2.js`: screen canvas 1152x2400, anisotropy 16; screen and sheen with polygon offset, camera near
+  20 mm; the sheen is a shader gradient (no texture); the frame is rendered into linear targets and `present()`
+  filters it down to a 1920x1080 canvas (4-tap tent) with a half-step dither; `accumulate()` sums sub-frames.
+  `assets/lib/film2.js` interpolates the sub-frame poses between neighbouring frames of the same shot.
+- Screens now come from `assets/screens3/` = hard links (no extra disk) to the lossless PNG captures in
+  `screen-swap/clips/` and `screen-swap/ed/new_*/0001.png`. `assets/screens2/` (JPEG) is no longer used.
+- Output: `renders/ZYKL_Film_16x9_v6_dark.mp4` (CRF 14, 15.6 MB; capture took 18 min with 2 workers, RAM was tight:
+  use `-w 1` if the owner is working at the same time). Frame-diff check: no jerks left except cuts, title text
+  and the DONE stamp (771, content).
+
+## 2026-12-04 (p) — 35 s film rebuilt from scratch on the OLD film's own camera  (status: superseded by q)
 - Owner on v4 (entry o): a dark glare on the vinyl screen, the tasks screen spilling out of the phone, the editions
   shaky. "Buat dari nol tapi dengan style video yang sama agar tidak ada bug" (new music allowed if needed).
 - Approach: no compositing over the old frames any more. The old film's phone was MEASURED frame by frame and the
