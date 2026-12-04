@@ -28,7 +28,33 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
-## 2026-12-02 (o) — Old 35 s film kept, only its phone screens swapped to the 1.1 UI  (status: dark 16:9 assembled; 9:16 next)
+## 2026-12-04 (p) — 35 s film rebuilt from scratch on the OLD film's own camera  (status: dark 16:9 rendered; owner reviews)
+- Owner on v4 (entry o): a dark glare on the vinyl screen, the tasks screen spilling out of the phone, the editions
+  shaky. "Buat dari nol tapi dengan style video yang sama agar tidak ada bug" (new music allowed if needed).
+- Approach: no compositing over the old frames any more. The old film's phone was MEASURED frame by frame and the
+  film re-rendered in HyperFrames with the 3D phone, so camera, cuts and beats are the old ones and the old score
+  (`assets/audio/film_score.wav`, unchanged) fits. Files in `zykl.app/promo/Video Film ZYKL 1.1/` (git-ignored):
+  - `source/measure_16x9/`: the measurements and their tools. `track_<shot>.json` = per-frame homographies of the
+    screen (old capture px -> film px, `swap2.py --track-only`; S10 now tracks against the old capture's 2-slip
+    frames, `--lib 66-93`, its 3-slip frames were what made v4's S10 spill); `fit_s1*.json` = S1 silhouette fits.
+  - `source/plan.py` (run with `/home/tuneeca/Clippers/.venv/bin/python -I source/plan.py dark 16x9`): homographies
+    -> solvePnP poses (visible part of the screen, one focal length per shot: S3 2600, S5 2150, S6/S8/S10 2000,
+    S7 2600, S9/S13 2300, S1/S11 2150 px), smoothed (local quadratic; S11's five small phones = one cubic each, no
+    jitter); S3's turn from the copper back = a yaw curve through the silhouette (edge-on 189, 51 deg at 202) into the
+    tracked pose at 212; S1's close-up = drift of silhouette fits held outside 8-36, eased pull-back 47-59, measured
+    60-119; S7's swipe lift measured (peak 18 dp at 546); screen wake 212-232; focus on the old film's sharpest row.
+    Writes `assets/data/plan_dark_16x9.js` (every frame: phone matrices, fov, focus, blur, screen frame).
+  - `assets/lib/phone2.js` (phone with a 2.5D glass lip, darker copper, ACES only on the lit materials so the app
+    screen keeps its exact colours; a depth of field whose blur spreads past the silhouette: CoC from depth,
+    dilated, 64-tap gather on a mip chain) and `assets/lib/film2.js` (reads the plan). `source/build.py` writes the
+    page for them (`v1` as 4th arg = the entry n build); titles now use the old film's measured type: lines 65/81 px
+    at x 138, sub 30/38 px, centre lines 101 px, creed 114 px, wordmark JetBrains Mono 190 px 0.3em, end card x 302;
+    accent #F29610; black fade in 0-0.36 s and out 34.53-35 s as in the old film.
+  - Screens: `assets/screens2/<clip>_dark/` (1.1 captures, same frame timing as v4) and `stills/`.
+- Output: `renders/ZYKL_Film_16x9_v5_dark.mp4`. Next: 9:16 the same way (measure `ZYKL_Film_9x16_v3.mp4` into
+  `source/measure_9x16/`), then light versions if wanted.
+
+## 2026-12-02 (o) — Old 35 s film kept, only its phone screens swapped to the 1.1 UI  (status: superseded by p)
 - Owner: the rebuilt film (entry n) had different per-shot animation, so the score no longer fit. Keep the OLD film
   (`zykl.app/promo/Video Film ZYKL/ZYKL_Film_16x9_v3.mp4`, its camera, phone, lines and audio) and replace only the
   recording on the phone's screen. The S5 test ("Wind the crown") was approved ("Sudah oke").
