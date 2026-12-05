@@ -28,6 +28,27 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-05 (w) — Old film caches deleted; AAB 1.1.0 checked (not rebuilt); tester credit advice  (status: done; credit = owner's call)
+- Owner OK'd deleting the old recordings. Deleted from `~/.cache/zykl-film` (all dated 2026-10, 1.0 UI): `frames/`
+  (old film captures; the film 1.1 camera is already measured in `zykl.app/promo/Video Film ZYKL 1.1/source/
+  measure_*`), `content/{overview,reading,writing,studying,coding,creative,languages,admin}`, the October
+  `content_smoke/*`, `smoke/`, `stills_smoke/`, `render/`, `render_remaster/` (chunks; the final Remaster MP4s are in
+  `zykl.app/promo/Video Motion Remaster/`), `preview_dial/`, `preview_full540/`, `content_videos_v2/` (old v2 renders;
+  v3 is in `promo/Konten/Konten 1/video/`). Cache 15 GB -> 4.1 GB; disk free 2.2 GB -> 13 GB. Kept: `stills_v11`,
+  `content/feat_*` (1.1 captures, incl. `feat_hardware` of 11-30), `content/prev_teaser`, the 11-30/12-01 smoke runs,
+  small logs.
+- Owner asked for the newest AAB: `build_outputs/zykl-playstore-release.aab` (1.1.0 / vc 13, 2026-12-02 16:09) is
+  still current. Since tag `v1.1.0` only `film_capture/`, `promo/` and this log changed (no `lib/`, `android/`,
+  `assets/`, `pubspec`); Flutter is still 3.47.8; `jarsigner -verify` OK, upload key `27:5B:8E:D7…`. Not rebuilt
+  (same code = same app). A rebuild is only needed if 1.1.0 gets an app change first, e.g. an in-app credit line
+  (vc 13 if not yet uploaded to Play, vc 14 if it was).
+- Tester credit (the WhatsApp tester behind #4, #11, #13, #14, #15, all in 1.1.0; entry 2026-12-02 says they asked
+  for changelog + in-app "with thanks to"). Advice given: yes on the website changelog (one thanks line on v1.1.0,
+  name/handle as they choose, with their OK, never phone/email); in-app a small "WITH THANKS TO" line by the version
+  / licenses rows in Settings (`takt_settings_sheet.dart`), needs a build; not inside the promo videos/images; one
+  Threads thank-you post or reply is fine. The changelog draft in the website repo has no credit field yet
+  (`ChangelogRelease` in `src/data/changelog.ts`); not pushed (push = production deploy).
+
 ## 2026-12-05 (v) — 1.1 UI previews, teaser, "Up close" images, Threads pack 5  (status: made; owner reviews)
 - Owner: "Buatkan juga preview fitur dengan interaksi yang lebih banyak untuk memperlihatkan animasi-animasi UI nya
   agar bisa membuat publik penasaran. Buatkan juga konten gambar nya".
