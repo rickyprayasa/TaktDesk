@@ -28,6 +28,18 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-07 (ad) — zykl.app links on every @zykl.app post (packs 4 and 5)  (status: made; owner reviews)
+- Owner: the ZYKL account is for direct marketing, add a link to zykl.app, in a reply or the caption.
+- Pack 4 `source/posts.py`: C1, C5, C7, C14 (the posts that ask for the install) end with the link in the caption
+  (C7 -> zykl.app/changelog); every other post gets `reply`, a ready first reply from @zykl.app with the page that
+  fits: #instruments (the dial, slips, unlatch play in the browser), #soundscapes (the 8 free records play there;
+  C3 Warm Tape, C10 Clair de Lune, C17 Kyoto are among them), #film (follows the site's DARK // LIGHT rocker),
+  /privacy (C12), plain zykl.app. C19 (holiday) has none on purpose. Longest caption now 407. Pack 5
+  `source/posts.py` the same for U1-U6 (replies only). Both make_docx.js print a FIRST REPLY box under the caption;
+  pack 4's brand doc adds a "Links to zykl.app" note, a Link column in the calendar and the link in the two-voices
+  table. Founder posts unchanged (no links in the caption, by design).
+- No UTM tags: the site has no analytics, and /get forwards to Play without passing a query on.
+
 ## 2026-12-07 (ac) — Founder video posts FV1-FV5; vinyl preview's "33⅓" headline fixed  (status: made; owner reviews)
 - Owner: "Tambahkan juga konten video di akun threads founder namun hanya diganti gaya bahasa captionnya saja."
 - `source/founder_posts.py` (sorted by date now) adds five video posts in the founder voice, the same clips as the
