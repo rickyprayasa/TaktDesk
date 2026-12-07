@@ -28,20 +28,32 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
-## 2026-12-07 (aa) — Threads post: thanks to the tester  (status: drafted; owner fills in the name, posts after 1.1 is live)
-- Owner decision (y): tester credit only on Threads, not on the site. Name/handle still unknown (ask the tester
-  first, with consent; never phone number or email). Facts = the five list items shipped in 1.1.0 (#15, #11, #4,
-  #14, #13; see 2026-12-02 entries). ~420 chars with the placeholders (limit 500):
-  > ZYKL 1.1 had help.
-  > [Nama] tested ZYKL and sent us a list of 15 things to fix. Five of them are in this update:
-  > · your rhythm, Custom minutes included, survives a restart
-  > · auto-start can run breaks only
-  > · soundscapes loop without a seam
-  > · the bowl, gong and tubular chime ring out to silence
-  > · purged slips still count in Focus Analytics
-  > Thank you, [@handle].
-  > Found something yourself? Reply here.
-- Suggested timing: the day after the 1.1 launch post (pack 4 C1), or as a reply under it.
+## 2026-12-07 (aa) — Threads post: thanks to the tester, founder account  (status: drafted; owner fills in the name, posts after 1.1 is live)
+- Owner decision (y): tester credit only on Threads, not on the site. Owner: not stiff, chatty, from the founder's
+  account (@rickyprayasa, voice of `Konten 3/Founder/zykl-threads-pack-3-FOUNDER.docx`: "I", contractions, short
+  lines, ends with a question, ~19:30 WIB, one topic tag). Name/handle unknown: ask the tester first (consent; never
+  phone or email); "they" for the tester. Facts = the five list items shipped in 1.1.0 (#15, #11, #4, #14, #13);
+  the hook plays on founder post F11 (Oct) that claimed "zero clicks" in the loops, the tester still heard the jump
+  (#4, fixed in 1.1 with CrossfadeLooper).
+- A (486 chars with placeholders, keep the handle short or trim a line):
+  > Remember when I said ZYKL's loops had zero clicks?
+  > [Nama] found one. Then 14 other things.
+  > The whole list came in on WhatsApp. Five are fixed in 1.1:
+  > · your rhythm survives a restart (Custom minutes too)
+  > · auto-start can do breaks only
+  > · the loops are actually seamless now
+  > · the bowl, gong and chime ring all the way out
+  > · purged slips still show up in analytics
+  > Thanks, [@handle]. Testers like you make solo dev way less lonely.
+  > What's the most annoying bug you've ever reported?
+- B (403 chars):
+  > Real talk: some of the best bits of ZYKL 1.1 started as a WhatsApp message.
+  > [Nama] tested the app and sent me 15 things that bugged them. Not "nice app bro". Actual, specific, slightly
+  > painful stuff.
+  > Five are fixed in 1.1, including the loop click I swore was gone.
+  > [@handle], thank you. You made this update better than I could have alone.
+  > Do you ever send devs feedback, or just quietly uninstall?
+- Timing: the evening after the 1.1 launch post (pack 4 C1), or quote-post C1.
 
 ## 2026-12-07 (z) — Website live with 1.1; interactive demos rebuilt in the 1.1 look; OGG audio  (status: pushed `3086996` with the owner's go)
 - Owner: "Sudah rilis, push websitenya sekarang" -> zykl.app pushed `2ffa22a` (7dc98f2 + changelog date 2026-12-07,
