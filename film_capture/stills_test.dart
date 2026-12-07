@@ -78,7 +78,10 @@ Future<void> _shoot(FilmScene s, String name) async {
 }
 
 Future<void> _tapTab(FilmScene s, String label) async {
-  await s.tester.tap(find.text(label).first);
+  var f = find.text(label);
+  // Tablets (FILM_VIEW) show the dial beside the module, with only DISPENSER / VINYL tabs.
+  if (f.evaluate().isEmpty && label == 'TASKS') f = find.text('DISPENSER');
+  await s.tester.tap(f.first);
   await s.settle(1.2);
 }
 
@@ -286,4 +289,15 @@ void main() {
     await s.settle(2.0);
     await _shoot(s, 'year analytics classic dark');
   }));
+  // Tablet store images (FILM_VIEW=800x1280 or 600x960): the whole desk at once, slips printed and the dial running.
+  for (final dark in [true, false]) {
+    _still('desk classic ${dark ? 'dark' : 'light'}', HardwareEditionType.braunClassic, dark, (s) async {
+      await _tasks(s);
+      await _dial(s);
+    });
+  }
+  _still('lock tasks classic dark', HardwareEditionType.braunClassic, true, (s) async {
+    await _tasks(s);
+    await _lock(s);
+  });
 }

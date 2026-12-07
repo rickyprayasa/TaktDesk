@@ -28,6 +28,31 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-07 (y) — Desain 7 tablet images; website updated for 1.1 (committed, NOT pushed); tester credit  (status: owner reviews; website push waits for the owner)
+- **Tablet images** (`promo/PlayStore Promo/Desain 7 (Mixed v1.1)/tablet_7in/` 8 x 1080x1920 and `tablet_10in/` 8 x
+  1440x2560, RGB PNG): the same eight compositions; 01/02/06/08 have no device, 03/04/05/07 carry a copper tablet
+  (`assets/lib/tablet.js`: phone2.js's materials on a tablet body, 1.6 screen, camera in the top bezel, keys on the
+  top/right edge; `store_tab.js` poses it; `build_store.py tab7|tab10`, 10" = the 1080x1920 layout at zoom 4/3 with
+  the canvas drawn at full size). Screens are the app's real tablet layouts:
+  `film_capture/capture_kit.dart` now reads `--dart-define=FILM_VIEW=800x1280` (10", stacked console: dial + module)
+  or `600x960` (7", the phone column at 1.25x); `run_stills.sh` passes FILM_VIEW; `stills_test.dart` `_tapTab('TASKS')`
+  falls back to DISPENSER on tablets, new stills `desk classic dark|light` (3 slips + dial 7 min in) and
+  `lock tasks classic dark`. Captured: `FILM_VIEW=800x1280 FILM_PR=2` -> `~/.cache/zykl-film/stills_tab10`,
+  `FILM_VIEW=600x960 FILM_PR=2.6666667` -> `stills_tab7` (1600x2560), hard-linked into `assets/stills_tab{7,10}`.
+  (`lock tasks` fails at 7": the lock switch is on the DIAL tab there; 7" uses `lock classic dark`.)
+- **Tester credit**: owner decided NOT on the website; only in a Threads post later (none written yet).
+- **Website** (`zykl.app`, local commit `7dc98f2`, NOT pushed: push = production deploy; ask the owner, best on the
+  day 1.1 is live on Play, since the changelog badge says "LATEST // ON GOOGLE PLAY"):
+  changelog v1.1.0 (the 12-02 draft); the 4 film cuts in `public/video/` replaced by the 1.1 film v7 re-encoded to
+  1280x720 / 720x1280 (CRF 25, ~2.2-2.5 MB, posters = end card at 34.3 s), `FILM_VERSION ?v=2026-12-07`, film blurb;
+  `public/images/og_preview.png` = new 1200x630 card (dial object, no version/price; old one said v1.0.0, 100% FREE,
+  Android 14+); InstrumentsStory copy (rhythm keys + crown, archive drawer, records in sleeves); privacy: new section 4
+  "Updates from Google Play", UPDATED 7 December 2026; sitemap lastmod. Verified in `next dev` (film plays both twins,
+  privacy renders) and `npm run build` (static export OK). The first dev load showed "Uncaught SyntaxError" and dead
+  buttons; it was a first-compile glitch (gone after a recompile, same code).
+- Not done (bigger job, offered to the owner): the site's interactive instruments (HeroDial, DialKnob, ReceiptPrinter,
+  VinylPlayer, LockdownDemo, ZenFocusOverlay, SoundLibrary sleeves) are still drawn in the 1.0 flat style.
+
 ## 2026-12-07 (x) — Play Store Desain 7: mixed looks, not every image a 3D phone  (status: made; owner reviews)
 - Owner: redo the Play Store images, not all on the 3D device mockup; mix in the OPAL / WLLT-e reference looks
   (`/home/tuneeca/RSQUARE/Android/OPAL/*.webp`, `WLLT/branding/play/en/`). Mid-way: "Style nya jangan sampai keluar

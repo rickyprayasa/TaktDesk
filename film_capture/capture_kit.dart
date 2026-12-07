@@ -53,9 +53,18 @@ Future<void> loadFilmFonts() async {
 /// captures shown in a device frame that draws its own status bar: --dart-define=FILM_TOP_INSET=28. 0 by default.
 final double kTopInset = double.parse(const String.fromEnvironment('FILM_TOP_INSET', defaultValue: '0'));
 
-/// Sets the test view to the phone size at [kPixelRatio].
+/// The logical view size: the phone by default; --dart-define=FILM_VIEW=800x1280 renders a tablet (10" portrait;
+/// 600x960 = 7") with the app's own tablet layout, for the Play Store tablet images.
+final Size kViewLogical = () {
+  const v = String.fromEnvironment('FILM_VIEW');
+  if (v.isEmpty) return kPhoneLogical;
+  final p = v.split('x').map(double.parse).toList();
+  return Size(p[0], p[1]);
+}();
+
+/// Sets the test view to the phone size (or FILM_VIEW) at [kPixelRatio].
 void usePhoneView(WidgetTester tester) {
-  tester.view.physicalSize = kPhoneLogical * kPixelRatio;
+  tester.view.physicalSize = kViewLogical * kPixelRatio;
   tester.view.devicePixelRatio = kPixelRatio;
   if (kTopInset > 0) {
     tester.view.padding = FakeViewPadding(top: kTopInset * kPixelRatio);
