@@ -43,7 +43,7 @@
   the ✕ of its "[ CLOSE ✕ ]". `patch_tear_x.py` now searches the whole width and draws by ink: grey box = ✕, amber
   boxes = 📊 (leftmost, Noto Color Emoji as on Android) / ➔ (DejaVu Sans Bold). 🔒 and ✓ never show (captures
   run with PRO unlocked). New `film_capture/patch_tear_x_dirs.py` patches whole frame folders in place and keeps
-  only small crops of the old pixels (session scratchpad `tofu_video_backup/`).
+  only small crops of the old pixels (`~/.cache/zykl-film/backup_tear_fix_2026-12-07/tofu_video_backup/`).
 - Detector, final form (`tofu_boxes`): (1) fixed thresholds on bright paper (stills), with a ring of paper all
   round (a light key's face between the strokes of an engraved L had passed: feat_hardware 1133, restored);
   (2) `relative_boxes`: ink = darker than the 15 px local mean by 9, so the light theme's slip paper (~218) and paper
@@ -56,7 +56,7 @@
   (prev_dispenser and prev_desk RE-CAPTURED with `run_content.sh`: 642 / 788 frames, the same as before), film
   screens3 disp_dark/light. Every replaced box clusters at the label's own x (967 TEAR, 321/820 VIEW, 895 CLOSE;
   a few shifted slips mid-animation, each checked by eye). Clean, nothing to do: feat_dial/lockdown/vinyl, film
-  lock/crown/vinyl. Old versions of every re-made video kept in the session scratchpad (`old_videos/`) only.
+  lock/crown/vinyl. Old versions of every re-made video kept in `~/.cache/zykl-film/backup_tear_fix_2026-12-07/old_videos/` (moved out of /tmp before a shutdown).
 - Re-made (scratchpad `redo_videos.sh`; compose to scratch, then `cp` onto the delivered file so every hard link in
   Konten 4/5/Founder follows): Konten 4 feature Dispenser, Editions, Analytics; Konten 5 preview Dispenser, Desk,
   teaser; zykl.app promo `Video Demo Flat ZYKL/ZYKL_Demo_Hardware_4x5.mp4`; the 1.1 film 16x9/9x16 dark/light
