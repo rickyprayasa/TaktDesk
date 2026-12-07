@@ -40,6 +40,10 @@
   `lock tasks classic dark`. Captured: `FILM_VIEW=800x1280 FILM_PR=2` -> `~/.cache/zykl-film/stills_tab10`,
   `FILM_VIEW=600x960 FILM_PR=2.6666667` -> `stills_tab7` (1600x2560), hard-linked into `assets/stills_tab{7,10}`.
   (`lock tasks` fails at 7": the lock switch is on the DIAL tab there; 7" uses `lock classic dark`.)
+- Owner on 03/04: no floating UI on the vinyl image (the sleeve + disc covered the turntable) and no tilt on the
+  lockdown image (the bottom, HOLD 5s TO UNLATCH, was cut off). Now both are straight phones/tablets showing the whole
+  screen (phone h 1320 at (540,1210); tablet h 1250 at (540,1216)), on phone, 7" and 10". 05 still lifts the heatmap
+  card out (not flagged; offered to remove it too).
 - **Tester credit**: owner decided NOT on the website; only in a Threads post later (none written yet).
 - **Website** (`zykl.app`, local commit `7dc98f2`, NOT pushed: push = production deploy; ask the owner, best on the
   day 1.1 is live on Play, since the changelog badge says "LATEST // ON GOOGLE PLAY"):
