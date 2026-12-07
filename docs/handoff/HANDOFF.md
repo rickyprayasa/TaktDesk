@@ -28,6 +28,43 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-07 (ab) — Threads pack 4 split into ZYKL / Founder, images without 3D phones; the TEAR ✕ fixed in stills  (status: made; owner reviews; videos still show the box)
+- Owner: "Perbaiki media gambarnya juga agar tidak semuanya menggunakan 3D mockup device. Pisahkan konten untuk di
+  posting pada akun resmi ZYKL di threads dan konten untuk di posting oleh founder ... akun founder, bahasanya lebih
+  natural seperti mengobrol jadi tidak terlihat marketing jualan."
+- `promo/Konten/Konten 4 (ZYKL 1.1)/` (untracked) is now `ZYKL/` (docx + `media/`, the 21 @zykl.app posts),
+  `Founder/` (docx + `media/`, F36-F44), `feature_videos/`, `source/`. Konten 6 moved in (F36 image ->
+  `Founder/media/F36_Dec07_thanks_tester.png`, its old script/notes -> `source/founder/`); the Konten 6 folder is gone.
+- **@zykl.app images** (the 7 image posts were all tilted Desain 6 phones, one with a fake DND card; their copies
+  live on in Desain 6, the media hard links were removed): new 1080x1350 in the Desain 7 look, from
+  `source/zykl_images/` (HyperFrames; `source/build_threads.py` imports Desain 7's `build_store.py`, assets are hard
+  links of Desain 7's + `assets/cut/dial_crown.png` by `make_crown_cut.py`, the crown pulled out). 03 the TP-01 deck
+  (Warm Tape & Felt Piano, as the caption), 05 twelve dials, 07 "Rebuilt as hardware" (dial + dispenser + deck),
+  15 the crown dial "PULL // WIND // PRESS", 18 dispenser + slips: no phone; 16 lockdown and 21 week analytics: a
+  straight whole phone. Captions unchanged.
+- **Founder pack** (`source/founder_posts.py` -> founder_posts.json; voice: "I", chatty, no prices / "download" /
+  links in the caption, ~19:30 WIB every other day): F36 thanks tester (Mon 7), F37 one switch (Wed 9), F38 the
+  diff (Fri 11), F39 do you take the break (Sun 13, text), F40 the bowl rings out (Tue 15), F41 poll: next = Quick
+  Settings tile / second hand / ticking sound (Thu 17, tester list #1 #6 #7/8), F42 MINUTE TICK story (Sat 19, text),
+  F43 end-of-year question (Tue 22, text), F44 year one (Sun 27). Images by `source/founder/make_cards.py` (system
+  python3 + playwright, founder-card style, no phones): F37 flat screenshots 1.0 (Konten 3 screen recording, Oct) vs
+  1.1, F38 `git diff --shortstat v1.0.11 v1.1.0 -- lib` (52 files, +5,385, −2,940; 25 commits in lib/; 613 tests),
+  F40 the singing bowl's real waveform from git (v1.0.11 3.6 s cut mid-ring vs v1.1.0 4.1 s), F44 Oct 5 / Oct 27 /
+  Nov 30 / Dec 7. Docs: `source/make_docx.js brand|founder` (both docs carry a "two accounts, two voices" table);
+  NODE_PATH = docx@9 installed offline from the npm cache into the session scratchpad (`npm install --offline`).
+- **TEAR ✕ was an empty box in every capture.** `animated_receipt_strip.dart` 'TEAR ✕' is 'monospace' = Noto Sans
+  Mono in `loadFilmFonts`, which has no U+2715, and `flutter test` has no per-glyph font fallback (a DejaVu Sans
+  fallback family was tried and reverted: no effect; fontTools not installed). New `film_capture/patch_tear_x.py`
+  finds the boxes (hollow upright rectangles on the slip paper, two passes for the fainter 10" stills) and draws ✕
+  in the label ink, in place (hard links follow). Patched: stills_v11 tasks / archive dark+light / tester list,
+  stills_tab7 desk dark+light, stills_tab10 desk dark+light / lock tasks (25 boxes; originals copied to the session
+  scratchpad only). Re-made from them: Desain 7 cutouts (make_cutouts.py) and images 02 + 07, tablet 7" 02 + 07,
+  tablet 10" 02 + 04 + 07; Konten 5 Up Close 03 (images/ + media/ are one file); F36; the new pack 4 images.
+  **Run patch_tear_x.py after any new still with slips.**
+- **Not fixed: videos.** Every captured clip with slips (1.1 film, feature + preview dispenser/desk clips, teaser,
+  website film) shows the small box; fixing = run patch_tear_x.py over the captured frames
+  (`~/.cache/zykl-film/content/<clip>/`) and re-compose. Waiting for the owner.
+
 ## 2026-12-07 (aa) — Threads post: thanks to the tester, founder account  (status: version A + image made; owner fills in the name, posts after 1.1 is live)
 - Owner decision (y): tester credit only on Threads, not on the site. Owner: not stiff, chatty, from the founder's
   account (@rickyprayasa, voice of `Konten 3/Founder/zykl-threads-pack-3-FOUNDER.docx`: "I", contractions, short
