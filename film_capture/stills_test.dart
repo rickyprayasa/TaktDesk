@@ -300,4 +300,20 @@ void main() {
     await _tasks(s);
     await _lock(s);
   });
+  // Founder post (Konten 6): the five tester fixes that shipped in 1.1, printed and stamped DONE.
+  _still('tester list classic dark', HardwareEditionType.braunClassic, true, (s) async {
+    await _tapTab(s, 'TASKS');
+    final runner = s.read(receiptRunnerProvider.notifier);
+    for (final title in ['Rhythm survives restart', 'Auto-start: breaks only', 'Seamless sound loops',
+        'Bells ring out fully', 'Purged slips in stats']) {
+      await s.act(() => s.tester.runAsync(() => runner.addTask(title)));
+      await s.settle(1.0);
+    }
+    for (final t in s.read(receiptRunnerProvider).tasks) {
+      await s.act(() => runner.stampDone(t.id));
+      await s.settle(0.6);
+    }
+    await s.settle(1.2);
+    expect(s.read(receiptRunnerProvider).tasks.where((t) => t.isDone), hasLength(5));
+  });
 }

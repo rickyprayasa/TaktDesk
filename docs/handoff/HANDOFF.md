@@ -28,7 +28,7 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
-## 2026-12-07 (aa) — Threads post: thanks to the tester, founder account  (status: drafted; owner fills in the name, posts after 1.1 is live)
+## 2026-12-07 (aa) — Threads post: thanks to the tester, founder account  (status: version A + image made; owner fills in the name, posts after 1.1 is live)
 - Owner decision (y): tester credit only on Threads, not on the site. Owner: not stiff, chatty, from the founder's
   account (@rickyprayasa, voice of `Konten 3/Founder/zykl-threads-pack-3-FOUNDER.docx`: "I", contractions, short
   lines, ends with a question, ~19:30 WIB, one topic tag). Name/handle unknown: ask the tester first (consent; never
@@ -54,6 +54,13 @@
   > [@handle], thank you. You made this update better than I could have alone.
   > Do you ever send devs feedback, or just quietly uninstall?
 - Timing: the evening after the 1.1 launch post (pack 4 C1), or quote-post C1.
+- Owner picked A and asked for an image: `promo/Konten/Konten 6 (Founder thanks tester)/` =
+  `F36_thanks_tester_1080x1350.png` (founder-card style of Konten 3 `_source/img/gen.py`: brass frame, "[ THANK
+  YOU ]", "15 things to fix. / 5 shipped in 1.1.", the real 1.1 dispenser with the five fixes stamped DONE, no
+  personal name, @zykl.app) + `F36_thanks_tester.txt` (caption, tag, timing, checks) + `source/make_card.py`
+  (system python3 playwright; uses the installed chromium_headless_shell-1234, the pip playwright wants 1248, not
+  downloaded). Screen: new still `tester list classic dark` in `film_capture/stills_test.dart` (5 tasks, all
+  stamped), FILM_PR=4 FILM_TOP_INSET=28 -> stills_v11; dispenser cut 88..1448 x 653..3200 px, r 26.
 
 ## 2026-12-07 (z) — Website live with 1.1; interactive demos rebuilt in the 1.1 look; OGG audio  (status: pushed `3086996` with the owner's go)
 - Owner: "Sudah rilis, push websitenya sekarang" -> zykl.app pushed `2ffa22a` (7dc98f2 + changelog date 2026-12-07,
