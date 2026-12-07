@@ -28,6 +28,23 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-07 (ac) — Founder video posts FV1-FV5; vinyl preview's "33⅓" headline fixed  (status: made; owner reviews)
+- Owner: "Tambahkan juga konten video di akun threads founder namun hanya diganti gaya bahasa captionnya saja."
+- `source/founder_posts.py` (sorted by date now) adds five video posts in the founder voice, the same clips as the
+  brand, hard-linked into `Founder/media/`: FV1 Thu 10 Dec preview dial ("winding a watch, not filling in a form",
+  flagged as the owner's intent), FV2 Sat 12 editions feature (12 finishes x dark/light = 24 looks), FV3 Mon 14
+  preview dispenser (five per slip, on purpose), FV4 Mon 21 preview vinyl (the WhatsApp ask: a wheel, not a slider;
+  now one for the app, one per record), FV5 Thu 24 preview desk (Lockdown's 5 s, callback to Konten 3 F9). Each tip
+  says when @zykl.app posts the same clip (pack 5 U3-U6 on Dec 28-31, C14 on Dec 20). The founder doc now has 14
+  posts, "most evenings", a Videos row in the two-voices table.
+- **Found and fixed:** `ZYKL_Preview_Vinyl_1.1_4x5.mp4` (Konten 5 preview_videos = media/05_Dec30 = Founder FV4)
+  showed Inter's "NO GLYPH" box in its last headline "And back down. 33⅓ RPM." (Inter-700.woff2 is a subset).
+  `compose_flat.Headline` now draws glyphs Inter lacks from DejaVu Sans Bold on Inter's baseline (checked: no other
+  headline in CLIPS needs it). The capture frames were gone, so new `promo/Konten/demo/fix_headline.py` repainted only
+  the headline rows of the 119 frames of that chapter (start found by matching the write-in, frame 555), same
+  write-in and end-card crossfade math as compose_flat, re-encoded CRF 18 slow, audio copied; written in place
+  (hard links follow; original kept in the session scratchpad only).
+
 ## 2026-12-07 (ab) — Threads pack 4 split into ZYKL / Founder, images without 3D phones; the TEAR ✕ fixed in stills  (status: made; owner reviews; videos still show the box)
 - Owner: "Perbaiki media gambarnya juga agar tidak semuanya menggunakan 3D mockup device. Pisahkan konten untuk di
   posting pada akun resmi ZYKL di threads dan konten untuk di posting oleh founder ... akun founder, bahasanya lebih

@@ -291,6 +291,20 @@ class Headline:
         self.fk = font(FONT_MONO, 24)
         self.fh = font(FONT_HEAD, 50)
         self._words = {}
+        # Inter-700.woff2 is a subset: a glyph it lacks (⅓ in "33⅓ RPM") drew Inter's "NO GLYPH" box into the
+        # 1.1 vinyl preview. Such characters come from DejaVu Sans Bold instead.
+        self.fh_fallback = font(FONT_SANS.replace('DejaVuSans.ttf', 'DejaVuSans-Bold.ttf'), 50)
+        self._missing = self._mask('\U0010FFFD')
+        self._has = {}
+
+    def _mask(self, c):
+        m = self.fh.getmask(c)
+        return m.size, bytes(m)
+
+    def font_for(self, c):
+        if c not in self._has:
+            self._has[c] = c.isspace() or self._mask(c) != self._missing
+        return self.fh if self._has[c] else self.fh_fallback
 
     def kicker_img(self, text):
         text = text.upper()
@@ -313,17 +327,22 @@ class Headline:
         words = text.split(' ')
         track = -1.1
         space = d.textlength(' ', font=self.fh) + track
-        widths = [sum(d.textlength(c, font=self.fh) for c in w) + track * (len(w) - 1) for w in words]
+        widths = [sum(d.textlength(c, font=self.font_for(c)) for c in w) + track * (len(w) - 1) for w in words]
         total = sum(widths) + space * (len(words) - 1)
         x = W / 2 - total / 2
         out = []
+        base = 6 + self.fh.getmetrics()[0]  # Inter's baseline in the word image
         for w, ww in zip(words, widths):
             img = Image.new('L', (round(ww) + 24, 90), 0)
             dd = ImageDraw.Draw(img)
             cx = 12
             for c in w:
-                dd.text((cx, 6), c, font=self.fh, fill=255)
-                cx += dd.textlength(c, font=self.fh) + track
+                f = self.font_for(c)
+                if f is self.fh:
+                    dd.text((cx, 6), c, font=f, fill=255)
+                else:  # a fallback glyph, on Inter's baseline
+                    dd.text((cx, base), c, font=f, fill=255, anchor='ls')
+                cx += dd.textlength(c, font=f) + track
             out.append((round(x) - 12, img))
             x += ww + space
         self._words[text] = out
