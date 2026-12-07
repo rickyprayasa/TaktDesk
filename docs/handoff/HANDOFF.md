@@ -28,6 +28,30 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-07 (x) — Play Store Desain 7: mixed looks, not every image a 3D phone  (status: made; owner reviews)
+- Owner: redo the Play Store images, not all on the 3D device mockup; mix in the OPAL / WLLT-e reference looks
+  (`/home/tuneeca/RSQUARE/Android/OPAL/*.webp`, `WLLT/branding/play/en/`). Mid-way: "Style nya jangan sampai keluar
+  dari style aplikasi ZYKL ... jangan terlalu berlebihan buat floating UI" -> glass chips, fake notifications and
+  glass feature cards were removed; only real app parts are lifted out.
+- `promo/PlayStore Promo/Desain 7 (Mixed v1.1)/` (HyperFrames project like Desain 6; `phone2.js` + `three/` hard
+  links to Desain 6, `store.js` copied and now allows scenes with no phone): 8 x 1080x1920 + feature graphic
+  1024x500, 24-bit RGB PNG.
+  01 the dial as an object + the presets panel (no phone, headline left) · 02 dispenser slot + three paper slips
+  (no phone) · 03 straight phone + the TK-02 sleeve and its disc sliding out · 04 tilted 3D phone, lockdown ·
+  05 straight phone + the year heatmap card lifted out ("YEAR VIEW // STUDIO PRO" mono line) · 06 all 12 editions
+  as dial objects with their app names ("4 FREE // 8 WITH STUDIO PRO") · 07 two tilted 3D phones, archive dark/light
+  · 08 "And plenty more" on the app's own hardware panels (screws, LED, mono) + a Studio PRO spec plate.
+  Feature graphic: wordmark + "Quiet Time. Physical Intent." + the dial object bleeding off the right.
+- `source/make_cutouts.py` (run with `/home/tuneeca/Clippers/.venv/bin/python -I`, needs numpy) cuts RGBA pieces
+  from `~/.cache/zykl-film/stills_v11` into `assets/cut/`: 12 dials (circle r 497 px at (768,1498) + crown),
+  presets, dispenser head, heatmap card, sleeve, deck, 3 slips (zigzag alpha). New stills captured for it:
+  `dial {cream,bauhaus} light`, `dial {steel,titanium,carbon,obsidian,copper} dark`.
+- `source/build_store.py` writes index.html (8 scenes, one per second; `fg` = feature graphic), then
+  `HYPERFRAMES_CACHE_DIR=~/.hyperframes-cache npx --yes hyperframes@0.10.8 snapshot --at 0.5,...,7.5`; the PNGs are
+  converted to RGB. Facts checked: 12 editions (4 free), 5 chimes, auto-start modes, backup/CSV, no account/servers
+  (website FAQ), PRO = 20 records + 12 finishes + year heatmap, one payment.
+- Not uploaded anywhere (Play Console is the owner's).
+
 ## 2026-12-05 (w) — Old film caches deleted; AAB 1.1.0 checked (not rebuilt); tester credit advice  (status: done; credit = owner's call)
 - Owner OK'd deleting the old recordings. Deleted from `~/.cache/zykl-film` (all dated 2026-10, 1.0 UI): `frames/`
   (old film captures; the film 1.1 camera is already measured in `zykl.app/promo/Video Film ZYKL 1.1/source/
