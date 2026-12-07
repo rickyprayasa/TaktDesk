@@ -51,6 +51,10 @@
   converted to RGB. Facts checked: 12 editions (4 free), 5 chimes, auto-start modes, backup/CSV, no account/servers
   (website FAQ), PRO = 20 records + 12 finishes + year heatmap, one payment.
 - Not uploaded anywhere (Play Console is the owner's).
+- Owner on 07: "Mockup device ini terlihat jelek". Cause: both phones the same size (same depth) at yaw +-24, so they
+  cut through each other in 3D and left a straight seam with no rim, and both were cropped. Now two whole phones at
+  different depths (dark h 960 behind, light h 1060 in front, yaw +-14), only a small overlap. Lesson for any
+  multi-phone scene: give overlapping phones different h (depth), or they intersect.
 
 ## 2026-12-05 (w) — Old film caches deleted; AAB 1.1.0 checked (not rebuilt); tester credit advice  (status: done; credit = owner's call)
 - Owner OK'd deleting the old recordings. Deleted from `~/.cache/zykl-film` (all dated 2026-10, 1.0 UI): `frames/`
