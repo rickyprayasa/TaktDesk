@@ -28,6 +28,35 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-07 (z) — Website live with 1.1; interactive demos rebuilt in the 1.1 look (local, NOT pushed)  (status: owner reviews, push needs the owner's go)
+- Owner: "Sudah rilis, push websitenya sekarang" -> zykl.app pushed `2ffa22a` (7dc98f2 + changelog date 2026-12-07,
+  the live date as for v1.0.9); Cloudflare deployed, https://zykl.app/changelog shows v1.1.0. NOTE: the owner's
+  Play screenshots right after showed 1.1.0 still "not yet submitted" (store-listing review in progress); advised
+  "Restart review" so the release and the new screenshots are reviewed together.
+- Owner: make the site's interactive demos 3D like 1.1. zykl.app commit `37a0e0a` (local only):
+  - `public/images/hw/dial-face-{dark,light}.webp`: the app's own dial face + crown, no hand/digits, transparent with
+    its case shadow. Rendered by `film_capture/web_assets_test.dart` (new; `FilmScene.run` with a `home:` that paints
+    `ChronoDialPainter(drawHand: false)` + `CrownPushButton` from the theme's edition values; FILM_PR=3,
+    FILM_DIR=~/.cache/zykl-film/web; crop (40,40)-(344,368) dp, resized to 687x741, WebP q88 ~35 KB).
+  - `src/components/hardware/dial.tsx`: DialFace / DialHalo / DialReadout / DialHand / DialGlass on the site's
+    340 viewBox (bezel r 140 = app 124 dp x 140/124); hand, cap, counterweight, crystal glare copied from
+    ChronoDialHandPainter. Used by HeroDial (wedge/arc/mode text removed; halo when running; lock pip moved to 6
+    o'clock because the crown sits at 12), DialKnob (rhythm keys 25/5 DAILY, 50/10 DEEP, 15/3 QUICK + START) and
+    ChronometerDial25D (overlay; status strip + keys).
+  - `src/components/hardware/record.tsx`: record colours TK-01..TK-20 (= VinylTrack.labelColorHex), sleeve art as
+    _SleevePainter (3 patterns), Vinyl + RecordSheen. Used by VinylPlayer (ZYKL TP-01: strobe-dot platter, record in
+    its colour spinning at 1.8 s/turn, tonearm swinging 25.9 deg onto the grooves, record level wheel = volume,
+    sleeves to load), SoundLibrary (sleeves + label colours) and the overlay's TP-01 card.
+  - ReceiptPrinter: DISPENSER: 5 MAX module, LEDs per slip, slot, one zigzag paper slip per task, [DONE] VERIFIED
+    stamp, TEAR per slip -> ARCHIVE // DRAWER 01 pill + drawer. LockdownDemo: status strip, MONASTIC LOCKDOWN key, the
+    emergency unlatch bar (knurled grips, light pipe, 5 s hold). Overlay flanks restyled the same way (localStorage
+    tasks and audio controls kept); its two decorative cards removed (one said the soundscapes were a "DSP
+    simulation", they are recordings).
+  - CSS in `src/app/globals.css` (hw-on-dark/light, hw-key, hw-panel, hw-module, hw-screw, hw-slot, hw-slip, hw-stamp,
+    hw-pill, hw-label, hw-led, hw-unlatch); dark finish under [data-theme="dark"], light otherwise.
+  - Checked in `next dev` at 1280, 1000 and 375 px, dark and light (dial drag, keys, print/stamp/tear/archive, needle
+    drop + spin, lockdown hold 5 s, overlay); `npm run build` OK, home JS 44.1 -> 41.6 kB.
+
 ## 2026-12-07 (y) — Desain 7 tablet images; website updated for 1.1 (committed, NOT pushed); tester credit  (status: owner reviews; website push waits for the owner)
 - **Tablet images** (`promo/PlayStore Promo/Desain 7 (Mixed v1.1)/tablet_7in/` 8 x 1080x1920 and `tablet_10in/` 8 x
   1440x2560, RGB PNG): the same eight compositions; 01/02/06/08 have no device, 03/04/05/07 carry a copper tablet
