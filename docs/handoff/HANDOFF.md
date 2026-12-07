@@ -28,6 +28,44 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-07 (ae) — Install link zykl.app/get, community or topic per post; glyph boxes fixed in every video  (status: done; website film committed `a910be3` in zykl.app, push waits for the owner)
+- Owner: the @zykl.app replies must invite people to INSTALL, not to try things in the browser: use
+  https://zykl.app/get (the Worker forwards it to Google Play). Pack 4 `posts.py` (CAPTION_LINK C1/C5/C7/C14 =
+  the /get link, REPLY for the rest, C19 none) and pack 5 `posts.py` (U1-U6) rewritten; no #instruments / #film /
+  /privacy / /changelog links any more. Longest caption 386.
+- Owner: add "Community or topic" so posts reach the target audience. Every post of the three packs now has `tag`
+  (one community or topic) + `tag_backup` (a plain topic if the community does not come up in the composer); the
+  docs print "Community or topic: Design Threads (community) · if it does not come up: Design" and a how-to
+  paragraph. Official communities used (seen in Meta's launch lists, 200+ exist): Design Threads (dial, editions,
+  dark/light), Tech Threads (launch, price, what's new, privacy; founder dev posts), Music Threads (records, the
+  bowl), Book Threads (C17, a reading sound); plain topics Productivity, Pomodoro Technique, Mindfulness (C19).
+- Videos: the capture fonts also lack 📊 and ➔ (the telemetry slip's "[ 📊 VIEW FOCUS ANALYTICS & CHARTS ➔ ]") and
+  the ✕ of its "[ CLOSE ✕ ]". `patch_tear_x.py` now searches the whole width and draws by ink: grey box = ✕, amber
+  boxes = 📊 (leftmost, Noto Color Emoji as on Android) / ➔ (DejaVu Sans Bold). 🔒 and ✓ never show (captures
+  run with PRO unlocked). New `film_capture/patch_tear_x_dirs.py` patches whole frame folders in place and keeps
+  only small crops of the old pixels (session scratchpad `tofu_video_backup/`).
+- Detector, final form (`tofu_boxes`): (1) fixed thresholds on bright paper (stills), with a ring of paper all
+  round (a light key's face between the strokes of an engraved L had passed: feat_hardware 1133, restored);
+  (2) `relative_boxes`: ink = darker than the 15 px local mean by 9, so the light theme's slip paper (~218) and paper
+  under a sheet's scrim (~106) work; hollow, hairline (1-2 px, a 0/O has 3 px strokes), the four exact corner pixels
+  inked (an O's are not), sides checked over 2 px (a fading box spills one faint column). Glyph choice: two boxes on a
+  line = 📊 left / ➔ right whatever the colour (fading slips wash the amber out); a lone box after a word = ✕ (grey)
+  or ➔ (amber), after only '[' = 📊. The telemetry slip's fade frames (analytics 37-40, 98-102; desk 31-34, 97-102,
+  357-364, 378-382) were checked at the slip's fixed box positions and drawn with the fade's opacity.
+- Patched 3,955 boxes in 9 folders: content feat_dispenser/editions/analytics/hardware, prev_dispenser/desk/teaser
+  (prev_dispenser and prev_desk RE-CAPTURED with `run_content.sh`: 642 / 788 frames, the same as before), film
+  screens3 disp_dark/light. Every replaced box clusters at the label's own x (967 TEAR, 321/820 VIEW, 895 CLOSE;
+  a few shifted slips mid-animation, each checked by eye). Clean, nothing to do: feat_dial/lockdown/vinyl, film
+  lock/crown/vinyl. Old versions of every re-made video kept in the session scratchpad (`old_videos/`) only.
+- Re-made (scratchpad `redo_videos.sh`; compose to scratch, then `cp` onto the delivered file so every hard link in
+  Konten 4/5/Founder follows): Konten 4 feature Dispenser, Editions, Analytics; Konten 5 preview Dispenser, Desk,
+  teaser; zykl.app promo `Video Demo Flat ZYKL/ZYKL_Demo_Hardware_4x5.mp4`; the 1.1 film 16x9/9x16 dark/light
+  (`build.py <theme> <aspect>` + `render -w 1 --crf 14`, index.html left on dark 16x9), its copies Konten 4 media
+  01/09 and the website's four cuts (1280x720 / 720x1280, CRF 25, AAC 96k; posters unchanged). Checks: same length
+  for every video; frames without slips identical (mean diff 0); the film differs only at 25.5-27 s (the tasks shot).
+- Not re-made: the old 1.0-era demos (`Video Demo Flat ZYKL/*` from 11-08, Konten baru / Konten 3 clips): their
+  capture frames are gone and they show the 1.0 UI, superseded by the 1.1 clips.
+
 ## 2026-12-07 (ad) — zykl.app links on every @zykl.app post (packs 4 and 5)  (status: made; owner reviews)
 - Owner: the ZYKL account is for direct marketing, add a link to zykl.app, in a reply or the caption.
 - Pack 4 `source/posts.py`: C1, C5, C7, C14 (the posts that ask for the install) end with the link in the caption
