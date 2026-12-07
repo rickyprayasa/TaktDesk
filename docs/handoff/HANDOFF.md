@@ -28,7 +28,7 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
-## 2026-12-07 (z) — Website live with 1.1; interactive demos rebuilt in the 1.1 look (local, NOT pushed)  (status: owner reviews, push needs the owner's go)
+## 2026-12-07 (z) — Website live with 1.1; interactive demos rebuilt in the 1.1 look; OGG audio  (status: pushed `3086996` with the owner's go)
 - Owner: "Sudah rilis, push websitenya sekarang" -> zykl.app pushed `2ffa22a` (7dc98f2 + changelog date 2026-12-07,
   the live date as for v1.0.9); Cloudflare deployed, https://zykl.app/changelog shows v1.1.0. NOTE: the owner's
   Play screenshots right after showed 1.1.0 still "not yet submitted" (store-listing review in progress); advised
@@ -54,6 +54,13 @@
     simulation", they are recordings).
   - CSS in `src/app/globals.css` (hw-on-dark/light, hw-key, hw-panel, hw-module, hw-screw, hw-slot, hw-slip, hw-stamp,
     hw-pill, hw-label, hw-led, hw-unlatch); dark finish under [data-theme="dark"], light otherwise.
+  - Owner asked whether records should play on the site: the free 8 play (they are free in the app), the 12 PRO
+    records have no audio on the site at all (tapping one shows the Studio PRO toast); kept that way, no teasers.
+  - Audio (`3086996`): the 8 free records' 1.76 MB WAVs replaced by the app's own OGGs (copied from
+    `assets/audio/*.ogg`, 150-280 KB, 40 s) + 64 kbps MP3 twins for Safari; `playableAudioUrl()` in
+    `src/data/soundscapes.ts` picks one at play time, the overlay's <audio> lists both <source>s. Unused
+    `public/audio/vinyl_surface_crackle.wav` left in place.
+  - Owner said "ganti audionya ke OGG lalu push": 37a0e0a + 3086996 pushed to production.
   - Checked in `next dev` at 1280, 1000 and 375 px, dark and light (dial drag, keys, print/stamp/tear/archive, needle
     drop + spin, lockdown hold 5 s, overlay); `npm run build` OK, home JS 44.1 -> 41.6 kB.
 
