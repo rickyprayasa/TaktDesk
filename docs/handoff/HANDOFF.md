@@ -44,6 +44,13 @@
   lockdown image (the bottom, HOLD 5s TO UNLATCH, was cut off). Now both are straight phones/tablets showing the whole
   screen (phone h 1320 at (540,1210); tablet h 1250 at (540,1216)), on phone, 7" and 10". 05 still lifts the heatmap
   card out (not flagged; offered to remove it too).
+- 1.1.0 AAB (vc 13) uploaded by the owner to a Production release on 2026-12-07 (release name "13 (1.1.0)").
+  Release notes (en-US, 454 chars):
+  > ZYKL 1.1: the hardware goes 3D. A watchmaker's dial with a real crown, a rebuilt turntable whose tonearm lifts and
+  > lowers on its cue, records in printed sleeves, and recorded clicks for every key and wheel.
+  > Also new: auto-start for breaks only or every phase, your rhythm and Custom minutes survive a restart, seamless
+  > soundscape loops, chimes that ring out fully, purged slips stay in Focus Analytics, and updates from Google Play
+  > right inside the app.
 - **Tester credit**: owner decided NOT on the website; only in a Threads post later (none written yet).
 - **Website** (`zykl.app`, local commit `7dc98f2`, NOT pushed: push = production deploy; ask the owner, best on the
   day 1.1 is live on Play, since the changelog badge says "LATEST // ON GOOGLE PLAY"):
