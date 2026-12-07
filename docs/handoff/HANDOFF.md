@@ -28,6 +28,21 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-07 (aa) — Threads post: thanks to the tester  (status: drafted; owner fills in the name, posts after 1.1 is live)
+- Owner decision (y): tester credit only on Threads, not on the site. Name/handle still unknown (ask the tester
+  first, with consent; never phone number or email). Facts = the five list items shipped in 1.1.0 (#15, #11, #4,
+  #14, #13; see 2026-12-02 entries). ~420 chars with the placeholders (limit 500):
+  > ZYKL 1.1 had help.
+  > [Nama] tested ZYKL and sent us a list of 15 things to fix. Five of them are in this update:
+  > · your rhythm, Custom minutes included, survives a restart
+  > · auto-start can run breaks only
+  > · soundscapes loop without a seam
+  > · the bowl, gong and tubular chime ring out to silence
+  > · purged slips still count in Focus Analytics
+  > Thank you, [@handle].
+  > Found something yourself? Reply here.
+- Suggested timing: the day after the 1.1 launch post (pack 4 C1), or as a reply under it.
+
 ## 2026-12-07 (z) — Website live with 1.1; interactive demos rebuilt in the 1.1 look; OGG audio  (status: pushed `3086996` with the owner's go)
 - Owner: "Sudah rilis, push websitenya sekarang" -> zykl.app pushed `2ffa22a` (7dc98f2 + changelog date 2026-12-07,
   the live date as for v1.0.9); Cloudflare deployed, https://zykl.app/changelog shows v1.1.0. NOTE: the owner's
