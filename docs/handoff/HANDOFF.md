@@ -28,7 +28,7 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
-## 2026-12-07 (ae) — Install link zykl.app/get, community or topic per post; glyph boxes fixed in every video  (status: done; website film committed `a910be3` in zykl.app, push waits for the owner)
+## 2026-12-07 (ae) — Install link zykl.app/get, community or topic per post; glyph boxes fixed in every video  (status: done; website film `a910be3` pushed 2026-12-08 with the owner's OK, live and checked)
 - Owner: the @zykl.app replies must invite people to INSTALL, not to try things in the browser: use
   https://zykl.app/get (the Worker forwards it to Google Play). Pack 4 `posts.py` (CAPTION_LINK C1/C5/C7/C14 =
   the /get link, REPLY for the rest, C19 none) and pack 5 `posts.py` (U1-U6) rewritten; no #instruments / #film /
