@@ -26,6 +26,12 @@ class FocusLockController extends StateNotifier<FocusLockState> {
   /// Set by the chronometer provider; true while a Pomodoro countdown runs.
   bool Function() isTimerRunning = () => false;
 
+  /// Set by the chronometer provider: engaging the lockdown starts the focus countdown (one press for both).
+  void Function() onEngaged = () {};
+
+  /// Set by the chronometer provider: releasing the lockdown by hand pauses a running focus countdown.
+  void Function() onReleasedByHand = () {};
+
   /// The timer ran at some point during the current lock. Then the timer
   /// already records the session and the lock must not record it again
   /// (it used to, doubling focus minutes and sessions).
@@ -62,6 +68,7 @@ class FocusLockController extends StateNotifier<FocusLockState> {
         isHolding: false,
         sessionStartTime: DateTime.now(),
       );
+      onEngaged();
     } finally {
       _isProcessing = false;
     }
@@ -87,10 +94,12 @@ class FocusLockController extends StateNotifier<FocusLockState> {
     );
   }
 
-  Future<void> completeUnlock() async {
+  /// [byTimer]: the focus countdown reached zero with AUTO-RELEASE on. Only a release by hand pauses the timer.
+  Future<void> completeUnlock({bool byTimer = false}) async {
     if (!state.isLocked || _isProcessing) return;
     _isProcessing = true;
     try {
+      if (!byTimer) onReleasedByHand();
       _audioService?.play(SoundEffect.drawerLatch);
       HapticService.heavyClick();
       await _service.disableFocusLock();

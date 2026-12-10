@@ -132,7 +132,7 @@ class _MasterConsoleLandscapeLayoutState extends ConsumerState<MasterConsoleLand
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const TimerStatusLed(size: 7),
+                        const TimerStatusLed(),
                         Text(
                           'ZYKL',
                           style: TaktTypography.controlLabel.copyWith(

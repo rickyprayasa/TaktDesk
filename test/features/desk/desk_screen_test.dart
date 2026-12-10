@@ -21,6 +21,7 @@ import 'package:takt_desk/features/settings/presentation/settings_controller.dar
 import 'package:takt_desk/features/settings/presentation/takt_settings_sheet.dart';
 import 'package:takt_desk/core/services/app_widget_service.dart';
 import 'package:takt_desk/features/tasks/presentation/receipt_runner_widget.dart';
+import 'package:takt_desk/features/timer/presentation/chrono_dial_controller.dart';
 import 'package:takt_desk/features/timer/presentation/chrono_dial_widget.dart';
 import 'package:takt_desk/features/vinyl/presentation/vinyl_player_widget.dart';
 
@@ -173,6 +174,7 @@ void main() {
       expect(find.byType(EmergencyUnlatchWidget), findsOneWidget);
       expect(find.text('HOLD 5s TO UNLATCH'), findsOneWidget);
 
+      container.read(chronoDialProvider.notifier).pause(); // the lockdown started it: stop its clock
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -196,9 +198,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Engage Monastic Focus Lock
+      // Engage Monastic Focus Lock (it starts the timer too, so the desk never settles: pump fixed times)
       await container.read(focusLockProvider.notifier).engageLock();
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
 
       expect(find.byType(EmergencyUnlatchWidget), findsOneWidget);
       final unlatchDialY = tester.getTopLeft(find.byType(EmergencyUnlatchWidget)).dy;
@@ -207,16 +210,19 @@ void main() {
 
       // Switch to TASKS tab
       await tester.tap(find.text('TASKS'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
       final unlatchTasksY = tester.getTopLeft(find.byType(EmergencyUnlatchWidget)).dy;
       expect(unlatchTasksY, equals(unlatchDialY), reason: 'Unlatch button must not jump up on TASKS tab');
 
       // Switch to VINYL tab
       await tester.tap(find.text('VINYL'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
       final unlatchVinylY = tester.getTopLeft(find.byType(EmergencyUnlatchWidget)).dy;
       expect(unlatchVinylY, equals(unlatchDialY), reason: 'Unlatch button must not jump up on VINYL tab');
 
+      container.read(chronoDialProvider.notifier).pause(); // the lockdown started it: stop its clock
       await tester.pumpWidget(const SizedBox());
     });
 

@@ -347,6 +347,21 @@ class ChronoDialController extends StateNotifier<TimerState> {
     start();
   }
 
+  /// Monastic Lockdown engaged: a focus session starts (or resumes) with it, like the launcher's "Start focus". A
+  /// running timer is left alone, a stopped break gives way to focus. Quiet: the MONASTIC key already clacked.
+  void startForLockdown() {
+    if (state.isRunning || state.setupStage.isActive) return;
+    if (state.phase != PomodoroPhase.focus) setPhase(PomodoroPhase.focus);
+    start(auto: true);
+  }
+
+  /// Monastic Lockdown released by hand: leaving it ends the focus for now, so a running focus countdown pauses (not
+  /// reset: the minutes already focused stay on the dial). A break keeps running. Quiet: the latch already sounded.
+  void pauseForLockdownRelease() {
+    if (!state.isRunning || state.phase != PomodoroPhase.focus) return;
+    pause(quiet: true);
+  }
+
   /// [auto]: started by "auto-start next phase" at the end of a phase, so no button press sound (the chime plays).
   void start({bool auto = false}) {
     if (state.setupStage.isActive) return;
@@ -399,12 +414,15 @@ class ChronoDialController extends StateNotifier<TimerState> {
     return every > 0 && minutesLeft % every == 0;
   }
 
-  void pause() {
+  /// [quiet]: no button press sound or haptic (the lockdown release has its own).
+  void pause({bool quiet = false}) {
     _flushClock();
     _stopClock();
     state = state.copyWith(isRunning: false);
-    HapticService.mechanicalPress();
-    _audioService?.playFoley(SoundEffect.springButton);
+    if (!quiet) {
+      HapticService.mechanicalPress();
+      _audioService?.playFoley(SoundEffect.springButton);
+    }
     _backgroundService?.stop();
   }
 
@@ -636,7 +654,7 @@ class ChronoDialController extends StateNotifier<TimerState> {
       if (state.phase == PomodoroPhase.focus && _focusLockController?.state.isLocked == true) {
         final autoUnlock = _preferencesController?.state.autoUnlockMonastic ?? false;
         if (autoUnlock) {
-          _focusLockController?.completeUnlock();
+          _focusLockController?.completeUnlock(byTimer: true);
         }
       }
 
@@ -792,6 +810,12 @@ final chronoDialProvider = StateNotifierProvider<ChronoDialController, TimerStat
     backgroundService,
   );
   focusLockController.isTimerRunning = () => controller.mounted && controller.isCountingDown;
+  focusLockController.onEngaged = () {
+    if (controller.mounted) controller.startForLockdown();
+  };
+  focusLockController.onReleasedByHand = () {
+    if (controller.mounted) controller.pauseForLockdownRelease();
+  };
   controller.restoreProfile();
   return controller;
 });

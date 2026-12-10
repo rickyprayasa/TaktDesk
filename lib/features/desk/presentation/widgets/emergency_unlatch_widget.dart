@@ -126,22 +126,26 @@ class _EmergencyUnlatchWidgetState extends ConsumerState<EmergencyUnlatchWidget>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.power_settings_new_rounded, size: 12.5, color: warning),
-                          const SizedBox(width: 7),
-                          Text(
-                            holding ? 'HOLDING... ${(5 - (progress * 5)).toStringAsFixed(1)}s' : 'HOLD 5s TO UNLATCH',
-                            style: TaktTypography.labelSmall.copyWith(
-                              color: ink,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.2,
-                              fontSize: 9.5,
-                              fontFamily: 'monospace',
+                      // Scales down in a narrow console pane (landscape with the timer running), never overflows.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.power_settings_new_rounded, size: 12.5, color: warning),
+                            const SizedBox(width: 7),
+                            Text(
+                              holding ? 'HOLDING... ${(5 - (progress * 5)).toStringAsFixed(1)}s' : 'HOLD 5s TO UNLATCH',
+                              style: TaktTypography.labelSmall.copyWith(
+                                color: ink,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.2,
+                                fontSize: 9.5,
+                                fontFamily: 'monospace',
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 4),
                       _LightPipe(progress: progress, dark: dark, cap: cap),
