@@ -28,6 +28,41 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-10 (af) — Monastic Lockdown runs the timer; the status lamp breathes, DARK-switch size  (status: committed `b82d58a`; dev-pro APK built 22:09 for the owner's phone test; not released)
+- Tester feedback (WhatsApp, via the owner; do not name the tester in public text without their consent):
+  (1) the dot beside ZYKL should breathe while the timer runs, grey when paused/off, whatever the theme or Lockdown;
+  bigger, the size of the DARK switch's lamp; (2) starting Monastic Lockdown should start the timer, leaving it
+  should stop it. The tester also asked for green = focus, yellow = break: NOT done, the owner was advised to keep
+  amber = focus / green = break because the dial needle and filament, the split-flap LED and the profile LEDs all use
+  `TaktColors.patinaOlive` for a break. Owner decides; a swap would have to change all of them.
+- `TimerStatusLed` (`lib/features/desk/presentation/widgets/timer_status_led.dart`): now the `HardwarePilotLamp` of the
+  DARK switch at 13 px (both layouts; was a 6/7 px dot). An unlit lamp with the lit one fading in over it; the lit
+  one breathes (`_Breathing`, opacity 1.0 → 0.3 → 1.0, 1.5 s each way, ease in/out) while the timer runs, stops at
+  full glow; steady with "remove animations". Lockdown alone no longer lights it (the MONASTIC key has its lamp).
+  Widget tests: a running timer now never settles (`pumpAndSettle` times out): pump fixed durations.
+- Lockdown ↔ timer: `FocusLockController.onEngaged` / `onReleasedByHand` hooks, set by `chronoDialProvider` like
+  `isTimerRunning`. Engage → `ChronoDialController.startForLockdown()` (quiet start; a stopped break switches to focus,
+  like the launcher's "Start focus"; running timer untouched; nothing during the custom setup). Release by hand
+  (unlatch bar) → `pauseForLockdownRelease()` pauses a running FOCUS (quiet; minutes kept, not reset); a break keeps
+  running. `completeUnlock(byTimer: true)` = the countdown's own AUTO-RELEASE at 00:00, which pauses nothing (it must
+  not pause the auto-started break). Lockdown-only sessions (`isLockdownOnly`) now only happen if the timer cannot
+  start (custom setup active) or is paused during the lock.
+- Found on the way: the unlatch bar's "HOLD 5s TO UNLATCH" overflowed by 22 px in the landscape console pane when the
+  timer runs (old bug, now common because the lockdown starts the timer): the label row is in a `FittedBox`.
+- Tests: new `test/features/timer/lockdown_timer_link_test.dart` (7), `timer_status_led_test.dart` rewritten (5),
+  desk_screen lock tests pump fixed times and pause the timer at the end. `flutter analyze` 0 issues, full suite
+  624 passed (1 skipped). Stills checked (dial dark/light, lock dark): the lamp matches the DARK lamp.
+- Dev-pro APK built 22:09 from `b82d58a` with `scripts/build_test_apks.sh developer-pro`:
+  `build_outputs/zykl-developer-pro-universal.apk` (64.8 MB, `com.zykl.app.devpro` "ZYKL Dev" 1.1.0 vc 13, installs
+  beside the Play app), sent to the owner's phone. No AAB, no version bump. For the tester send a user-testing APK,
+  never dev-pro (it unlocks PRO).
+- Same tester, two more questions (answered by the owner, nothing changed): (a) why the VOL thumbwheels move in 5 %
+  steps, not 1-100: on purpose, a click + haptic per detent so it is set by feel (20 detents, like a stepped hi-fi
+  attenuator); 2 % (50 detents) would be the compromise if the owner wants finer. (b) sync MASTER VOLUME with the
+  phone's media volume without the system volume UI: possible (`AudioManager.setStreamVolume(STREAM_MUSIC, i, 0)` +
+  a volume ContentObserver), advised against: it would move every app's volume and Android has ~15 media steps.
+  The owner also told the tester they would try green = focus / yellow = break: open, ask before building it.
+
 ## 2026-12-07 (ae) — Install link zykl.app/get, community or topic per post; glyph boxes fixed in every video  (status: done; website film `a910be3` pushed 2026-12-08 with the owner's OK, live and checked)
 - Owner: the @zykl.app replies must invite people to INSTALL, not to try things in the browser: use
   https://zykl.app/get (the Worker forwards it to Google Play). Pack 4 `posts.py` (CAPTION_LINK C1/C5/C7/C14 =
