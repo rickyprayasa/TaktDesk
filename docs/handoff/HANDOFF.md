@@ -28,6 +28,13 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-11 (aj) — Keys lose the white glare in their middle (owner, light Walnut / Mono Steel)  (status: committed; not built)
+- Cause: key caps carry the edition figure (`HardwareCapStyle.figured`), drawn twice for walnut and spangle, and the
+  texture's panel vignette darkened the cap's rim, so the middle read as a white glare. `MaterialTexturePainter` gains
+  `vignette` (default true); caps pass false. Panels unchanged. Dark mode keys also look more even.
+- Comparison `build_outputs/keys_compare.png` (top before, bottom after). Tests: test/app + desk + settings 220 green.
+- Tester follow-up 'don't put the letters on a slab': the badge already sits straight on the chassis, no plate.
+
 ## 2026-12-11 (ai) — ZYKL wordmark as cut metal letters on the chassis (tester suggestion)  (status: committed; not built)
 - New `lib/features/desk/presentation/widgets/chassis_wordmark.dart` (`ChassisWordmark`, `BadgeMetal`): the face is
   one `Text` under a `ShaderMask` metal gradient; a painter draws the side wall, lit top edge and cast shadow from the

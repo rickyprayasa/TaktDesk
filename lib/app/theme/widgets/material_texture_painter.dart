@@ -40,10 +40,15 @@ class MaterialTexturePainter extends CustomPainter {
   final bool isDark;
   final Color chassisColor;
 
+  /// The darkened edges that give the big panel its depth. Off on a small key cap: there the dark rim made the middle
+  /// of every key look like a white glare (owner, 2026-12-11, light Walnut and Mono Steel).
+  final bool vignette;
+
   const MaterialTexturePainter({
     required this.textureType,
     required this.isDark,
     required this.chassisColor,
+    this.vignette = true,
   });
 
   @override
@@ -173,6 +178,7 @@ class MaterialTexturePainter extends CustomPainter {
   }
 
   void _paintVignette(Canvas canvas, Size size, double alpha, [Color color = Colors.black]) {
+    if (!vignette) return;
     final rect = Offset.zero & size;
     canvas.drawRect(
       rect,
@@ -363,7 +369,8 @@ class MaterialTexturePainter extends CustomPainter {
     // the procedural texture is re-evaluated and repainted.
     return textureType != oldDelegate.textureType ||
         isDark != oldDelegate.isDark ||
-        chassisColor != oldDelegate.chassisColor;
+        chassisColor != oldDelegate.chassisColor ||
+        vignette != oldDelegate.vignette;
   }
 }
 

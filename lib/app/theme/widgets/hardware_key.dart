@@ -70,7 +70,7 @@ class HardwareCapStyle {
   Widget figured(Widget child, BorderRadius radius) {
     final t = texture;
     if (t == null) return child;
-    final figure = MaterialTexturePainter(textureType: t, isDark: textureDark, chassisColor: bottom);
+    final figure = MaterialTexturePainter(textureType: t, isDark: textureDark, chassisColor: bottom, vignette: false);
     // Wood grain and zinc spangles are tuned for the big panel and fade out on a small cap: drawn twice there.
     final twice = t == HardwareTextureType.organicWalnut || t == HardwareTextureType.galvanizedSpangle;
     return ClipRRect(
