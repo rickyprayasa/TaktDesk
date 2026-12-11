@@ -28,6 +28,10 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-11 (ak) — dev-pro APK rebuilt  (status: built 20:18)
+- `build_outputs/zykl-developer-pro-universal.apk` (64.8 MB, 1.1.0+13) from a0fb25b: session fix, breathing lamp,
+  lockdown ↔ timer, metal ZYKL badge (ai), keys without the glare (aj). Replaces the 16:24 build.
+
 ## 2026-12-11 (aj) — Keys lose the white glare in their middle (owner, light Walnut / Mono Steel)  (status: committed; not built)
 - Cause: key caps carry the edition figure (`HardwareCapStyle.figured`), drawn twice for walnut and spangle, and the
   texture's panel vignette darkened the cap's rim, so the middle read as a white glare. `MaterialTexturePainter` gains
