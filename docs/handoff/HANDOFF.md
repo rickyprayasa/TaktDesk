@@ -28,6 +28,14 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-11 (ah) — dev-pro APK built with the session fix  (status: built 16:24; not committed to git)
+- `build_outputs/zykl-developer-pro-universal.apk` (64.8 MB, `com.zykl.app.devpro`, 1.1.0+13) from 6174f9e: session
+  restore, breathing status lamp, Monastic Lockdown ↔ timer. Built with `scripts/build_test_apks.sh developer-pro`.
+- Owner briefly asked for the AAB, then corrected to the dev APK. No version bump made; the next Play AAB needs
+  versionCode 14 (1.1.0+13 is live).
+- Earlier today the PC lagged: RAM full from Chrome (~6 GB, 26 tab processes), swap 2.8/3.8 GB. Nothing of ours was
+  running; nothing stopped.
+
 ## 2026-12-11 (ag) — The session survives the app being closed (tester bug report)  (status: committed; not built, not released)
 - Tester report: "many times I have lost the current session progress either when the app minimised or
   accidentally cleared the app from recent". Cause: the dial (phase, cycle, time left, running/paused) lived only in
