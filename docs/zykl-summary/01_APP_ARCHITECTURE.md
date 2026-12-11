@@ -67,6 +67,13 @@ Tidak ada lapisan repository terpisah; controller membaca/menulis `AppDatabase` 
 - Saat app kembali ke foreground, `resyncWithNative()` mencocokkan sisa waktu dengan service native
   (`getRemainingMillis`), termasuk kasus native sudah selesai (fase dimajukan tanpa bunyi ganda).
 - Sesi yang dibatalkan setelah ≥ 60 detik fokus dicatat sebagai `isFinished = false`.
+- **Sesi bertahan saat app ditutup** (sejak 2026-12-11): posisi dial (fase, siklus, sisa waktu atau jam
+  berakhir, awal sesi, slip, id sesi native) disimpan ke `live_session.json` (`features/timer/domain/live_session.dart`)
+  setiap ada perubahan nyata (start, pause, ganti fase, reset; bukan tiap detik). Saat app dibuka,
+  `restoreSession()` (setelah `restoreProfile()`) mengembalikannya: masih jalan → lanjut (pakai sisa waktu service
+  native kalau service masih hidup, kalau tidak service di-start ulang); sudah habis saat app tertutup → fokus
+  dicatat sekali (dicek dulu terhadap catatan native lewat `hasFinishedFocusStartedNear`) dan dial pindah ke fase
+  berikutnya; di-pause → kembali di-pause. Aksi widget/notifikasi saat app baru terbuka menunggu `sessionRestored`.
 
 ### Native: `TimerForegroundService.kt`
 - Foreground service tipe **`specialUse`** dengan notifikasi countdown (channel `IMPORTANCE_LOW`) dan channel
@@ -140,8 +147,9 @@ Tidak ada lapisan repository terpisah; controller membaca/menulis `AppDatabase` 
 
 `core/focus/`: `FocusLockController` + `FocusLockService` → MethodChannel `com.takt.desk/focus_lock` →
 `MainActivity` menyalakan DND (`INTERRUPTION_FILTER_NONE`, perlu `ACCESS_NOTIFICATION_POLICY`) dan
-`startLockTask()` (screen pinning). Lock hanya mencatat sesi sendiri bila tidak ada timer yang berjalan,
-durasinya ≥ 60 s, dan diberi `isLockdownOnly = true` (mencegah hitungan ganda).
+`startLockTask()` (screen pinning). Sejak 2026-12-10 menyalakan lockdown juga memulai timer fokus, dan melepasnya
+dengan tangan mem-pause fokus yang berjalan (`onEngaged` / `onReleasedByHand`). Lock hanya mencatat sesi sendiri bila
+tidak ada timer yang berjalan, durasinya ≥ 60 s, dan diberi `isLockdownOnly = true` (mencegah hitungan ganda).
 
 ---
 

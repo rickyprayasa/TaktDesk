@@ -263,6 +263,21 @@ class AppDatabase extends _$AppDatabase {
     ));
   }
 
+  /// Whether a finished focus session that started within [tolerance] of [startedAt] is already recorded. The native
+  /// timer service records a session that ends while the app is closed with startedAt = end - target, so a session
+  /// restored after the app was closed is checked against it before it is recorded again.
+  Future<bool> hasFinishedFocusStartedNear(DateTime startedAt,
+      {Duration tolerance = const Duration(minutes: 2)}) async {
+    final row = await (select(timerSessions)
+          ..where((t) =>
+              t.isFinished.equals(true) &
+              t.isLockdownOnly.equals(false) &
+              t.startedAt.isBetweenValues(startedAt.subtract(tolerance), startedAt.add(tolerance)))
+          ..limit(1))
+        .getSingleOrNull();
+    return row != null;
+  }
+
   /// Sessions started on [day] (local date; today when null). The bounds are fixed when the stream is created, so
   /// callers that live across midnight pass the day explicitly (currentDayProvider).
   Stream<List<TimerSession>> watchTodayTimerSessions({DateTime? day, int dayStartHour = 0}) {

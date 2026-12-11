@@ -67,7 +67,9 @@ final appWidgetSyncProvider = Provider.autoDispose<void>((ref) {
 
   // Listen for direct interactive widget actions from Android homescreen
   // and from the timer notification buttons (PAUSE / STOP while running, RESUME / STOP on the paused card).
-  final actionSub = widgetService.onWidgetAction.listen((action) {
+  var disposed = false;
+  ref.onDispose(() => disposed = true);
+  void handle(String action) {
     final timer = ref.read(chronoDialControllerProvider.notifier);
     final running = ref.read(chronoDialControllerProvider).isRunning;
     switch (action) {
@@ -86,6 +88,16 @@ final appWidgetSyncProvider = Provider.autoDispose<void>((ref) {
         // the next phase if that is on) instead of on the next resume.
         timer.resyncWithNative();
     }
+  }
+
+  final actionSub = widgetService.onWidgetAction.listen((action) {
+    // An action that opened the app (the paused card's RESUME, a widget START) acts on the session put back from
+    // before the app was closed, not on a fresh dial: wait for the restore while the app is still opening.
+    final timer = ref.read(chronoDialControllerProvider.notifier);
+    if (timer.isSessionRestored) return handle(action);
+    timer.sessionRestored.then((_) {
+      if (!disposed) handle(action);
+    });
   });
   ref.onDispose(actionSub.cancel);
 

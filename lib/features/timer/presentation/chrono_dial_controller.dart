@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../domain/live_session.dart';
 import '../domain/pomodoro_phase.dart';
 import '../domain/pomodoro_profile.dart';
 import '../domain/timer_state.dart';
@@ -21,6 +22,7 @@ class ChronoDialController extends StateNotifier<TimerState> {
   final DeskPreferencesController? _preferencesController;
   final MediaNotificationService? _mediaNotificationService;
   final TimerBackgroundService? _backgroundService;
+  final LiveSessionStore? _sessionStore;
   DateTime? _sessionStartedAt;
 
   /// The slip this focus session counts for (top open slip when it started); resolved from the database.
@@ -48,6 +50,7 @@ class ChronoDialController extends StateNotifier<TimerState> {
     this._preferencesController,
     this._mediaNotificationService,
     this._backgroundService,
+    this._sessionStore,
   ])  : super(const TimerState(
           targetMinutes: 25,
           remainingSeconds: 25 * 60.0,
@@ -55,6 +58,199 @@ class ChronoDialController extends StateNotifier<TimerState> {
           lastTickMinute: 25,
         )) {
     addListener(_persistProfile, fireImmediately: false);
+    addListener(_saveSession, fireImmediately: false);
+    if (_sessionStore == null) _sessionRestoredCompleter.complete();
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // The live session: where the dial stands is saved on every real change (a start, a pause, a phase change, a
+  // reset; not on each second while it runs) and put back when the app opens again after it was closed, so a
+  // swipe from recents or the system killing the app in the background no longer loses the session.
+
+  bool _sessionRestored = false;
+  final Completer<void> _sessionRestoredCompleter = Completer<void>();
+
+  /// Completes once [restoreSession] has run (at once without a store). Widget and notification actions that arrive
+  /// while the app is still opening wait for it, or a RESUME would start a fresh countdown over the restored one.
+  Future<void> get sessionRestored => _sessionRestoredCompleter.future;
+  bool get isSessionRestored => _sessionRestoredCompleter.isCompleted;
+
+  /// Wall-clock end of the running countdown; moved only when the time left really changes (a resync), not by the
+  /// jitter of the clock ticks.
+  DateTime? _runEndsAt;
+  Object? _savedSessionKey;
+  Future<void> _sessionWrites = Future<void>.value();
+
+  void _saveSession(TimerState s) {
+    final store = _sessionStore;
+    // Nothing is written before the saved session was read back: the profile restore at launch would overwrite it.
+    if (store == null || !_sessionRestored || s.setupStage.isActive) return;
+    DateTime? endsAt;
+    if (s.isRunning) {
+      final candidate = clock.now().add(Duration(milliseconds: (s.remainingSeconds * 1000).round()));
+      final current = _runEndsAt;
+      if (current == null || candidate.difference(current).inMilliseconds.abs() > 3000) _runEndsAt = candidate;
+      endsAt = _runEndsAt;
+    } else {
+      _runEndsAt = null;
+    }
+    final key = (
+      s.phase,
+      s.cycleCount,
+      s.targetMinutes,
+      s.isRunning,
+      endsAt?.millisecondsSinceEpoch ?? s.remainingSeconds.round(),
+      _nativeSessionId,
+      _sessionStartedAt,
+    );
+    if (key == _savedSessionKey) return;
+    _savedSessionKey = key;
+    final startedAt = _sessionStartedAt;
+    final taskId = _sessionTaskId;
+    final nativeId = _nativeSessionId;
+    _sessionWrites = _sessionWrites.then((_) async {
+      final id = await (taskId ?? Future<int?>.value(null)).catchError((Object _) => null);
+      await store.write(LiveSession(
+        phase: s.phase,
+        cycleCount: s.cycleCount,
+        targetMinutes: s.targetMinutes,
+        running: s.isRunning,
+        remainingSeconds: s.remainingSeconds,
+        endsAt: endsAt,
+        startedAt: startedAt,
+        taskId: id,
+        nativeSessionId: nativeId,
+      ));
+    }).catchError((Object e) => debugPrint('ZYKL: live session not saved: $e'));
+  }
+
+  /// The pending session writes (tests).
+  @visibleForTesting
+  Future<void> get sessionWrites => _sessionWrites;
+
+  /// Nobody has moved the dial since the app opened (a widget START at launch may have).
+  bool get _dialUntouched =>
+      !state.isRunning &&
+      !state.setupStage.isActive &&
+      state.phase == PomodoroPhase.focus &&
+      state.cycleCount == 1 &&
+      state.remainingSeconds == state.targetMinutes * 60.0 &&
+      _sessionStartedAt == null;
+
+  /// Puts the dial back where it stood when the app was closed. Run once at launch, after [restoreProfile].
+  ///  - running, end still ahead: it keeps running with the right time left (the native countdown's own time when
+  ///    the timer service outlived the app; else the service is started again for the time left);
+  ///  - running, ended while closed: a focus session is counted once (unless the service already recorded it) and
+  ///    the dial stands on the next phase, as if the app had been open;
+  ///  - paused or standing: back as it was, with its place in the cycle.
+  Future<void> restoreSession() async {
+    try {
+      final saved = await _sessionStore?.read();
+      if (!mounted || saved == null || !_dialUntouched) return;
+      if (saved.running) {
+        await _restoreRunning(saved);
+      } else {
+        _restoreStanding(saved);
+      }
+    } catch (e) {
+      debugPrint('ZYKL: live session not restored: $e');
+    } finally {
+      _sessionRestored = true;
+      if (mounted) _saveSession(state);
+      if (!_sessionRestoredCompleter.isCompleted) _sessionRestoredCompleter.complete();
+    }
+  }
+
+  int _restoredCycle(LiveSession saved) => saved.cycleCount.clamp(1, state.profile.longBreakInterval);
+
+  void _restoreStanding(LiveSession saved) {
+    final full = saved.targetMinutes * 60.0;
+    if (saved.remainingSeconds < full && saved.remainingSeconds > 0) {
+      // Paused mid-session: the session goes on from its first start (records, the slip it counts for).
+      _sessionStartedAt = saved.startedAt;
+      _sessionTaskId = saved.phase == PomodoroPhase.focus ? Future<int?>.value(saved.taskId) : null;
+    }
+    final left = saved.remainingSeconds > 0 ? saved.remainingSeconds : full;
+    state = state.copyWith(
+      phase: saved.phase,
+      cycleCount: _restoredCycle(saved),
+      targetMinutes: saved.targetMinutes,
+      remainingSeconds: left,
+      lastTickMinute: (left / 60).ceil(),
+      isRunning: false,
+    );
+    _syncMediaTelemetry(phase: state.phase, remainingSeconds: left.round(), cycleCount: state.cycleCount);
+  }
+
+  Future<void> _restoreRunning(LiveSession saved) async {
+    final endsAt = saved.endsAt!;
+    var left = endsAt.difference(clock.now()).inMilliseconds / 1000.0;
+    final native = await _backgroundService?.status();
+    if (!mounted || !_dialUntouched) return;
+    final sameNative = native != null && native.sessionId != null && native.sessionId == saved.nativeSessionId;
+    final nativeAlive = sameNative && native.running && native.remainingSeconds > 0;
+    if (nativeAlive) {
+      left = native.remainingSeconds;
+    } else if (sameNative && native.remainingSeconds <= 0) {
+      left = 0; // the service already ended it and rang (its clock is the boot clock: trust it over the wall clock)
+    }
+
+    if (left > 0) {
+      final full = saved.targetMinutes * 60.0;
+      _sessionStartedAt = saved.startedAt ?? endsAt.subtract(Duration(minutes: saved.targetMinutes));
+      _sessionTaskId = saved.phase == PomodoroPhase.focus ? Future<int?>.value(saved.taskId) : null;
+      left = left.clamp(0.0, full);
+      state = state.copyWith(
+        phase: saved.phase,
+        cycleCount: _restoredCycle(saved),
+        targetMinutes: saved.targetMinutes,
+        remainingSeconds: left,
+        lastTickMinute: (left / 60).ceil(),
+        isRunning: true,
+      );
+      _startClock();
+      if (nativeAlive) {
+        _nativeSessionId = saved.nativeSessionId;
+      } else {
+        // The timer service died with the app: start it again for the time left (notification, widgets, the chime).
+        _startNative();
+      }
+      _syncMediaTelemetry(phase: state.phase, remainingSeconds: left.round(), cycleCount: state.cycleCount);
+      return;
+    }
+
+    // It ended while the app was closed.
+    if (saved.phase == PomodoroPhase.focus) await _recordFocusEndedWhileClosed(saved, endsAt);
+    if (!mounted || !_dialUntouched) return;
+    final next = _nextPhaseAndCycle(saved.phase, _restoredCycle(saved));
+    final mins = _minutesForPhase(next.phase, state.profile);
+    state = state.copyWith(
+      phase: next.phase,
+      cycleCount: next.cycleCount,
+      targetMinutes: mins,
+      remainingSeconds: mins * 60.0,
+      lastTickMinute: mins,
+      isRunning: false,
+    );
+    _syncMediaTelemetry(phase: next.phase, remainingSeconds: mins * 60, cycleCount: next.cycleCount);
+  }
+
+  /// Counts a focus session that ran out while the app was closed, once. The native service records it itself when
+  /// its end alarm fired (startedAt = end - target), so pending native sessions are imported first and checked.
+  Future<void> _recordFocusEndedWhileClosed(LiveSession saved, DateTime endsAt) async {
+    final db = _database;
+    if (db == null) return;
+    await importPendingNativeSessions();
+    final nativeStart = endsAt.subtract(Duration(minutes: saved.targetMinutes));
+    if (await db.hasFinishedFocusStartedNear(nativeStart)) return;
+    final startedAt = saved.startedAt ?? nativeStart;
+    await _recordFocus(
+      targetMinutes: saved.targetMinutes,
+      seconds: saved.targetMinutes * 60,
+      finished: true,
+      startedAt: startedAt,
+      taskId: Future<int?>.value(saved.taskId),
+    );
   }
 
   /// The rhythm last written to the database; nothing is written before [restoreProfile] has run, or the default
@@ -388,6 +584,12 @@ class ChronoDialController extends StateNotifier<TimerState> {
     }
     _focusLockController?.noteTimerActivity();
     _startClock();
+    _startNative();
+    _saveSession(state); // the session start and native id are set after the state change
+  }
+
+  /// Starts (or restarts in place) the native countdown for the dial as it stands: notification, widgets, end chime.
+  void _startNative() {
     _nativeSessionId = DateTime.now().microsecondsSinceEpoch;
     _backgroundService?.start(
       remainingSeconds: state.remainingSeconds,
@@ -469,16 +671,16 @@ class ChronoDialController extends StateNotifier<TimerState> {
 
   /// Records a focus session with the slip it counted for (top open slip when it started) and adds the time to that
   /// slip. The slip id is resolved from the database first, so the session row carries it (CSV, backup).
-  void _recordFocus({
+  Future<void> _recordFocus({
     required int targetMinutes,
     required int seconds,
     required bool finished,
     required DateTime startedAt,
     Future<int?>? taskId,
-  }) {
+  }) async {
     final db = _database;
     if (db == null) return;
-    (taskId ?? Future<int?>.value(null)).catchError((Object _) => null).then((id) {
+    await (taskId ?? Future<int?>.value(null)).catchError((Object _) => null).then((id) {
       if (id != null) db.addTaskFocus(id, seconds);
       return db.recordTimerSession(
         targetMinutes: targetMinutes,
@@ -702,17 +904,19 @@ class ChronoDialController extends StateNotifier<TimerState> {
     }
   }
 
-  ({PomodoroPhase phase, int cycleCount}) _nextPhaseAndCycle() {
+  ({PomodoroPhase phase, int cycleCount}) _nextPhaseAndCycle([PomodoroPhase? from, int? cycle]) {
     final maxCycles = state.profile.longBreakInterval;
-    switch (state.phase) {
+    final phase = from ?? state.phase;
+    final count = cycle ?? state.cycleCount;
+    switch (phase) {
       case PomodoroPhase.focus:
-        if (state.cycleCount < maxCycles) {
-          return (phase: PomodoroPhase.shortBreak, cycleCount: state.cycleCount);
+        if (count < maxCycles) {
+          return (phase: PomodoroPhase.shortBreak, cycleCount: count);
         } else {
-          return (phase: PomodoroPhase.longBreak, cycleCount: state.cycleCount);
+          return (phase: PomodoroPhase.longBreak, cycleCount: count);
         }
       case PomodoroPhase.shortBreak:
-        return (phase: PomodoroPhase.focus, cycleCount: (state.cycleCount + 1).clamp(1, maxCycles));
+        return (phase: PomodoroPhase.focus, cycleCount: (count + 1).clamp(1, maxCycles));
       case PomodoroPhase.longBreak:
         return (phase: PomodoroPhase.focus, cycleCount: 1);
     }
@@ -801,6 +1005,7 @@ final chronoDialProvider = StateNotifierProvider<ChronoDialController, TimerStat
   final preferencesController = ref.watch(deskPreferencesControllerProvider.notifier);
   final mediaService = ref.watch(mediaNotificationServiceProvider);
   final backgroundService = ref.watch(timerBackgroundServiceProvider);
+  final sessionStore = ref.watch(liveSessionStoreProvider);
   final controller = ChronoDialController(
     audioService,
     database,
@@ -808,6 +1013,7 @@ final chronoDialProvider = StateNotifierProvider<ChronoDialController, TimerStat
     preferencesController,
     mediaService,
     backgroundService,
+    sessionStore,
   );
   focusLockController.isTimerRunning = () => controller.mounted && controller.isCountingDown;
   focusLockController.onEngaged = () {
@@ -816,7 +1022,9 @@ final chronoDialProvider = StateNotifierProvider<ChronoDialController, TimerStat
   focusLockController.onReleasedByHand = () {
     if (controller.mounted) controller.pauseForLockdownRelease();
   };
-  controller.restoreProfile();
+  // The rhythm first: the restored session keeps its own time, and a session restored first would make the profile
+  // restore think the dial was already in use.
+  controller.restoreProfile().whenComplete(controller.restoreSession);
   return controller;
 });
 

@@ -28,6 +28,36 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-11 (ag) — The session survives the app being closed (tester bug report)  (status: committed; not built, not released)
+- Tester report: "many times I have lost the current session progress either when the app minimised or
+  accidentally cleared the app from recent". Cause: the dial (phase, cycle, time left, running/paused) lived only in
+  the Dart `ChronoDialController`. A swipe from recents destroys the Flutter engine; some phones (Oppo/Realme/
+  Xiaomi...) also kill the process in the background. On the next launch the dial stood at 25:00 focus 1/4; nothing
+  asked the native service (which on stock Android kept counting and rang at the end) or stored the session.
+- Fix: `lib/features/timer/domain/live_session.dart` (`LiveSession`, `FileLiveSessionStore` = `live_session.json`
+  in the app support folder, written atomically; `MemoryLiveSessionStore` for tests; `liveSessionStoreProvider`).
+  `ChronoDialController` (7th constructor arg = the store) saves the dial on every real change through a state
+  listener keyed on phase/cycle/target/running/end time (running: wall-clock end, moved only when it shifts > 3 s,
+  so nothing is written per second); `start()` saves again after it sets the session start and native id. Nothing
+  is written until `restoreSession()` has read the saved one (the profile restore at launch would overwrite it).
+  `restoreSession()` runs after `restoreProfile()` (provider) and only on an untouched dial:
+  - running, end ahead: keeps running; the native countdown's own time if the service outlived the app (same
+    session id), else wall clock and `_startNative()` restarts the service (notification, widgets, end chime);
+  - running, ended while closed (or the service reports its end): a focus is recorded once, after importing the
+    native pending sessions and checking `AppDatabase.hasFinishedFocusStartedNear(end - target)` (the service
+    records its own as startedAt = end - target); the dial stands on the next phase (long break after the last
+    cycle), not running, no chime;
+  - paused / standing: back as it was, the session's first start and slip kept (a later reset records the right
+    minutes).
+  Widget and notification actions that arrive while the app is opening wait for `sessionRestored`
+  (`app_widget_service.dart`), so RESUME does not start a fresh countdown over the restored one.
+- Not covered (needs the phone's own settings): a phone that force-stops the app on a swipe also cancels the end
+  alarm, so no chime at the end while closed; the dial is still right when the app is opened again. A one-time hint
+  to allow background activity on such phones could come later.
+- Tests: new `test/features/timer/session_restore_test.dart` (13). `flutter analyze` 0 issues, full suite 637 passed
+  (1 skipped).
+  Docs: `docs/zykl-summary/01_APP_ARCHITECTURE.md` §3 and §8.
+
 ## 2026-12-10 (af) — Monastic Lockdown runs the timer; the status lamp breathes, DARK-switch size  (status: committed `b82d58a`; dev-pro APK built 22:09 for the owner's phone test; not released)
 - Tester feedback (WhatsApp, via the owner; do not name the tester in public text without their consent):
   (1) the dot beside ZYKL should breathe while the timer runs, grey when paused/off, whatever the theme or Lockdown;
