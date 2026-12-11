@@ -256,6 +256,12 @@ void main() {
     _still('grid $key tasks', e, dark, _tasks);
     _still('grid $key vinyl', e, dark, _vinyl);
   });
+  // The metal ZYKL badge in the header (2026-12-11), on a standing dial: every edition, light and dark.
+  _editions.forEach((key, e) {
+    for (final dark in [true, false]) {
+      _still('badge $key ${dark ? 'dark' : 'light'}', e, dark, (s) => s.settle(1.5));
+    }
+  });
   _still('tasks walnut dark', HardwareEditionType.midCenturyWalnut, true, _tasks);
   _still('vinyl walnut dark', HardwareEditionType.midCenturyWalnut, true, _vinyl);
   _still('vinyl bauhaus light', HardwareEditionType.bauhausHeritage, false, _vinyl);

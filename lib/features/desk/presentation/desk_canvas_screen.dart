@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import '../../../app/scaled_layout.dart';
-import '../../../app/theme/takt_colors.dart';
-import '../../../app/theme/takt_typography.dart';
 import '../../../app/theme/theme_controller.dart';
 import '../../../core/review/review_prompter.dart';
 import '../../../core/review/survey_prompter.dart';
@@ -36,6 +34,7 @@ import 'widgets/master_console_landscape_layout.dart';
 import 'widgets/settings_rivet_button.dart';
 import 'widgets/timer_status_led.dart';
 import 'widgets/update_notice_plate.dart';
+import 'widgets/chassis_wordmark.dart';
 
 class DeskCanvasScreen extends ConsumerStatefulWidget {
   final Stream<GyroscopeEvent>? gyroscopeStream;
@@ -438,8 +437,8 @@ class _DeskCanvasScreenState extends ConsumerState<DeskCanvasScreen> {
                                             crossAxisAlignment: CrossAxisAlignment.stretch,
                                             children: [
                                               // Row 1: Header - Branding and Chassis Hardware Controls (Monastic + Theme Switch)
-                                              Padding(
-                                                padding: const EdgeInsets.only(bottom: 14.0),
+                                              const Padding(
+                                                padding: EdgeInsets.only(bottom: 14.0),
                                                 child: Row(
                                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -447,21 +446,11 @@ class _DeskCanvasScreenState extends ConsumerState<DeskCanvasScreen> {
                                                     Row(
                                                       mainAxisSize: MainAxisSize.min,
                                                       children: [
-                                                        const TimerStatusLed(),
-                                                        Text(
-                                                          'ZYKL',
-                                                          style: TaktTypography.controlLabel.copyWith(
-                                                            color: theme.hasDarkChassis
-                                                                ? TaktColors.warmBone.withValues(alpha: 0.85)
-                                                                : const Color(0xFF2C3038),
-                                                            letterSpacing: 2.0,
-                                                            fontSize: 12.0,
-                                                            fontWeight: FontWeight.w800,
-                                                          ),
-                                                        ),
+                                                        TimerStatusLed(),
+                                                        ChassisWordmark(fontSize: 12.0, letterSpacing: 2.0),
                                                       ],
                                                     ),
-                                                    const Row(
+                                                    Row(
                                                       mainAxisSize: MainAxisSize.min,
                                                       children: [
                                                         SettingsRivetButton(),

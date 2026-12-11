@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../app/theme/takt_colors.dart';
 import '../../../../app/theme/takt_typography.dart';
 import '../../../../app/theme/theme_controller.dart';
 import '../../../tasks/presentation/receipt_runner_widget.dart';
@@ -15,6 +14,7 @@ import '../../../../app/motion.dart';
 import '../../../../app/scaled_layout.dart';
 import 'instrument_selector_keys.dart';
 import 'update_notice_plate.dart';
+import 'chassis_wordmark.dart';
 
 /// MasterConsoleLandscapeLayout renders an expansive dual-pane Braun Studio console
 /// on tablets and landscape displays.
@@ -133,17 +133,7 @@ class _MasterConsoleLandscapeLayoutState extends ConsumerState<MasterConsoleLand
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const TimerStatusLed(),
-                        Text(
-                          'ZYKL',
-                          style: TaktTypography.controlLabel.copyWith(
-                            color: theme.hasDarkChassis
-                                ? TaktColors.warmBone.withValues(alpha: 0.85)
-                                : const Color(0xFF2C3038),
-                            letterSpacing: 2.2,
-                            fontSize: 13.0,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
+                        const ChassisWordmark(fontSize: 13.0, letterSpacing: 2.2),
                         const SizedBox(width: 10),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),

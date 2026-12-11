@@ -28,6 +28,16 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-11 (ai) — ZYKL wordmark as cut metal letters on the chassis (tester suggestion)  (status: committed; not built)
+- New `lib/features/desk/presentation/widgets/chassis_wordmark.dart` (`ChassisWordmark`, `BadgeMetal`): the face is
+  one `Text` under a `ShaderMask` metal gradient; a painter draws the side wall, lit top edge and cast shadow from the
+  same text layout (so `find.text('ZYKL')` still finds one). Chrome on every edition (dark horizon on light chassis
+  for legibility), polished brass / copper on those two editions. Same size as before, both portrait and landscape.
+- Stills: `film_capture/stills_test.dart` gains `badge <edition> <dark|light>`; comparison sheet
+  `build_outputs/badge_compare.png` (before/after steel, plus brass, copper, walnut, cream).
+- Tests: `test/features/desk/chassis_wordmark_test.dart` (2); desk + opening suites 86 green; analyze clean.
+- Tester reply drafted (English, casual). Not in the dev-pro APK of 16:24.
+
 ## 2026-12-11 (ah) — dev-pro APK built with the session fix  (status: built 16:24; not committed to git)
 - `build_outputs/zykl-developer-pro-universal.apk` (64.8 MB, `com.zykl.app.devpro`, 1.1.0+13) from 6174f9e: session
   restore, breathing status lamp, Monastic Lockdown ↔ timer. Built with `scripts/build_test_apks.sh developer-pro`.
