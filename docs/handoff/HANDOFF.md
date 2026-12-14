@@ -32,6 +32,9 @@
 - `build_outputs/zykl-playstore-release.aab` (63.8 MB) from 823df46: `com.zykl.app` 1.1.1 / vc 14, jarsigner verified,
   upload key `27:5B:8E:D7…`. This is the one to upload. The metal-badge build of 08:34 is archived in
   `build_outputs/previous/2026-12-14-v1.1.1-metal-badge/` (never uploaded). Tag `v1.1.1` moved to the release commit.
+- Play release notes (en-US, 474 chars), drafted 2026-12-14:
+  > ZYKL 1.1.1: your session stays put. Swipe the app away or let your phone close it, and the dial picks up where you left it: still running, paused, or moved on to the break, with the finished focus counted once.
+  > Also new: the status lamp beside ZYKL breathes while the timer runs, amber for focus and green for a break. Monastic Lockdown now starts your focus timer, and releasing it pauses. The ZYKL letters stand raised on the chassis, and the keys lose their bright glare.
 
 ## 2026-12-14 (am) — ZYKL wordmark matte, not metal (owner)  (status: committed; NOT in the 1.1.1 AAB of 08:34)
 - Owner saw (ai) on the phone: the metal shine looked wrong, "buat dop saja warnanya". `BadgeMetal.of` now gives one
