@@ -28,6 +28,15 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-14 (al) — v1.1.1 (versionCode 14) AAB built  (status: built; waiting for the owner's upload; tag `v1.1.1`)
+- `pubspec.yaml` 1.1.0+13 → 1.1.1+14. Built 08:34: `build_outputs/zykl-playstore-release.aab` (63.8 MB), `com.zykl.app`,
+  1.1.1 / vc 14, jarsigner verified, upload key `27:5B:8E:D7…`, obfuscated; Dart symbols
+  `build_outputs/symbols/1.1.1+14-aab/`. 1.1.0 AAB archived in `build_outputs/previous/2026-12-02-v1.1.0/`.
+- Contents since 1.1.0: session survives the app being closed (ag), breathing status lamp + Monastic Lockdown ↔ timer
+  (af), metal ZYKL badge (ai), keys without the glare (aj).
+- Tests: the full suite was not rerun before the build (two attempts made the PC hang; one stopped by the owner). Last
+  full run 637 green at 6174f9e; since then desk/opening/app/settings 308 green. Website changelog v1.1.1 not written.
+
 ## 2026-12-11 (ak) — dev-pro APK rebuilt  (status: built 20:18)
 - `build_outputs/zykl-developer-pro-universal.apk` (64.8 MB, 1.1.0+13) from a0fb25b: session fix, breathing lamp,
   lockdown ↔ timer, metal ZYKL badge (ai), keys without the glare (aj). Replaces the 16:24 build.
