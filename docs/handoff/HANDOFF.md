@@ -28,6 +28,12 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-14 (am) — ZYKL wordmark matte, not metal (owner)  (status: committed; NOT in the 1.1.1 AAB of 08:34)
+- Owner saw (ai) on the phone: the metal shine looked wrong, "buat dop saja warnanya". `BadgeMetal.of` now gives one
+  flat matte ink (dark #30343B on light chassis, bone #DAD6CD on dark), same in every edition; letters keep a short side
+  wall + soft shadow (thinner than before), no lit edge on dark. Sheet `build_outputs/badge_matte.png`.
+- The v1.1.1 AAB (al) still has the metal badge: rebuild it before uploading. Tag `v1.1.1` points at 2554405.
+
 ## 2026-12-14 (al) — v1.1.1 (versionCode 14) AAB built  (status: built; waiting for the owner's upload; tag `v1.1.1`)
 - `pubspec.yaml` 1.1.0+13 → 1.1.1+14. Built 08:34: `build_outputs/zykl-playstore-release.aab` (63.8 MB), `com.zykl.app`,
   1.1.1 / vc 14, jarsigner verified, upload key `27:5B:8E:D7…`, obfuscated; Dart symbols

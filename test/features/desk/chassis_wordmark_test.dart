@@ -2,21 +2,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:takt_desk/app/theme/hardware_edition.dart';
 import 'package:takt_desk/features/desk/presentation/widgets/chassis_wordmark.dart';
 
-/// Tester suggestion 2026-12-11: ZYKL as cut metal letters on the chassis, in the edition's metal.
+/// The ZYKL letters stand on the chassis in a matte ink (owner 2026-12-14: no metal shine).
 void main() {
-  test('brass and copper editions get their own metal, every other edition chrome', () {
-    final chromeLight = BadgeMetal.of(HardwareEditionType.industrialMonoSteel, dark: false);
-    final chromeDark = BadgeMetal.of(HardwareEditionType.industrialMonoSteel, dark: true);
-    final brass = BadgeMetal.of(HardwareEditionType.rawBrassPatina, dark: true);
-    final copper = BadgeMetal.of(HardwareEditionType.copperHearthAsh, dark: true);
-    expect(BadgeMetal.of(HardwareEditionType.midCenturyWalnut, dark: true).face, chromeDark.face);
-    expect(brass.face, isNot(chromeDark.face));
-    expect(copper.face, isNot(brass.face));
-    expect(chromeLight.face, isNot(chromeDark.face));
+  test('matte: the face is one flat ink, the same in every edition', () {
+    for (final dark in [true, false]) {
+      final steel = BadgeMetal.of(HardwareEditionType.industrialMonoSteel, dark: dark);
+      final face = steel.face.map((c) => c.computeLuminance()).toList();
+      expect((face.first - face.last).abs(), lessThan(0.05), reason: 'no shine across the letters');
+      expect(BadgeMetal.of(HardwareEditionType.rawBrassPatina, dark: dark).face, steel.face);
+    }
   });
 
-  test('on a light chassis the chrome carries a dark horizon so the letters read', () {
-    final face = BadgeMetal.of(HardwareEditionType.braunClassic, dark: false).face;
-    expect(face.map((c) => c.computeLuminance()).reduce((a, b) => a < b ? a : b), lessThan(0.05));
+  test('dark ink on a light chassis, light ink on a dark one', () {
+    expect(BadgeMetal.of(HardwareEditionType.braunClassic, dark: false).face.first.computeLuminance(), lessThan(0.1));
+    expect(BadgeMetal.of(HardwareEditionType.braunClassic, dark: true).face.first.computeLuminance(), greaterThan(0.5));
   });
 }
