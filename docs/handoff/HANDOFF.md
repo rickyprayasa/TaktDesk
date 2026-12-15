@@ -28,6 +28,19 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-16 (ao) — ZYKL wordmark as thin cut steel (tester mockup, owner pick)  (status: committed; NOT in any build yet)
+- Tester Braj sent an AI mockup: thin, wide-spaced letters "cut out of matte steel". Unlike our bold shiny metal
+  (rejected 12-14) it stays quiet, so we tried it: comparison sheet `build_outputs/wordmark_steel_compare.png`
+  (matte vs steel on indigo/classic dark, walnut/mono steel light). Owner picked the steel.
+- `chassis_wordmark.dart`: one finish now. w500, fontSize 13.2 portrait / 14.3 landscape (was 12/13 w900),
+  letterSpacing = 0.31 × fontSize. `BadgeMetal.of(dark:)` satin steel, soft band at 0.48–0.55 (no chrome horizon);
+  light chassis uses darker steel (face lum < 0.12) for contrast. Lit edge 0.12 dark / 0.35 light at −0.25s.
+  Same in every edition. Only the mockup's logo was taken, not its blue LEDs/glow.
+- Tests: `chassis_wordmark_test.dart` rewritten (satin spread < 0.25, contrast); desk/landscape/opening/smoke
+  suites 52 green. Final look: `build_outputs/wordmark_steel_final.png`.
+- The v1.1.1 AAB of 12-14 08:44 still has the MATTE wordmark. If it is not uploaded yet, rebuild before upload
+  (owner's call); otherwise this goes into the next release.
+
 ## 2026-12-14 (an) — v1.1.1 AAB rebuilt with the matte wordmark  (status: built 08:44; waiting for the owner's upload)
 - `build_outputs/zykl-playstore-release.aab` (63.8 MB) from 823df46: `com.zykl.app` 1.1.1 / vc 14, jarsigner verified,
   upload key `27:5B:8E:D7…`. This is the one to upload. The metal-badge build of 08:34 is archived in

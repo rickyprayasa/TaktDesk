@@ -256,7 +256,7 @@ void main() {
     _still('grid $key tasks', e, dark, _tasks);
     _still('grid $key vinyl', e, dark, _vinyl);
   });
-  // The metal ZYKL badge in the header (2026-12-11), on a standing dial: every edition, light and dark.
+  // The ZYKL badge in the header (thin steel since 2026-12-16), on a standing dial: every edition, light and dark.
   _editions.forEach((key, e) {
     for (final dark in [true, false]) {
       _still('badge $key ${dark ? 'dark' : 'light'}', e, dark, (s) => s.settle(1.5));

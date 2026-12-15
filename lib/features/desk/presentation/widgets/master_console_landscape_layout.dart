@@ -133,7 +133,7 @@ class _MasterConsoleLandscapeLayoutState extends ConsumerState<MasterConsoleLand
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const TimerStatusLed(),
-                        const ChassisWordmark(fontSize: 13.0, letterSpacing: 2.2),
+                        const ChassisWordmark(fontSize: 14.3),
                         const SizedBox(width: 10),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),

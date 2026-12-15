@@ -1,30 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../app/theme/hardware_edition.dart';
 import '../../../../app/theme/takt_typography.dart';
 import '../../../../app/theme/theme_controller.dart';
 
-/// The ZYKL wordmark as raised letters fixed straight onto the chassis, no plate (tester suggestion 2026-12-11).
-/// Matte ink (owner 2026-12-14: the metal shine looked wrong): each letter has a flat face, a short side wall below it
-/// and a soft shadow on the panel.
+/// The ZYKL wordmark as thin letters cut from steel and fixed straight onto the chassis, no plate (tester mockups
+/// 2026-12-11 and 2026-12-16; owner picked the thin steel 2026-12-16 after the bold shiny metal and the matte ink).
+/// Each letter has a satin face, a thin side wall below it and a soft shadow on the panel.
 ///
 /// The face is the only [Text] (so it reads and is found as 'ZYKL'); the wall, the lit top edge and the shadow are
 /// painted behind it from the same text layout.
 class ChassisWordmark extends ConsumerWidget {
-  const ChassisWordmark({super.key, this.fontSize = 12.0, this.letterSpacing = 2.0});
+  const ChassisWordmark({super.key, this.fontSize = 13.2});
 
   final double fontSize;
-  final double letterSpacing;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = ref.watch(chassisThemeProvider);
-    final metal = BadgeMetal.of(theme.edition.type, dark: theme.hasDarkChassis);
+    final metal = BadgeMetal.of(dark: theme.hasDarkChassis);
     final style = TaktTypography.controlLabel.copyWith(
       fontSize: fontSize,
-      letterSpacing: letterSpacing,
-      fontWeight: FontWeight.w900,
+      letterSpacing: fontSize * 0.31, // spread wide, like separate cut letters
+      fontWeight: FontWeight.w500,
       color: Colors.white,
       height: 1.0,
     );
@@ -67,24 +65,23 @@ class BadgeMetal {
   /// The shadow the letters cast on the panel.
   final Color shadow;
 
-  /// Matte (owner 2026-12-14: the metal shine looked wrong): one flat ink colour, the letters still stand a little off
-  /// the panel with a short side wall and a soft shadow. Same ink as the old flat wordmark, in every edition.
-  static BadgeMetal of(HardwareEditionType type, {required bool dark}) => dark
+  /// Satin steel, the same in every edition: a soft brushed band across the middle (no chrome horizon), a thin cut
+  /// edge and a faint lit top. Darker steel on light chassis so the letters keep their contrast.
+  static BadgeMetal of({required bool dark}) => dark
       ? BadgeMetal(
-          face: const [Color(0xFFDAD6CD), Color(0xFFD5D1C8)],
-          faceStops: const [0.0, 1.0],
-          wall: const Color(0xFF0E0F11).withValues(alpha: 0.9),
-          edge: Colors.transparent,
-          shadow: Colors.black.withValues(alpha: 0.55),
+          face: const [Color(0xFFD6D9DE), Color(0xFFBCC0C6), Color(0xFFB0B4BB), Color(0xFFC4C8CE)],
+          faceStops: const [0.0, 0.48, 0.55, 1.0],
+          wall: const Color(0xFF2B2E34),
+          edge: Colors.white.withValues(alpha: 0.12),
+          shadow: Colors.black.withValues(alpha: 0.6),
         )
       : BadgeMetal(
-          face: const [Color(0xFF30343B), Color(0xFF2A2E35)],
-          faceStops: const [0.0, 1.0],
-          wall: const Color(0xFF15171B),
-          edge: Colors.white.withValues(alpha: 0.6),
-          shadow: Colors.black.withValues(alpha: 0.22),
+          face: const [Color(0xFF5A5F67), Color(0xFF474C54), Color(0xFF3F444B), Color(0xFF4F545C)],
+          faceStops: const [0.0, 0.48, 0.55, 1.0],
+          wall: const Color(0xFF22262B),
+          edge: Colors.white.withValues(alpha: 0.35),
+          shadow: Colors.black.withValues(alpha: 0.25),
         );
-
 }
 
 class _BadgeBackPainter extends CustomPainter {
@@ -119,7 +116,7 @@ class _BadgeBackPainter extends CustomPainter {
     final s = scaler.scale(style.fontSize ?? 12) / 12; // depth grows with the letters
     _layer(canvas, metal.shadow, Offset(0.3 * s, 1.4 * s), blur: 1.1 * s); // cast on the panel
     _layer(canvas, metal.wall, Offset(0, 0.6 * s)); // side wall, a little below the face
-        if (metal.edge.a > 0) _layer(canvas, metal.edge, Offset(0, -0.4 * s)); // lit top edge
+    if (metal.edge.a > 0) _layer(canvas, metal.edge, Offset(0, -0.25 * s)); // lit top edge
   }
 
   @override

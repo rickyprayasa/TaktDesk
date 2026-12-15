@@ -447,7 +447,7 @@ class _DeskCanvasScreenState extends ConsumerState<DeskCanvasScreen> {
                                                       mainAxisSize: MainAxisSize.min,
                                                       children: [
                                                         TimerStatusLed(),
-                                                        ChassisWordmark(fontSize: 12.0, letterSpacing: 2.0),
+                                                        ChassisWordmark(),
                                                       ],
                                                     ),
                                                     Row(
