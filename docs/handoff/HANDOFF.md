@@ -38,10 +38,11 @@
   Same in every edition. Only the mockup's logo was taken, not its blue LEDs/glow.
 - Tests: `chassis_wordmark_test.dart` rewritten (satin spread < 0.25, contrast); desk/landscape/opening/smoke
   suites 52 green. Final look: `build_outputs/wordmark_steel_final.png`.
-- The v1.1.1 AAB of 12-14 08:44 still has the MATTE wordmark. If it is not uploaded yet, rebuild before upload
-  (owner's call); otherwise this goes into the next release.
+- The v1.1.1 AAB of 12-14 08:44 (MATTE wordmark, vc14) is ALREADY UPLOADED to Play (owner, 2026-12-16). A rebuild
+  at vc14 was started by mistake and stopped; the uploaded AAB is back in `build_outputs/`. The steel wordmark ships
+  in the next release, which needs a version bump (1.1.2+15 or higher).
 
-## 2026-12-14 (an) — v1.1.1 AAB rebuilt with the matte wordmark  (status: built 08:44; waiting for the owner's upload)
+## 2026-12-14 (an) — v1.1.1 AAB rebuilt with the matte wordmark  (status: built 08:44; UPLOADED to Play by the owner)
 - `build_outputs/zykl-playstore-release.aab` (63.8 MB) from 823df46: `com.zykl.app` 1.1.1 / vc 14, jarsigner verified,
   upload key `27:5B:8E:D7…`. This is the one to upload. The metal-badge build of 08:34 is archived in
   `build_outputs/previous/2026-12-14-v1.1.1-metal-badge/` (never uploaded). Tag `v1.1.1` moved to the release commit.
