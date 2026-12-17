@@ -65,12 +65,10 @@ class _TaktSettingsSheetState extends ConsumerState<TaktSettingsSheet> {
     final lifetimeStats =
         lifetimeStatsAsync.valueOrNull ?? const LifetimeFocusStats();
 
-    final bgColor =
-        isDark ? TaktColors.chassisObsidian : const Color(0xFFE3E0D8);
-    final panelBgColor =
-        isDark ? TaktColors.basaltSlate : const Color(0xFFEDEAE2);
-    final borderColor =
-        isDark ? TaktColors.slateBorder : TaktColors.lightChassisBorder;
+    // The edition's own colours (owner 2026-12-17): the sheet a step towards the module colour, panels the canvas.
+    final bgColor = themeState.sheetPanelColor;
+    final panelBgColor = themeState.sheetColor;
+    final borderColor = themeState.borderColor;
     final primaryTextColor =
         isDark ? TaktColors.warmBone : const Color(0xFF141618);
     final secondaryTextColor =

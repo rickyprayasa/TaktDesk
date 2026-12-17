@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/takt_colors.dart';
+import '../../../../app/theme/theme_controller.dart';
 import '../../domain/focus_analytics_models.dart';
 import '../../../../app/motion.dart';
 import '../../../../app/theme/widgets/hardware_well.dart';
 
 /// Industrial Dieter Rams-styled histogram presenting focus duration distribution.
-class FocusBarChartWidget extends StatelessWidget {
+class FocusBarChartWidget extends ConsumerWidget {
   final List<FocusBarData> bars;
   final bool isDark;
   final Color primaryTextColor;
@@ -31,7 +33,8 @@ class FocusBarChartWidget extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = ref.watch(chassisThemeProvider);
     if (bars.isEmpty) {
       return SizedBox(
         height: height,
@@ -54,8 +57,9 @@ class FocusBarChartWidget extends StatelessWidget {
     }
     if (maxVal == 0) maxVal = 60; // baseline scale 60m
 
-    final trackBg = isDark ? const Color(0xFF1B1E22) : const Color(0xFFDEDACF);
-    final trackBorder = isDark ? TaktColors.slateBorder : TaktColors.lightChassisBorder;
+    // Empty bar tracks in the edition's sheet colour, a touch off the well floor (2026-12-17).
+    final trackBg = Color.lerp(theme.sheetPanelColor, isDark ? Colors.black : Colors.white, isDark ? 0.25 : 0.12)!;
+    final trackBorder = theme.borderColor;
 
     // The chart sits in a recess of the panel; each day is a slot milled into its floor, the time a lit column in it.
     return HardwareWell(

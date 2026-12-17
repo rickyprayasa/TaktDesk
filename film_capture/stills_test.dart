@@ -232,6 +232,23 @@ void main() {
     await _shoot(s, 'store analytics classic dark');
   }));
 
+  // Settings and Analytics in each edition's own colours (2026-12-17).
+  for (final key in ['classic', 'walnut', 'carbon', 'indigo']) {
+    for (final dark in [true, false]) {
+      final th = dark ? 'dark' : 'light';
+      _still('sheetcolors analytics $key $th', _editions[key]!, dark, (s) async {
+        await s.settle(0.8);
+        unawaited(FocusAnalyticsDialog.show(s.tester.element(find.byType(DeskCanvasScreen))));
+        await s.settle(1.8);
+      });
+      _still('sheetcolors settings $key $th', _editions[key]!, dark, (s) async {
+        await s.settle(0.8);
+        await s.tester.tap(find.byIcon(Icons.tune).first);
+        await s.settle(1.8);
+      });
+    }
+  }
+
   // The opening, fully drawn (needle seated, lockup in), just before it hands over to the desk.
   for (final dark in [true, false]) {
     final name = 'opening classic ${dark ? 'dark' : 'light'}';

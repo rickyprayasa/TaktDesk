@@ -52,6 +52,13 @@ class ChassisThemeState {
 
   HardwareTextureType get textureType => edition.textureType;
 
+  /// Settings and Analytics sit in the edition's own colours (owner 2026-12-17), not one warm cream for every
+  /// edition: the sheet is the edition canvas, its panels lean towards the module colour. Light/dark follows the mode.
+  Color get sheetColor => canvasColor;
+
+  /// A step between the canvas and the module colour: panels read as set into the sheet without a hard jump.
+  Color get sheetPanelColor => Color.lerp(canvasColor, moduleChassisColor, 0.6)!;
+
   ChassisThemeState copyWith({
     bool? isDarkMode,
     HardwareEdition? edition,

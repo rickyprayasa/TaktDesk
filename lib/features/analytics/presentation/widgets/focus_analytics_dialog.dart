@@ -49,9 +49,9 @@ class FocusAnalyticsDialog extends ConsumerWidget {
     final dailyGoal = ref.watch(deskPreferencesControllerProvider.select((p) => p.dailyGoalCycles));
     final isPro = ref.watch(deskPreferencesControllerProvider.select((p) => p.isProSimulated));
 
-    final bgColor = isDark ? TaktColors.basaltSlate : const Color(0xFFEDEAE2);
-    final panelBg = isDark ? const Color(0xFF16191D) : const Color(0xFFE2DFD6);
-    final borderColor = isDark ? TaktColors.slateBorder : TaktColors.lightChassisBorder;
+    final bgColor = themeState.sheetColor;
+    final panelBg = themeState.sheetPanelColor;
+    final borderColor = themeState.borderColor;
     final primaryTextColor = isDark ? TaktColors.warmBone : const Color(0xFF141618);
     final secondaryTextColor = isDark ? const Color(0xFF9E9B93) : const Color(0xFF2D3139);
 
@@ -103,7 +103,7 @@ class FocusAnalyticsDialog extends ConsumerWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: HardwareWell.floor(isDark),
+                    colors: HardwareWell.floorOf(themeState),
                   ),
                   border: Border.all(color: borderColor, width: 0.8),
                   boxShadow: [

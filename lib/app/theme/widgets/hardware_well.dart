@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../takt_colors.dart';
+import '../theme_controller.dart';
 
 /// A recess milled into the panel, for readouts and instruments: a darker floor, a shadow cast by its top lip, and
 /// light catching its bottom lip. The counterpart of the raised keys: what is read sits in, what is pressed stands up.
-class HardwareWell extends StatelessWidget {
+class HardwareWell extends ConsumerWidget {
   final Widget child;
   final bool isDark;
   final EdgeInsetsGeometry padding;
@@ -22,19 +24,24 @@ class HardwareWell extends StatelessWidget {
     this.borderColor,
   });
 
-  /// The well's floor, top to bottom.
-  static List<Color> floor(bool isDark) =>
-      isDark ? const [Color(0xFF0D0F12), Color(0xFF16191D)] : const [Color(0xFFD3CFC5), Color(0xFFE2DFD6)];
+  /// The well's floor, top to bottom: the edition's sheet panel colour sunk a little (2026-12-17; it was one warm grey
+  /// for every edition, which clashed inside the cool Carbon and Indigo sheets).
+  static List<Color> floorOf(ChassisThemeState theme) {
+    final s = theme.sheetPanelColor;
+    final dark = theme.isDarkMode;
+    return [Color.lerp(s, Colors.black, dark ? 0.45 : 0.08)!, Color.lerp(s, Colors.black, dark ? 0.2 : 0.02)!];
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = ref.watch(chassisThemeProvider);
     final r = BorderRadius.circular(radius);
     return Container(
       height: height,
       decoration: BoxDecoration(
         borderRadius: r,
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: floor(isDark)),
-        border: Border.all(color: borderColor ?? (isDark ? TaktColors.slateBorder : TaktColors.lightChassisBorder), width: 0.8),
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: floorOf(theme)),
+        border: Border.all(color: borderColor ?? theme.borderColor, width: 0.8),
         boxShadow: [
           // the panel's edge below the recess, catching the light
           BoxShadow(color: Colors.white.withValues(alpha: isDark ? 0.05 : 0.65), offset: const Offset(0, 0.8)),
