@@ -42,7 +42,8 @@
   READY/FOCUS/BREAK, dial now has a crown, lit bezel, shadow and a faint elapsed sweep. Focus Strip: lamp, READY or
   FOCUS + countdown, LEDs, key. Task Dispenser: chassis like the others with the paper slip inset, five ruled lines
   (empty ones stay as lines), "+ ADD TASK" key opens the tasks.
-- Verify on a device/emulator in light and dark editions before release (needs a dev APK; owner decides).
+- Verify on a device/emulator in light and dark editions before release. Dev-pro APK built 2026-12-17 07:59 from
+  47e47ba (`build_outputs/zykl-developer-pro-universal.apk`, copy in Dropbox `ZYKL Dev/ZYKL-Dev-2026-12-17-0759.apk`).
 
 ## 2026-12-16 (ao) — ZYKL wordmark as thin cut steel (tester mockup, owner pick)  (status: committed; NOT in any build yet)
 - Tester Braj sent an AI mockup: thin, wide-spaced letters "cut out of matte steel". Unlike our bold shiny metal
