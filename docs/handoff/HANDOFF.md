@@ -28,6 +28,22 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-17 (as) — v1.1.2 AAB built (widgets, edition-coloured sheets, steel wordmark)  (status: built 09:45; waiting for the owner's upload)
+- 1.1.1+14 is live/uploaded, so this is **1.1.2+15** (commit 075b4b8, tag v1.1.2). AAB
+  `build_outputs/zykl-playstore-release.aab` 63,793,721 bytes, 2026-12-17 09:45: jar verified, upload key
+  SHA256 27:5B:8E:D7…, manifest 1.1.2 / com.zykl.app. The 1.1.1 AAB moved to `build_outputs/previous/2026-12-14-v1.1.1/`.
+- Contains (ao) steel wordmark, (ap) widget redesign, (aq) widget textures, (ar) edition-coloured Settings/Analytics.
+  Owner checked them on his phone with the 09:26 dev APK ("sudah mantap"). No full test run (the PC hangs); targeted
+  suites green.
+- Play release notes (en-US, 468 chars):
+
+```
+<en-US>
+ZYKL 1.1.2: the home-screen widgets are rebuilt to match the app. Each one now wears your edition's finish, walnut grain, brushed steel or carbon, with the same status lamp (amber for focus, green for a break), real START and PAUSE keys, and text that no longer gets cut off. The Console widget counts down while a session runs.
+Settings and Focus Analytics now take on your edition's colours, light or dark. And the ZYKL letters on the chassis are now thin cut steel.
+</en-US>
+```
+
 ## 2026-12-17 (ar) — Settings and Analytics in each edition's own colours  (status: committed; not in a build yet)
 - Owner asked whether editions should restyle the rest of the UI. Agreed scope: surfaces follow the edition and the
   light/dark mode; NO texture behind text (legibility); the edition preview cards keep their own colours.
