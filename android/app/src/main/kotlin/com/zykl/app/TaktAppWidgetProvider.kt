@@ -98,34 +98,40 @@ class TaktAppWidgetProvider : AppWidgetProvider() {
             val status = liveStatus(prefs)
 
             val views = RemoteViews(context.packageName, R.layout.takt_appwidget_2x2)
-            WidgetTheme.load(context).apply(
+            val theme = WidgetTheme.load(context)
+            theme.apply(
                 views, R.id.widget_root,
-                textIds = intArrayOf(R.id.theme_text_1, R.id.widget_cycles_text),
-                mutedIds = intArrayOf(R.id.theme_muted_1, R.id.widget_minutes_text, R.id.theme_muted_2),
-                accentIds = intArrayOf(R.id.widget_status_text),
-                dividerIds = intArrayOf(R.id.theme_divider_1, R.id.theme_divider_2),
+                textIds = intArrayOf(R.id.theme_text_1, R.id.widget_cycles_text, R.id.widget_status_chrono),
+                mutedIds = intArrayOf(R.id.theme_muted_1, R.id.widget_caption_text, R.id.widget_minutes_text),
+                dividerIds = intArrayOf(R.id.theme_divider_1),
             )
+            theme.dressKeys(views, R.id.widget_status_text)
+            views.setImageViewResource(R.id.widget_lamp, theme.lamp(status))
 
-            // Update text telemetries
-            views.setTextViewText(R.id.widget_cycles_text, "TODAY: $cycles / $target CYCLES")
-            views.setTextViewText(R.id.widget_minutes_text, "$minutes MIN FOCUSED")
-            
-            val statusDisplay = when (status) {
-                "FOCUS" -> "STATUS: [ ⏸ PAUSE ]"
-                "BREAK" -> "STATUS: [ ⏸ BREAK ]"
-                else -> "STATUS: [ ▶ START ]"
+            // Readout: while a phase runs, its countdown (the launcher ticks the Chronometer itself); otherwise today's cycles.
+            val endElapsed = prefs.getLong(KEY_END_ELAPSED, 0L)
+            val running = status == "FOCUS" || status == "BREAK"
+            if (running && endElapsed > android.os.SystemClock.elapsedRealtime()) {
+                views.setChronometer(R.id.widget_status_chrono, endElapsed, null, true)
+                views.setChronometerCountDown(R.id.widget_status_chrono, true)
+                views.setViewVisibility(R.id.widget_status_chrono, android.view.View.VISIBLE)
+                views.setViewVisibility(R.id.widget_cycles_text, android.view.View.GONE)
+                views.setTextViewText(R.id.widget_caption_text, "LEFT")
+            } else {
+                views.setChronometer(R.id.widget_status_chrono, android.os.SystemClock.elapsedRealtime(), null, false)
+                views.setViewVisibility(R.id.widget_status_chrono, android.view.View.GONE)
+                views.setViewVisibility(R.id.widget_cycles_text, android.view.View.VISIBLE)
+                views.setTextViewText(R.id.widget_cycles_text, "$cycles/$target")
+                views.setTextViewText(R.id.widget_caption_text, "CYCLES TODAY")
             }
-            views.setTextViewText(R.id.widget_status_text, statusDisplay)
-
-            // Update 4 Micro-LED drawables
-            val activeLed = R.drawable.ic_widget_led_amber
-            val dimLed = R.drawable.ic_widget_led_dim
+            views.setTextViewText(R.id.theme_muted_1, if (running) status else "READY")
+            views.setTextViewText(R.id.widget_minutes_text, "$minutes MIN")
+            views.setTextViewText(R.id.widget_status_text, theme.actionLabel(status))
 
             val lit = litLeds(cycles, target)
-            views.setImageViewResource(R.id.led_1, if (lit >= 1) activeLed else dimLed)
-            views.setImageViewResource(R.id.led_2, if (lit >= 2) activeLed else dimLed)
-            views.setImageViewResource(R.id.led_3, if (lit >= 3) activeLed else dimLed)
-            views.setImageViewResource(R.id.led_4, if (lit >= 4) activeLed else dimLed)
+            intArrayOf(R.id.led_1, R.id.led_2, R.id.led_3, R.id.led_4).forEachIndexed { i, id ->
+                views.setImageViewResource(id, theme.cycleLed(lit > i))
+            }
 
             // 1. Direct interactive action on STATUS button to toggle timer
             val toggleTimerIntent = Intent(context, WidgetActionReceiver::class.java).apply {

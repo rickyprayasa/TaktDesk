@@ -37,18 +37,20 @@ class TaktFocusStripWidgetProvider : AppWidgetProvider() {
             val remainingSeconds = prefs.getInt(TaktAppWidgetProvider.KEY_REMAINING_SECONDS, 0)
 
             val views = RemoteViews(context.packageName, R.layout.takt_appwidget_focus_strip_4x1)
-            WidgetTheme.load(context).apply(
+            val theme = WidgetTheme.load(context)
+            theme.apply(
                 views, R.id.widget_root,
                 textIds = intArrayOf(R.id.widget_status_text, R.id.widget_status_chrono),
                 mutedIds = intArrayOf(R.id.theme_muted_1, R.id.widget_cycles_text),
-                accentIds = intArrayOf(R.id.widget_action_btn),
             )
+            theme.dressKeys(views, R.id.widget_action_btn)
+            views.setImageViewResource(R.id.widget_lamp, theme.lamp(status))
 
-            // Running: "FOCUS // " + a Chronometer the launcher counts down itself (no per-second updates).
+            // Running: "FOCUS " + a Chronometer the launcher counts down itself (no per-second updates).
             val endElapsed = prefs.getLong(TaktAppWidgetProvider.KEY_END_ELAPSED, 0L)
             val running = (status == "FOCUS" || status == "BREAK")
             if (running && endElapsed > SystemClock.elapsedRealtime()) {
-                views.setTextViewText(R.id.widget_status_text, "$status // ")
+                views.setTextViewText(R.id.widget_status_text, "$status ")
                 views.setChronometer(R.id.widget_status_chrono, endElapsed, null, true)
                 views.setChronometerCountDown(R.id.widget_status_chrono, true)
                 views.setViewVisibility(R.id.widget_status_chrono, View.VISIBLE)
@@ -57,30 +59,19 @@ class TaktFocusStripWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.widget_status_chrono, View.GONE)
                 val statusText = if (running) {
                     // No end time known (e.g. the app pushed the state): fall back to the static mm:ss.
-                    String.format("%s // %02d:%02d", status, remainingSeconds / 60, remainingSeconds % 60)
+                    String.format(java.util.Locale.ROOT, "%s %02d:%02d", status, remainingSeconds / 60, remainingSeconds % 60)
                 } else {
-                    "STANDBY // READY"
+                    "READY"
                 }
                 views.setTextViewText(R.id.widget_status_text, statusText)
             }
-            views.setTextViewText(R.id.widget_cycles_text, "$cycles/$target CYC")
+            views.setTextViewText(R.id.widget_cycles_text, "$cycles/$target")
+            views.setTextViewText(R.id.widget_action_btn, theme.actionLabel(status))
 
-            // Action button text
-            val actionText = when (status) {
-                "FOCUS" -> "[ ⏸ PAUSE ]"
-                "BREAK" -> "[ ⏸ BREAK ]"
-                else -> "[ START ➔ ]"
-            }
-            views.setTextViewText(R.id.widget_action_btn, actionText)
-
-            // Update 4 Micro-LEDs
-            val activeLed = R.drawable.ic_widget_led_amber
-            val dimLed = R.drawable.ic_widget_led_dim
             val lit = TaktAppWidgetProvider.litLeds(cycles, target)
-            views.setImageViewResource(R.id.led_1, if (lit >= 1) activeLed else dimLed)
-            views.setImageViewResource(R.id.led_2, if (lit >= 2) activeLed else dimLed)
-            views.setImageViewResource(R.id.led_3, if (lit >= 3) activeLed else dimLed)
-            views.setImageViewResource(R.id.led_4, if (lit >= 4) activeLed else dimLed)
+            intArrayOf(R.id.led_1, R.id.led_2, R.id.led_3, R.id.led_4).forEachIndexed { i, id ->
+                views.setImageViewResource(id, theme.cycleLed(lit > i))
+            }
 
             // 1. Direct interactive action on [ START ➔ ] / [ ⏸ PAUSE ] button without opening app
             val toggleTimerIntent = Intent(context, WidgetActionReceiver::class.java).apply {

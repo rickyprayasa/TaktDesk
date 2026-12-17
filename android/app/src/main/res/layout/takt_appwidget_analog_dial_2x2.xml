@@ -1,111 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Redesigned 2026-12-17: the app's hardware look (chassis with light from above, glass status lamp, keys). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_chassis_bg"
-    android:orientation="vertical"
-    android:padding="12dp"
-    android:gravity="center_horizontal">
+    android:background="@drawable/widget_chassis_bg">
 
-    <!-- Header: Braun Monastic Console (Top touch zone to open app) -->
-    <FrameLayout
-        android:id="@+id/widget_launch_zone"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+    <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+        android:src="@drawable/widget_chassis_sheen" android:scaleType="fitXY" android:importantForAccessibility="no" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:padding="12dp" android:gravity="center_horizontal">
 
-            <TextView
-        android:id="@+id/theme_text_1"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="ZYKL"
-                android:textColor="#F2EFE9"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.08"
-                android:fontFamily="monospace" />
-
-            <TextView
-        android:id="@+id/theme_muted_1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="CHRONOMETER"
-                android:textColor="#8E8E93"
-                android:textSize="8sp"
-                android:letterSpacing="0.05"
-                android:fontFamily="monospace" />
+        <LinearLayout android:id="@+id/widget_launch_zone" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:id="@+id/widget_lamp" android:layout_width="18dp" android:layout_height="18dp"
+                android:src="@drawable/widget_lamp_off_dark" android:scaleType="fitCenter" android:contentDescription="Timer status lamp" />
+            <TextView android:id="@+id/theme_text_1" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginStart="5dp" android:text="ZYKL" android:textColor="#F2EFE9"
+                android:textSize="11sp" android:fontFamily="sans-serif-medium" android:letterSpacing="0.32" android:maxLines="1" />
+            <TextView android:id="@+id/theme_muted_1" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="READY" android:textColor="#8E8E93" android:textSize="9sp" android:letterSpacing="0.1"
+                android:fontFamily="monospace" android:maxLines="1" />
         </LinearLayout>
-    </FrameLayout>
 
-    <FrameLayout
-        android:id="@+id/theme_divider_1"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="5dp"
-        android:layout_marginBottom="6dp"
-        android:background="@drawable/widget_divider" />
+        <!-- The dial: tap starts or pauses -->
+        <ImageView android:id="@+id/widget_dial_image" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:layout_marginTop="4dp" android:layout_marginBottom="6dp" android:scaleType="fitCenter"
+            android:src="@drawable/widget_dial_standby_face" android:contentDescription="Analog dial, tap to start or pause" />
 
-    <!-- Center: Pure Analog Chronometer Dial Face (Interactive: tap toggles timer) -->
-    <ImageView
-        android:id="@+id/widget_dial_image"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_gravity="center"
-        android:scaleType="fitCenter"
-        android:src="@drawable/widget_dial_standby_face"
-        android:contentDescription="Analog chronometer face" />
-
-    <FrameLayout
-        android:id="@+id/theme_divider_2"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="5dp"
-        android:background="@drawable/widget_divider" />
-
-    <!-- Footer: STATUS and OPEN glyph -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
-
-        <TextView
-            android:id="@+id/widget_status_text"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="STATUS: [ ▶ START ]"
-            android:textColor="#FF9E00"
-            android:textSize="9sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.05"
-            android:fontFamily="monospace" />
-
-        <TextView
-        android:id="@+id/theme_muted_2"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="OPEN ↗"
-            android:textColor="#8E8E93"
-            android:textSize="9sp"
-            android:textStyle="bold"
-            android:fontFamily="monospace" />
+        <TextView android:id="@+id/widget_status_text" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:background="@drawable/widget_key_dark" android:paddingStart="14dp" android:paddingEnd="14dp"
+            android:paddingTop="6dp" android:paddingBottom="7.5dp" android:minWidth="72dp" android:gravity="center"
+            android:text="START" android:textColor="#F2EFE9" android:textSize="10sp" android:textStyle="bold"
+            android:fontFamily="monospace" android:letterSpacing="0.12" android:maxLines="1" android:contentDescription="Start or pause the timer" />
     </LinearLayout>
-
-    <!-- Legacy text badge kept hidden so existing layout references don't break -->
-    <TextView
-        android:id="@+id/widget_time_badge"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone" />
-
-</LinearLayout>
+</FrameLayout>

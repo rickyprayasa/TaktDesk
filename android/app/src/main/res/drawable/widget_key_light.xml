@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A hardware key on a light widget chassis: a drop below, a pale body, a soft rim. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:top="1.5dp">
+        <shape><solid android:color="#40000000" /><corners android:radius="7dp" /></shape>
+    </item>
+    <item android:bottom="1.5dp">
+        <shape>
+            <gradient android:angle="270" android:startColor="#FFFFFF" android:endColor="#DCD8CE" />
+            <stroke android:width="1dp" android:color="#33000000" />
+            <corners android:radius="7dp" />
+        </shape>
+    </item>
+</layer-list>

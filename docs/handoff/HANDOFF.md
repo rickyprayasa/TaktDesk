@@ -28,6 +28,22 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-17 (ap) — Home-screen widgets redesigned in the app's hardware look (tester: "just raw")  (status: committed; Kotlin compiles; NOT yet seen on a device)
+- Problems in the tester's screenshot: footer "STATUS: [ ▶ START ]" wrapped to two lines on the 2x2 Chronometer and
+  was nearly invisible (it used the edition's pale filament colour on a light chassis), flat tinted boxes, the Task
+  Dispenser on a different beige, half-empty Console and Task Dispenser.
+- All four widgets: chassis + `widget_chassis_sheen` overlay (light from above; a tint would flatten gradients), the
+  glass status lamp in the header (`widget_lamp_{off,focus,break}_{dark,light}`, same colours as the app: off/amber/
+  green), cycle LEDs as the same lamp, "ZYKL" spaced sans like the wordmark, and a real key (`widget_key_dark/light`)
+  with plain START / PAUSE in the readable text colour. Helpers in `WidgetTheme`: `lamp()`, `cycleLed()`,
+  `dressKeys()`, `actionLabel()`.
+- Console 2x2: big readout = today's cycles ("0/4", CYCLES TODAY) or the running countdown (Chronometer, LEFT);
+  header right READY/FOCUS/BREAK; key + "N MIN" footer. Chronometer 2x2: key only in the footer (no wrap), header
+  READY/FOCUS/BREAK, dial now has a crown, lit bezel, shadow and a faint elapsed sweep. Focus Strip: lamp, READY or
+  FOCUS + countdown, LEDs, key. Task Dispenser: chassis like the others with the paper slip inset, five ruled lines
+  (empty ones stay as lines), "+ ADD TASK" key opens the tasks.
+- Verify on a device/emulator in light and dark editions before release (needs a dev APK; owner decides).
+
 ## 2026-12-16 (ao) — ZYKL wordmark as thin cut steel (tester mockup, owner pick)  (status: committed; NOT in any build yet)
 - Tester Braj sent an AI mockup: thin, wide-spaced letters "cut out of matte steel". Unlike our bold shiny metal
   (rejected 12-14) it stays quiet, so we tried it: comparison sheet `build_outputs/wordmark_steel_compare.png`

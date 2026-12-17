@@ -55,10 +55,12 @@ class TaktAnalogDialWidgetProvider : AppWidgetProvider() {
             theme.apply(
                 views, R.id.widget_root,
                 textIds = intArrayOf(R.id.theme_text_1),
-                mutedIds = intArrayOf(R.id.theme_muted_1, R.id.theme_muted_2),
-                accentIds = intArrayOf(R.id.widget_status_text),
-                dividerIds = intArrayOf(R.id.theme_divider_1, R.id.theme_divider_2),
+                mutedIds = intArrayOf(R.id.theme_muted_1),
             )
+            theme.dressKeys(views, R.id.widget_status_text)
+            views.setImageViewResource(R.id.widget_lamp, theme.lamp(status))
+            val running = status == "FOCUS" || status == "BREAK"
+            views.setTextViewText(R.id.theme_muted_1, if (running) status else "READY")
 
             // Crisp circular bitmap sized to the widget (it can be resized from 2x2 up)
             val dialBitmap = renderAnalogDial(
@@ -66,13 +68,7 @@ class TaktAnalogDialWidgetProvider : AppWidgetProvider() {
             )
             views.setImageViewBitmap(R.id.widget_dial_image, dialBitmap)
 
-            // Update bottom status telemetry
-            val statusDisplay = when (status) {
-                "FOCUS" -> "STATUS: [ ⏸ PAUSE ]"
-                "BREAK" -> "STATUS: [ ⏸ BREAK ]"
-                else -> "STATUS: [ ▶ START ]"
-            }
-            views.setTextViewText(R.id.widget_status_text, statusDisplay)
+            views.setTextViewText(R.id.widget_status_text, theme.actionLabel(status))
 
             // 1. Direct interactive action: Tapping clock dial or status button toggles timer in background
             val toggleIntent = Intent(context, WidgetActionReceiver::class.java).apply {
@@ -130,7 +126,7 @@ class TaktAnalogDialWidgetProvider : AppWidgetProvider() {
             canvas.scale(sizePx / 320f, sizePx / 320f)
             val size = 320
             val center = size / 2f
-            val radius = size * 0.48f
+            val radius = size * 0.44f // room for the crown above and the shadow below
 
             // Paints
             val bezelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -187,13 +183,47 @@ class TaktAnalogDialWidgetProvider : AppWidgetProvider() {
                 style = Paint.Style.FILL
             }
 
-            // 1. Draw outer bezel ring
+            // 1. Crown at 12 o'clock (as on the app's dial), then the bezel: a soft drop shadow, a ring lit from above.
+            val crownW = 30f; val crownTop = center - radius - 10f
+            val crownPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = android.graphics.LinearGradient(center - crownW / 2, 0f, center + crownW / 2, 0f,
+                    intArrayOf(Color.parseColor("#2A2D33"), Color.parseColor("#8A8F98"), Color.parseColor("#2A2D33")), null,
+                    android.graphics.Shader.TileMode.CLAMP)
+            }
+            canvas.drawRoundRect(center - crownW / 2, crownTop, center + crownW / 2, center - radius + 6f, 4f, 4f, crownPaint)
+            val knurl = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(70, 0, 0, 0); strokeWidth = 1.2f }
+            var kx = center - crownW / 2 + 4f
+            while (kx < center + crownW / 2 - 2f) { canvas.drawLine(kx, crownTop + 2f, kx, center - radius + 2f, knurl); kx += 4f }
+
+            val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(if (theme.dark) 110 else 60, 0, 0, 0)
+                maskFilter = android.graphics.BlurMaskFilter(8f, android.graphics.BlurMaskFilter.Blur.NORMAL)
+            }
+            canvas.drawCircle(center, center + 4f, radius, shadowPaint)
+            bezelPaint.shader = android.graphics.LinearGradient(0f, center - radius, 0f, center + radius,
+                if (theme.dark) intArrayOf(Color.parseColor("#4A4E56"), Color.parseColor("#1C1E22"), Color.parseColor("#0E0F12"))
+                else intArrayOf(Color.parseColor("#FFFFFF"), Color.parseColor("#C9C5BB"), Color.parseColor("#8F8A80")),
+                floatArrayOf(0f, 0.55f, 1f), android.graphics.Shader.TileMode.CLAMP)
             canvas.drawCircle(center, center, radius, bezelPaint)
             canvas.drawCircle(center, center, radius, bezelStrokePaint)
 
-            // 2. Draw inner face
+            // 2. Inner face, sunk into the bezel: a thin dark seat ring, then the warm bone face.
             val innerRadius = radius * 0.88f
+            canvas.drawCircle(center, center, innerRadius + 2.5f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.argb(if (theme.dark) 200 else 90, 0, 0, 0)
+            })
             canvas.drawCircle(center, center, innerRadius, facePaint)
+
+            // Elapsed share of the phase as a faint sweep under the ticks, in the needle colour.
+            if (status == "FOCUS" || status == "BREAK") {
+                val total = targetMinutes * 60
+                val done = if (total > 0) (total - remainingSeconds).coerceIn(0, total).toFloat() / total else 0f
+                val sweep = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = theme.needle; alpha = 46; style = Paint.Style.FILL
+                }
+                val r = innerRadius - 2f
+                canvas.drawArc(center - r, center - r, center + r, center + r, -90f, done * 360f, true, sweep)
+            }
 
             // 3. Draw 60 ticks
             for (i in 0 until 60) {

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-widget pilot lamp, the same glass lamp as the app's status lamp: glow, bezel, lens. 18dp with 3dp for the glow. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="18dp" android:height="18dp">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="50%" android:centerX="0.5" android:centerY="0.5"
+                android:startColor="#8C4D5D4B" android:centerColor="#334D5D4B" android:endColor="#00000000" />
+        </shape>
+    </item>
+    <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp">
+        <shape android:shape="oval">
+            <gradient android:angle="315" android:startColor="#6E737C" android:endColor="#24272C" />
+        </shape>
+    </item>
+    <item android:left="4.7dp" android:top="4.7dp" android:right="4.7dp" android:bottom="4.7dp">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="70%" android:centerX="0.35" android:centerY="0.33"
+                android:startColor="#D3D6D2" android:centerColor="#4D5D4B" android:endColor="#323C31" />
+        </shape>
+    </item>
+</layer-list>

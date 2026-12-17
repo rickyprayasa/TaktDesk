@@ -41,6 +41,15 @@ class TaktTaskDispenserWidgetProvider : AppWidgetProvider() {
             }
 
             val views = RemoteViews(context.packageName, R.layout.takt_appwidget_task_dispenser_4x2)
+            // Same chassis, lamp and key as the other widgets; the list itself stays thermal paper in every theme.
+            val theme = WidgetTheme.load(context)
+            theme.apply(
+                views, R.id.widget_root,
+                textIds = intArrayOf(R.id.theme_text_1),
+                mutedIds = intArrayOf(R.id.widget_quota_text),
+            )
+            theme.dressKeys(views, R.id.widget_footer_action)
+            views.setImageViewResource(R.id.widget_lamp, theme.lamp(TaktAppWidgetProvider.liveStatus(prefs)))
 
             val rowIds = intArrayOf(R.id.task_row_1, R.id.task_row_2, R.id.task_row_3, R.id.task_row_4, R.id.task_row_5)
             val checkIds = intArrayOf(R.id.task_check_1, R.id.task_check_2, R.id.task_check_3, R.id.task_check_4, R.id.task_check_5)
@@ -60,7 +69,7 @@ class TaktTaskDispenserWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            views.setTextViewText(R.id.widget_footer_action, "[ + OPEN ROTARY DISPENSER ↗ ]")
+            views.setTextViewText(R.id.widget_footer_action, "+ ADD TASK")
 
             val totalCount = jsonArray.length()
             var completedCount = 0
@@ -115,11 +124,15 @@ class TaktTaskDispenserWidgetProvider : AppWidgetProvider() {
                     views.setViewVisibility(rowIds[0], View.VISIBLE)
                     views.setTextViewText(checkIds[0], "[ ]")
                     views.setTextColor(checkIds[0], Color.parseColor("#73716B"))
-                    views.setTextViewText(titleIds[0], "NO ACTIVE TASKS // TAP TO DISPENSE")
+                    views.setTextViewText(titleIds[0], "NO TASKS YET, TAP TO ADD ONE")
                     views.setTextColor(titleIds[0], Color.parseColor("#73716B"))
                     views.setOnClickPendingIntent(rowIds[0], openAppPendingIntent)
                 } else {
-                    views.setViewVisibility(rowIds[i], View.GONE)
+                    // An empty ruled line of the slip, so the paper reads as paper, not as a gap.
+                    views.setViewVisibility(rowIds[i], View.VISIBLE)
+                    views.setTextViewText(checkIds[i], "")
+                    views.setTextViewText(titleIds[i], "")
+                    views.setOnClickPendingIntent(rowIds[i], openAppPendingIntent)
                 }
             }
 

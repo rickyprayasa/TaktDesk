@@ -90,4 +90,28 @@ data class WidgetTheme(
         accentIds.forEach { views.setTextColor(it, accent) }
         dividerIds.forEach { views.setInt(it, "setBackgroundColor", border) }
     }
+
+    /** The hardware key behind a widget button, matching the chassis. */
+    val keyBackground: Int get() = if (dark) R.drawable.widget_key_dark else R.drawable.widget_key_light
+
+    /** The status lamp, as in the app: dark on standby or pause, amber while focus runs, green while a break runs. */
+    fun lamp(status: String): Int = when (status) {
+        "FOCUS" -> if (dark) R.drawable.widget_lamp_focus_dark else R.drawable.widget_lamp_focus_light
+        "BREAK" -> if (dark) R.drawable.widget_lamp_break_dark else R.drawable.widget_lamp_break_light
+        else -> if (dark) R.drawable.widget_lamp_off_dark else R.drawable.widget_lamp_off_light
+    }
+
+    /** Keys get the chassis-matched key face and the readable text colour (not the edition's pale filament). */
+    fun dressKeys(views: RemoteViews, vararg keyIds: Int) {
+        keyIds.forEach {
+            views.setInt(it, "setBackgroundResource", keyBackground)
+            views.setTextColor(it, text)
+        }
+    }
+
+    /** One of the four daily-cycle LEDs: the same glass lamp, lit amber or dark. */
+    fun cycleLed(lit: Boolean): Int = lamp(if (lit) "FOCUS" else "STANDBY")
+
+    /** Button label for the toggle: what a tap will do. Plain words: glyphs like ⏸ can fall back to colour emoji. */
+    fun actionLabel(status: String): String = if (status == "FOCUS" || status == "BREAK") "PAUSE" else "START"
 }
