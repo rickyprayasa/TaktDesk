@@ -36,7 +36,7 @@
 - `ChassisThemeState.sheetColor` (= canvas) and `sheetPanelColor` (canvas→module 0.6). Analytics: dialog = sheet,
   panels = sheetPanel, border = edition border. Settings: sheet = sheetPanel, panels = sheet. `HardwareWell` is now a
   ConsumerWidget with `floorOf(theme)` (sheetPanel sunk 8% light / 45% dark; border = edition border); analytics bar
-  tracks follow it. Accents (amber ink) unchanged on purpose.
+  tracks follow it. Accents (amber ink) unchanged on purpose. Dev-pro APK built 2026-12-17 09:26 from 361cc49.
 - Stills `sheetcolors analytics|settings <edition> <mode>` in stills_test; sheets
   `build_outputs/sheetcolors_analytics.png`, `sheetcolors_settings.png`. Analytics/settings/desk tests: 91 green.
 
