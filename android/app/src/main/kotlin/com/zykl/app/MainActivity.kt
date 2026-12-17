@@ -785,6 +785,16 @@ class MainActivity : FlutterActivity() {
 
         // Widget colours follow the app's light/dark mode and hardware edition (own channel: sent only on change).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, WIDGET_THEME_CHANNEL).setMethodCallHandler { call, result ->
+            if (call.method == "updateWidgetTexture") {
+                // The edition's chassis texture as a PNG the app just drew: widgets crop it as their background.
+                val path = call.argument<String>("path")
+                if (path != null) {
+                    WidgetTexture.save(this, path, (call.argument<Number>("pxPerDp"))?.toFloat() ?: 2.5f)
+                    notifyAllWidgets()
+                }
+                result.success(path != null)
+                return@setMethodCallHandler
+            }
             if (call.method != "updateWidgetTheme") {
                 result.notImplemented()
                 return@setMethodCallHandler

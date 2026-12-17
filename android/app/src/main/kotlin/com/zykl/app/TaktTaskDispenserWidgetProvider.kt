@@ -18,6 +18,16 @@ class TaktTaskDispenserWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    /** Resized on the home screen: re-crop the chassis texture to the new size. */
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle
+    ) {
+        updateAppWidget(context, appWidgetManager, appWidgetId)
+    }
+
     companion object {
         @JvmStatic
         fun updateAllWidgets(context: Context) {
@@ -49,6 +59,7 @@ class TaktTaskDispenserWidgetProvider : AppWidgetProvider() {
                 mutedIds = intArrayOf(R.id.widget_quota_text),
             )
             theme.dressKeys(views, R.id.widget_footer_action)
+            WidgetTexture.apply(context, appWidgetManager, appWidgetId, views, R.id.widget_texture)
             views.setImageViewResource(R.id.widget_lamp, theme.lamp(TaktAppWidgetProvider.liveStatus(prefs)))
 
             val rowIds = intArrayOf(R.id.task_row_1, R.id.task_row_2, R.id.task_row_3, R.id.task_row_4, R.id.task_row_5)

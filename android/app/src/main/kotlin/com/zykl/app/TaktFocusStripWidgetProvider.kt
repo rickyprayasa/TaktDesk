@@ -17,6 +17,16 @@ class TaktFocusStripWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    /** Resized on the home screen: re-crop the chassis texture to the new size. */
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle
+    ) {
+        updateAppWidget(context, appWidgetManager, appWidgetId)
+    }
+
     companion object {
         @JvmStatic
         fun updateAllWidgets(context: Context) {
@@ -44,6 +54,7 @@ class TaktFocusStripWidgetProvider : AppWidgetProvider() {
                 mutedIds = intArrayOf(R.id.theme_muted_1, R.id.widget_cycles_text),
             )
             theme.dressKeys(views, R.id.widget_action_btn)
+            WidgetTexture.apply(context, appWidgetManager, appWidgetId, views, R.id.widget_texture)
             views.setImageViewResource(R.id.widget_lamp, theme.lamp(status))
 
             // Running: "FOCUS " + a Chronometer the launcher counts down itself (no per-second updates).

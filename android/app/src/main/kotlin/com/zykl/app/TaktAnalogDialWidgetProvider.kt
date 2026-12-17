@@ -58,6 +58,7 @@ class TaktAnalogDialWidgetProvider : AppWidgetProvider() {
                 mutedIds = intArrayOf(R.id.theme_muted_1),
             )
             theme.dressKeys(views, R.id.widget_status_text)
+            WidgetTexture.apply(context, appWidgetManager, appWidgetId, views, R.id.widget_texture)
             views.setImageViewResource(R.id.widget_lamp, theme.lamp(status))
             val running = status == "FOCUS" || status == "BREAK"
             views.setTextViewText(R.id.theme_muted_1, if (running) status else "READY")

@@ -88,7 +88,7 @@ data class WidgetTheme(
         textIds.forEach { views.setTextColor(it, text) }
         mutedIds.forEach { views.setTextColor(it, muted) }
         accentIds.forEach { views.setTextColor(it, accent) }
-        dividerIds.forEach { views.setInt(it, "setBackgroundColor", border) }
+        dividerIds.forEach { views.setInt(it, "setBackgroundColor", (text and 0x00FFFFFF) or 0x26000000) } // a faint rule in the ink colour
     }
 
     /** The hardware key behind a widget button, matching the chassis. */

@@ -28,6 +28,17 @@
 - Never print/commit the upload keystore (`../keystores/zykl-upload.jks`, `android/key.properties`).
 - Brand: keep "Quiet Time. Physical Intent."; avoid the word "Braun" in user-facing text.
 
+## 2026-12-17 (aq) — Widgets get the edition texture (wood, steel, carbon...)  (status: committed; Kotlin compiles; NOT yet on a device)
+- Owner saw the 07:59 dev APK: widgets good, but no theme texture. Launchers cannot run Flutter painters, so
+  `widget_theme_sync.dart` now also renders the module colour + `MaterialTexturePainter` (vignette off) into a
+  480 dp square PNG at 2.5 px/dp (`renderWidgetTexture`), cached per edition+mode in app support dir
+  (`widget_texture_v1_<edition>_<mode>.png`, bump `_textureVersion` when the painter changes), and sends
+  `updateWidgetTexture {path, pxPerDp}`. `WidgetTexture.kt` crops each widget's own size (dp × 2.5) from the middle,
+  so grain is the same size on every widget; Android 12+ clips via `clipToOutline`, older rounds the bitmap (20dp).
+  New `widget_texture` ImageView under the sheen in all four layouts; widgets re-crop on resize.
+- Also: divider = faint ink colour (was the edition border, brown on Walnut); Task Dispenser paper whiter with a drop.
+- Widgets only switch texture after the app has run once with the new theme (the app draws it).
+
 ## 2026-12-17 (ap) — Home-screen widgets redesigned in the app's hardware look (tester: "just raw")  (status: committed; Kotlin compiles; NOT yet seen on a device)
 - Problems in the tester's screenshot: footer "STATUS: [ ▶ START ]" wrapped to two lines on the 2x2 Chronometer and
   was nearly invisible (it used the edition's pale filament colour on a light chassis), flat tinted boxes, the Task

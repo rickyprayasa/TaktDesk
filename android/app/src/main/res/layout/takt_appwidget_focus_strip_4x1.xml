@@ -4,7 +4,12 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_chassis_bg">
+    android:background="@drawable/widget_chassis_bg"
+    android:clipToOutline="true">
+
+    <!-- The edition's chassis texture, drawn by the app (WidgetTexture); hidden until there is one -->
+    <ImageView android:id="@+id/widget_texture" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="no" />
 
     <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
         android:src="@drawable/widget_chassis_sheen" android:scaleType="fitXY" android:importantForAccessibility="no" />

@@ -20,6 +20,16 @@ class TaktAppWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    /** Resized on the home screen: re-crop the chassis texture to the new size. */
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle
+    ) {
+        updateAppWidget(context, appWidgetManager, appWidgetId)
+    }
+
     companion object {
         const val PREFS_NAME = "takt_widget_prefs"
         const val KEY_CYCLES_COMPLETED = "cycles_completed"
@@ -106,6 +116,7 @@ class TaktAppWidgetProvider : AppWidgetProvider() {
                 dividerIds = intArrayOf(R.id.theme_divider_1),
             )
             theme.dressKeys(views, R.id.widget_status_text)
+            WidgetTexture.apply(context, appWidgetManager, appWidgetId, views, R.id.widget_texture)
             views.setImageViewResource(R.id.widget_lamp, theme.lamp(status))
 
             // Readout: while a phase runs, its countdown (the launcher ticks the Chronometer itself); otherwise today's cycles.
