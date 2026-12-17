@@ -38,6 +38,7 @@
   New `widget_texture` ImageView under the sheen in all four layouts; widgets re-crop on resize.
 - Also: divider = faint ink colour (was the edition border, brown on Walnut); Task Dispenser paper whiter with a drop.
 - Widgets only switch texture after the app has run once with the new theme (the app draws it).
+- Dev-pro APK built 2026-12-17 08:45 from 3b9c589 (`build_outputs/zykl-developer-pro-universal.apk`).
 
 ## 2026-12-17 (ap) — Home-screen widgets redesigned in the app's hardware look (tester: "just raw")  (status: committed; Kotlin compiles; NOT yet seen on a device)
 - Problems in the tester's screenshot: footer "STATUS: [ ▶ START ]" wrapped to two lines on the 2x2 Chronometer and
